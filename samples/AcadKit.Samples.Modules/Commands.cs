@@ -5,7 +5,7 @@ using Autodesk.AutoCAD.Runtime;
 using XX.CADPlugs.Model;
 using XX.CADPlugs.Model.Dtos;
 using XX.CADPlugs.Model.Models;
-using XX.CADPlugs.Service.Service.Cache;
+using XX.CADPlugs.Service.Cache;
 
 namespace XX.CADPlugs.Modules
 {

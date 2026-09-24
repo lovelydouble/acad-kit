@@ -6,7 +6,7 @@ using System.Diagnostics;
 using System.Linq;
 using AcadKit.Core;
 
-namespace XX.CADPlugs.Service.Service.Cache
+namespace XX.CADPlugs.Service.Cache
 {
     /// <summary>
     /// 运行时缓存服务（统一处理 NodCache 和 EntityCache）
