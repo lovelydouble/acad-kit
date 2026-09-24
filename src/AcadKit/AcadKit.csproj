@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 全量元包：无自身代码，仅聚合依赖。装 AcadKit = AcadKit.Core + AcadKit.CadTools -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>AcadKit</RootNamespace>
+    <AssemblyName>AcadKit</AssemblyName>
+    <PackageId>AcadKit</PackageId>
+    <Title>AcadKit — 一站式 AutoCAD .NET 插件框架（全量版）</Title>
+    <Description>
+      AcadKit 全量元包 = AcadKit.Core（事件驱动框架：多文档隔离 / 事件风暴治理 / 撤销一致性）
+      + AcadKit.CadTools（CAD 辅助工具库）。一次安装即得全部能力；
+      只需核心框架（如 Core Console 场景）可改装 AcadKit.Core。
+    </Description>
+    <PackageTags>autocad acad cad plugin framework toolkit</PackageTags>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AcadKit.Core\AcadKit.Core.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\AcadKit.CadTools\AcadKit.CadTools.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

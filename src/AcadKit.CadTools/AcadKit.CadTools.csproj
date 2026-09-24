@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>AcadKit</RootNamespace>
+    <AssemblyName>AcadKit.CadTools</AssemblyName>
+    <PackageId>AcadKit.CadTools</PackageId>
+    <Title>AcadKit.CadTools — CadTools helper library for AutoCAD .NET</Title>
+    <Description>
+      AcadKit 的 CAD 辅助工具库：实体 / 块 / 图层 / 文字 / 几何 / XRecord / 交互选择等静态工具集，
+      扩展数据存取内置键前缀隔离（多插件共存不互相覆盖）。依赖 AcadKit.Core。
+    </Description>
+    <PackageTags>autocad acad cad utils xrecord entity block layer geometry</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AcadKit.Core\AcadKit.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="accoremgd">
+      <HintPath>$(AcadInstallDir)\accoremgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>$(AcadInstallDir)\acdbmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>$(AcadInstallDir)\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acdbmgdbrep">
+      <HintPath>$(AcadInstallDir)\acdbmgdbrep.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

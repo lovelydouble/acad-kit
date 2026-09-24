@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Authors>luckychen</Authors>
+    <Company>luckychen</Company>
+    <Product>AcadKit</Product>
+    <Copyright>Copyright © 2026 luckychen</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/luckychen/acadkit</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/luckychen/acadkit</PackageProjectUrl>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <!-- AutoCAD 安装目录：优先环境变量 ACAD_INSTALL_DIR，其次默认安装路径。
+         ac*.dll 为 Autodesk 专有二进制，引用一律 Private=false，绝不进包、不进 git。 -->
+    <AcadInstallDir Condition="'$(AcadInstallDir)' == '' AND '$(ACAD_INSTALL_DIR)' != ''">$(ACAD_INSTALL_DIR)</AcadInstallDir>
+    <AcadInstallDir Condition="'$(AcadInstallDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2024</AcadInstallDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>

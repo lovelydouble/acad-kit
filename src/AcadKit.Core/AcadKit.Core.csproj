@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>AcadKit</RootNamespace>
+    <AssemblyName>AcadKit.Core</AssemblyName>
+    <PackageId>AcadKit.Core</PackageId>
+    <Title>AcadKit.Core — Event-driven framework for AutoCAD .NET plugins</Title>
+    <Description>
+      AcadKit 轻量核心：面向 AutoCAD .NET 插件开发的事件驱动框架，解决三大核心难题——
+      多文档数据隔离、事件风暴治理、撤销重做数据一致性。
+      事件总线 + 中间件管线 + 多级缓存 + 生命周期管理，仅依赖 accoremgd/acdbmgd，Core Console 可用。
+    </Description>
+    <PackageTags>autocad acad cad plugin framework events pipeline cache undo multidocument</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="accoremgd">
+      <HintPath>$(AcadInstallDir)\accoremgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>$(AcadInstallDir)\acdbmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
