@@ -13,7 +13,7 @@
 | 包 | 内容 | 适用场景 |
 |----|------|---------|
 | **AcadKit** | 全量元包 = AcadKit.Core + AcadKit.CadTools | 常规插件开发（推荐） |
-| **AcadKit.Core** | 轻量核心：事件总线、中间件管线、多级缓存、生命周期管理 | 只要框架能力；Core Console（accoreconsole）无界面环境 |
+| **AcadKit.Core** | 轻量核心：事件总线、中间件管线、多级缓存、生命周期管理 | 只要框架能力，不需要 CadTools 工具集 |
 | **AcadKit.CadTools** | CAD 辅助工具库：实体/块/图层/文字/几何/XRecord/交互，扩展数据存取内置键前缀隔离 | 按需单独引用（自动带入 AcadKit.Core） |
 
 ## 安装

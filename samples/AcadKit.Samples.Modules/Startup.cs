@@ -9,9 +9,6 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using AcadKit.Bootstrapper;
-using XX.CADPlugs.Interceptor.Management;
-using XX.CADPlugs.XXCADPlugsHandlers.Public;
-using XX.CADPlugs.XXCADPlugsUI.RibbonMenu;
 
 namespace XX.CADPlugs
 {

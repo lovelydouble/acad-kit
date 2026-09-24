@@ -1,4 +1,3 @@
-using Autodesk.AutoCAD.ApplicationServices;
 using System;
 using System.Threading;
 using System.Windows.Forms;

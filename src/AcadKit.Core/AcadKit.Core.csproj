@@ -9,7 +9,7 @@
     <Description>
       AcadKit 轻量核心：面向 AutoCAD .NET 插件开发的事件驱动框架，解决三大核心难题——
       多文档数据隔离、事件风暴治理、撤销重做数据一致性。
-      事件总线 + 中间件管线 + 多级缓存 + 生命周期管理，仅依赖 accoremgd/acdbmgd，Core Console 可用。
+      事件总线 + 中间件管线 + 多级缓存 + 生命周期管理，依赖 accoremgd/acdbmgd/acmgd。
     </Description>
     <PackageTags>autocad acad cad plugin framework events pipeline cache undo multidocument</PackageTags>
   </PropertyGroup>
@@ -27,6 +27,12 @@
       <HintPath>$(AcadInstallDir)\acdbmgd.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Acmgd">
+      <HintPath>$(AcadInstallDir)\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 
 </Project>

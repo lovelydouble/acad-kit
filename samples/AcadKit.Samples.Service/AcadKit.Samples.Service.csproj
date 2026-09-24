@@ -22,6 +22,10 @@
       <HintPath>$(AcadInstallDir)\acdbmgd.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Acmgd">
+      <HintPath>$(AcadInstallDir)\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 
 </Project>

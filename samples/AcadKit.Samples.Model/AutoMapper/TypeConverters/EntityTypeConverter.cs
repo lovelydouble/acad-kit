@@ -1,6 +1,6 @@
-﻿using Autodesk.AutoCAD.DatabaseServices;
+﻿using AcadKit.CadTools;
+using Autodesk.AutoCAD.DatabaseServices;
 using AutoMapper;
-using XX.CADPlugs.Common.CAD.Tools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace XX.CADPlugs.Model.AutoMapper.TypeConverters
     {
         public T Convert(long source, T destination, ResolutionContext context)
         {
-            ObjectId objectId = BaseTool.ToObjectId(source);
+            ObjectId objectId = CadTools.ToObjectId(source);
             if (objectId != ObjectId.Null && !objectId.IsErased)
             {
                 destination = objectId.GetObject(OpenMode.ForRead) as T;
@@ -25,13 +25,8 @@ namespace XX.CADPlugs.Model.AutoMapper.TypeConverters
         {
             try
             {
-                if (source==4229)
-                {
-
-                }
-
                 T destination = null;
-                ObjectId objectId = BaseTool.ToObjectId(source);
+                ObjectId objectId = CadTools.ToObjectId(source);
                 if (objectId != ObjectId.Null && !objectId.IsErased)
                 {
                     destination = objectId.GetObject(OpenMode.ForRead) as T;
@@ -54,7 +49,7 @@ namespace XX.CADPlugs.Model.AutoMapper.TypeConverters
                     foreach (long sourceId in source)
                     {
                         T destination = null;
-                        ObjectId objectId = BaseTool.ToObjectId(sourceId);
+                        ObjectId objectId = CadTools.ToObjectId(sourceId);
                         if (objectId != ObjectId.Null && !objectId.IsErased)
                         {
                             destination = objectId.GetObject(OpenMode.ForRead) as T;

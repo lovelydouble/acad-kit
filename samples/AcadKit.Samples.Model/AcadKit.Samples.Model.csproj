@@ -11,6 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\AcadKit.CadTools\AcadKit.CadTools.csproj" />
     <ProjectReference Include="..\..\src\AcadKit.Core\AcadKit.Core.csproj" />
     <PackageReference Include="AutoMapper" Version="10.1.1" />
   </ItemGroup>

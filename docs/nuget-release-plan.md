@@ -130,7 +130,7 @@ AcadKit (元包, 无 DLL)
     <Title>AcadKit.Core — Event-driven framework for AutoCAD .NET plugins</Title>
     <Description>
       轻量核心：多文档数据隔离、事件风暴治理、撤销重做数据一致性。
-      事件总线 + 中间件管线 + 多级缓存 + 生命周期管理，仅依赖 accoremgd/acdbmgd，Core Console 可用。
+      事件总线 + 中间件管线 + 多级缓存 + 生命周期管理，依赖 accoremgd/acdbmgd/acmgd。
     </Description>
     <PackageTags>autocad acad cad plugin framework events pipeline cache undo multidocument</PackageTags>
   </PropertyGroup>
@@ -287,7 +287,7 @@ dotnet pack src\AcadKit\AcadKit.csproj -c Release -o artifacts
 ### 7.3 本地验证（发布前必做）
 - [ ] `artifacts\` 下用 NuGet Package Explorer 检查三包：lib/net48 内容正确、依赖关系正确、XML 文档随包、**无 ac*.dll 混入**
 - [ ] 建本地 NuGet source，新建一个测试插件项目分别安装 `AcadKit` 与 `AcadKit.Core`，验证编译 + NETLOAD 加载
-- [ ] `AcadKit.Core` 单装在 Core Console（accoreconsole）环境验证可跑
+- [ ] ~~`AcadKit.Core` 单装在 Core Console（accoreconsole）环境验证可跑~~（已放弃：Core 的 BusinessScope 依赖 acmgd 的 DocumentManager/GetAcadDocument，不再声称 Core Console 兼容）
 
 ### 7.4 发布顺序
 1. `dotnet nuget push AcadKit.Core.1.0.0.nupkg`

@@ -41,7 +41,7 @@ namespace AcadKit.Core
     /// protected override void OnObjectAppended(Database db, ObjectAppendedArgs args)
     /// {
     ///     var ctx = OperationSessionManager.GetSession&lt;OperationContext&gt;(db, SESSION_ID);
-    ///     if (ctx != null && args.AppendedObject is Entity e)
+    ///     if (ctx != null &amp;&amp; args.AppendedObject is Entity e)
     ///         ctx.AddEntity(e.Handle, e.GetType().Name);
     /// }
     /// 

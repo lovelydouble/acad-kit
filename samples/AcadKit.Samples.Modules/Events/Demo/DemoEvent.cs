@@ -8,7 +8,7 @@ using AcadKit.Core;
 using AcadKit.Events;
 using AcadKit.Pipeline;
 
-namespace XX.CADPlugs.UI.Events.Demo
+namespace XX.CADPlugs.Modules.Events.Demo
 {
     /// <summary>
     /// 【示例模块】演示继承 <see cref="ModuleEventBase"/>（约定式基类）时，

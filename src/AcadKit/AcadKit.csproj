@@ -10,7 +10,7 @@
     <Description>
       AcadKit 全量元包 = AcadKit.Core（事件驱动框架：多文档隔离 / 事件风暴治理 / 撤销一致性）
       + AcadKit.CadTools（CAD 辅助工具库）。一次安装即得全部能力；
-      只需核心框架（如 Core Console 场景）可改装 AcadKit.Core。
+      只需核心框架可改装 AcadKit.Core（不含 CadTools 工具集）。
     </Description>
     <PackageTags>autocad acad cad plugin framework toolkit</PackageTags>
     <IncludeBuildOutput>false</IncludeBuildOutput>

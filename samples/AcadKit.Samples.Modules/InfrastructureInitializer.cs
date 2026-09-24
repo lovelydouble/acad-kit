@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AcadKit.Bootstrapper;
 
-namespace XX.CADPlugs.Infrastructure
+namespace XX.CADPlugs
 {
     /// <summary>
     /// 基础设施层初始化器
@@ -17,7 +17,7 @@ namespace XX.CADPlugs.Infrastructure
         {
             try
             {
-                InfrastructureConfiguration.EnableDiagnosticLogging = true;
+                InfrastructureConfiguration.EnableDiagnosticLogging = false;
                 //配置自定义缓存 Key 前缀
                 InfrastructureConfiguration.CustomCacheKeyPrefix = "XX_CADPlugs";
 

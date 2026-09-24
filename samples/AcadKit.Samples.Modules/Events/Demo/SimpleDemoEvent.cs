@@ -7,7 +7,7 @@ using AcadKit.Core;
 using AcadKit.Events;
 using AcadKit.Pipeline;
 
-namespace XX.CADPlugs.UI.Events.Demo
+namespace XX.CADPlugs.Modules.Events.Demo
 {
     /// <summary>
     /// 【示例模块】演示如何基于 <see cref="SimpleModuleEventBase"/> 编写业务事件模块。

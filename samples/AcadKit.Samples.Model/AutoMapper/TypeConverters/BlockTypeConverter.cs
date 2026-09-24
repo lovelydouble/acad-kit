@@ -1,6 +1,6 @@
-﻿using Autodesk.AutoCAD.DatabaseServices;
+﻿using AcadKit.CadTools;
+using Autodesk.AutoCAD.DatabaseServices;
 using AutoMapper;
-using XX.CADPlugs.Common.CAD.Tools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace XX.CADPlugs.Model.AutoMapper.TypeConverters
     {
         public BlockReference Convert(long source, BlockReference destination, ResolutionContext context)
         {
-            ObjectId objectId = BaseTool.ToObjectId(source);
+            ObjectId objectId = CadTools.ToObjectId(source);
             if (objectId != ObjectId.Null && !objectId.IsErased)
             {
                 destination = objectId.GetObject(OpenMode.ForRead) as BlockReference;

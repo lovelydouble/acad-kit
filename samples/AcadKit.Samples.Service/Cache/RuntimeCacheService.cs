@@ -407,7 +407,7 @@ namespace XX.CADPlugs.Service.Cache
         ///   <item>存入 RuntimeCache 以便下次快速访问</item>
         /// </list>
         /// </summary>
-        public static List<TModel> GetList( string key, Func<TDto, Database, TModel> convertDtoToModel = null)
+        public static List<TModel> GetList(string key, Func<TDto, Database, TModel> convertDtoToModel = null)
         {
             return GetList(HostApplicationServices.WorkingDatabase, key, convertDtoToModel);
         }

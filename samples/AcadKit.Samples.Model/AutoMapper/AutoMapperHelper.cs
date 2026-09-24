@@ -1,18 +1,8 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
-using Autodesk.AutoCAD.GraphicsInterface;
 using AutoMapper;
-using XX.CADPlugs.Common.CAD.Tools;
 using XX.CADPlugs.Model.AutoMapper.Profiles;
 using XX.CADPlugs.Model.AutoMapper.TypeConverters;
-using XX.CADPlugs.Model.Dtos;
-using XX.CADPlugs.Model.Models;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static Autodesk.AutoCAD.DatabaseServices.RenderGlobal;
-using Mapper = AutoMapper.Mapper;
 using Polyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 
 namespace XX.CADPlugs.Model
