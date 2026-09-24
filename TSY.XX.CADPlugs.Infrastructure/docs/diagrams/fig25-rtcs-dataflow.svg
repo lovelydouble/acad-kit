@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="880" viewBox="0 0 1180 880" role="img" aria-label="RuntimeCacheService 三级缓存读写数据流">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600}
+.d-s{fill:#93a1b0; font-size:11px}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="880" fill="#0e1116"/>
+<text class="d-l" x="40" y="36" style="fill:#34d399">RuntimeCacheService&lt;TDto, TModel&gt; 读写数据流</text>
+<text class="d-s" x="40" y="54">双形态：Model=实体强引用（会话内） / DTO=Handle（可持久化）—— 左读右写，交汇于三级缓存</text>
+
+<!-- ================= 左列：读路径 ================= -->
+<rect class="d-box-b" x="40" y="90" width="520" height="700" rx="10"/>
+<text class="d-t" x="56" y="116" style="fill:#a78bfa">读路径 Get*（三级瀑布）</text>
+<line x1="40" y1="128" x2="560" y2="128" class="d-sep"/>
+
+<rect class="d-box" x="70" y="144" width="460" height="88" rx="6"/>
+<text class="d-t" x="84" y="168">① RuntimeCache&lt;TModel&gt;.Get(db, key)</text>
+<text class="d-s" x="84" y="188">内存模型缓存（EntityCache 路径键 = {key}_{Handle}）</text>
+<text class="d-note" x="84" y="212">命中 → 直接返回 Model（最快路径，零事务）</text>
+
+<path class="d-arrow" d="M300,232 L300,252"/>
+<polygon points="300,252 296,244 304,244" fill="#6b7d90"/>
+<text class="d-note" x="310" y="248">miss</text>
+
+<rect class="d-box" x="70" y="252" width="460" height="88" rx="6"/>
+<text class="d-t" x="84" y="276">② NodCache.GetData&lt;TDto&gt;(db, key)</text>
+<text class="d-s" x="84" y="296">CacheManager&lt;TDto&gt;：世代号验证 + LRU（框架 L5）</text>
+<text class="d-note" x="84" y="320">EntityCache 路径：EntityCache.GetData&lt;TDto&gt;(entity, key)</text>
+
+<path class="d-arrow" d="M300,340 L300,360"/>
+<polygon points="300,360 296,352 304,352" fill="#6b7d90"/>
+<text class="d-note" x="310" y="356">miss / 已失效(IsStale)</text>
+
+<rect class="d-box" x="70" y="360" width="460" height="76" rx="6"/>
+<text class="d-t" x="84" y="384">③ 从 NOD / 实体扩展字典加载 DTO</text>
+<text class="d-s" x="84" y="404">键含隔离前缀：{前缀}_NOD_DATA_{key} / _EXTENSION_DATA_{key}</text>
+<text class="d-note" x="84" y="424">JSON（&gt;10KB 自动 GZip + 127 字节分片）</text>
+
+<path class="d-arrow-g" d="M300,436 L300,456"/>
+<polygon points="300,456 296,448 304,448" fill="#34d399"/>
+<text class="d-note" x="310" y="452">DTO</text>
+
+<rect class="d-box-g" x="70" y="456" width="460" height="110" rx="6"/>
+<text class="d-t" x="84" y="480" style="fill:#34d399">④ MapTo&lt;TDto, TModel&gt;（事务包裹）</text>
+<text class="d-s" x="84" y="500">EntityTypeConverter&lt;long,T&gt;：Handle → ObjectId → 实体</text>
+<text class="d-s" x="84" y="516">内存计算实体（无 Handle）→ 几何坐标 double[6] 重建</text>
+<text class="d-note" x="84" y="540">⚠ Handle 解析必须在事务内 → ConvertInTransaction / StartOpenCloseTransaction</text>
+
+<path class="d-arrow-g" d="M300,566 L300,586"/>
+<polygon points="300,586 296,578 304,578" fill="#34d399"/>
+<text class="d-note" x="310" y="582">Model（实体强引用）</text>
+
+<rect class="d-box" x="70" y="586" width="460" height="74" rx="6"/>
+<text class="d-t" x="84" y="610">⑤ 回填 RuntimeCache&lt;TModel&gt;.Set</text>
+<text class="d-s" x="84" y="630">下次读取直接命中 ①；按文档隔离，UNDO/销毁时清理</text>
+
+<text class="d-note" x="70" y="690" style="fill:#8cc4ff">GetOrCreate*：以上全 miss → createDefault() → 走右列 Save 持久化 → 返回</text>
+<text class="d-note" x="70" y="712" style="fill:#8cc4ff">Has*：①②③ 逐级探测，零副作用</text>
+<text class="d-note" x="70" y="740">异常策略：读路径全部吞异常返默认值（Debug.WriteLine 记录），不中断命令</text>
+
+<!-- ================= 右列：写路径 ================= -->
+<rect class="d-box-a" x="620" y="90" width="520" height="700" rx="10"/>
+<text class="d-t" x="636" y="116" style="fill:#4c9aff">写路径 Save*（更新 + 同步刷写）</text>
+<line x1="620" y1="128" x2="1140" y2="128" class="d-sep"/>
+
+<rect class="d-box" x="650" y="144" width="460" height="76" rx="6"/>
+<text class="d-t" x="664" y="168">① RuntimeCache.Set(db, model, key)</text>
+<text class="d-s" x="664" y="188">先更新内存（注释自述：即使后续失败也可接受）</text>
+<text class="d-note" x="664" y="208">列表形态：RuntimeCache&lt;List&lt;TModel&gt;&gt;</text>
+
+<path class="d-arrow-a" d="M880,220 L880,240"/>
+<polygon points="880,240 876,232 884,232" fill="#4c9aff"/>
+
+<rect class="d-box" x="650" y="240" width="460" height="76" rx="6"/>
+<text class="d-t" x="664" y="264">② MapTo&lt;TModel, TDto&gt;（事务包裹）</text>
+<text class="d-s" x="664" y="284">实体 → Handle.Value 化（Condition 过滤 Erased/Null）</text>
+<text class="d-note" x="664" y="304">列表：MapToList + ValidateMemberList(Destination)</text>
+
+<path class="d-arrow-a" d="M880,316 L880,336"/>
+<polygon points="880,336 876,328 884,328" fill="#4c9aff"/>
+
+<rect class="d-box" x="650" y="336" width="460" height="110" rx="6"/>
+<text class="d-t" x="664" y="360">③ NodCache.UpdateData / EntityCache.SetData</text>
+<text class="d-s" x="664" y="380">写 DTO 到 CacheManager 容器（IsDirty 置位）</text>
+<text class="d-s" x="664" y="400">EntityCache：SetOrReplace（先 Remove 再 SetAt）</text>
+<text class="d-note" x="664" y="424">★ 泛型纪律：存 List&lt;TDto&gt; 则必须 Flush&lt;List&lt;TDto&gt;&gt;，</text>
+<text class="d-note" x="664" y="438">  否则操作 CacheManager 另一单例 → 刷写落空（踩坑沉淀）</text>
+
+<path class="d-arrow-y" d="M880,446 L880,466"/>
+<polygon points="880,466 876,458 884,458" fill="#fbbf24"/>
+
+<rect class="d-box-y" x="650" y="466" width="460" height="110" rx="6"/>
+<text class="d-t" x="664" y="490" style="fill:#fbbf24">④ NodCache.Flush&lt;List&lt;TDto&gt;&gt;(db, key) —— 同步落盘</text>
+<text class="d-s" x="664" y="510">在命令撤销步内立即写 NOD（无后台/防抖延迟）</text>
+<text class="d-s" x="664" y="530">→ 与实体改动同 UndoMark，撤销一致性由此保证</text>
+<text class="d-note" x="664" y="554">UNDO/REDO：框架 CacheInvalidationMiddleware 无条件失效三缓存 → 读路径 ③ 重新加载</text>
+
+<rect class="d-box-n" x="650" y="600" width="460" height="160" rx="6"/>
+<text class="d-t" x="664" y="624" style="fill:#8b98a8">删除 / 清理 / 刷新谱系</text>
+<line x1="650" y1="634" x2="1110" y2="634" class="d-sep"/>
+<text class="d-s" x="664" y="654" style="fill:#f87171">RemoveNodKey：RuntimeCache 清理 + CacheManager.RemoveDataContainer</text>
+<text class="d-s" x="664" y="670" style="fill:#f87171">  + 事务内删 NOD 节点（彻底删除，释放空间）</text>
+<text class="d-s" x="664" y="692" style="fill:#fbbf24">ClearNodCache：写空 List&lt;TDto&gt; + Flush（清数据保条目）</text>
+<text class="d-s" x="664" y="710">  （修正历史遗留：原 default(TDto) 清错单例）</text>
+<text class="d-s" x="664" y="730" style="fill:#34d399">RefreshNodCache：只失效缓存不动 NOD（与 Clear 职责分离）</text>
+
+<text class="d-note" x="40" y="830">读=左列三级瀑布 · 写=右列同步链 · 交汇点：RuntimeCache(内存) / CacheManager(DTO+世代号) / NOD与扩展字典(持久)</text>
+<text class="d-note" x="40" y="850">docs/business-layer-analysis.md · fig25 · 2026-09-24</text>
+</svg>

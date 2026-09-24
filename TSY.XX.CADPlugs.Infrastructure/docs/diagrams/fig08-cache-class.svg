@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1240" viewBox="0 0 1180 1240" role="img" aria-label="缓存体系 UML 类图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="1240" fill="#0e1116"/>
+<defs>
+    <marker id="mk8gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13"><path d="M0,0 L12,6 L0,12 z" fill="none" stroke="#a78bfa" stroke-width="1.5"/></marker>
+    <marker id="mk8dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#6b7d90" stroke-width="1.3"/></marker>
+    <marker id="mk8agg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7d90"/></marker>
+  </defs>
+
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 8 · 缓存体系 UML 类图（按数据域分为三列）</text>
+
+  <!-- 列标题 -->
+  <rect x="16" y="34" width="368" height="40" rx="8" fill="#0f2a22" stroke="#217a5a"/>
+  <text class="d-l" x="30" y="60" fill="#6ee7b7">① 图纸级缓存域（NOD · 随 DWG 落盘）</text>
+  <rect x="400" y="34" width="368" height="40" rx="8" fill="#2b1a24" stroke="#9d4d70"/>
+  <text class="d-l" x="414" y="60" fill="#f9a8d4">② 实体级缓存域（扩展字典 · 随实体）</text>
+  <rect x="784" y="34" width="380" height="40" rx="8" fill="#14243a" stroke="#2f5d8f"/>
+  <text class="d-l" x="798" y="60" fill="#8cc4ff">③ 运行时缓存域（内存 · 不落盘）</text>
+
+  <!-- ============ Col1 ============ -->
+  <rect class="d-box-g" x="16" y="90" width="368" height="160" rx="8"/>
+  <text class="d-t" x="28" y="112" style="fill:#6ee7b7">«static» NodCache</text>
+  <text class="d-s" x="28" y="128">面向业务开发者的极简静态入口（隐藏泛型复杂度）</text>
+  <line x1="16" y1="138" x2="384" y2="138" class="d-sep"/>
+  <text class="d-s" x="28" y="158">+GetData&lt;T&gt;(db) / (db, nodKey)</text>
+  <text class="d-s" x="28" y="176">+UpdateData&lt;T&gt;(db, data) / (db, data, nodKey)</text>
+  <text class="d-s" x="28" y="194">+Invalidate&lt;T&gt;(db) / (db, nodKey)</text>
+  <text class="d-s" x="28" y="212">+Flush&lt;T&gt;(db) / (db, nodKey)</text>
+  <text class="d-s" x="28" y="234" style="fill:#8b98a8;font-size:10px">全部方法即一行转发：CacheManager&lt;T&gt;.Instance.Xxx(...)</text>
+
+  <rect class="d-box-g" x="16" y="266" width="368" height="420" rx="8"/>
+  <text class="d-t" x="28" y="288" style="fill:#6ee7b7">CacheManager&lt;T&gt; : IDisposable</text>
+  <text class="d-s" x="28" y="304">T : class, new()  ·  全局单例（每泛型实参一个）</text>
+  <line x1="16" y1="314" x2="384" y2="314" class="d-sep"/>
+  <text class="d-s" x="28" y="334">- _maxCacheSize : int  ← InfrastructureConfiguration.GlobalCacheSize</text>
+  <text class="d-s" x="28" y="352">- _serializer : IDataSerializer&lt;T&gt;（默认 JsonSerializer&lt;T&gt;）</text>
+  <text class="d-s" x="28" y="370">- _containers : ConcurrentDictionary&lt;string, DataContainer&gt;</text>
+  <text class="d-s" x="28" y="388" style="fill:#8b98a8;font-size:10px">  键 = 完整 NOD Key（含前缀），比较器 OrdinalIgnoreCase</text>
+  <line x1="16" y1="398" x2="384" y2="398" class="d-sep"/>
+  <text class="d-s" x="28" y="418" style="fill:#8cc4ff">读路径</text>
+  <text class="d-s" x="28" y="436">+GetData(db[, userKey]) : T</text>
+  <text class="d-s" x="28" y="454">  三重验证：指针 == &amp;&amp; 世代号 == &amp;&amp; !IsStale</text>
+  <text class="d-s" x="28" y="470">  → 命中 UpdateLru；未命中 → LoadDataInternal</text>
+  <text class="d-s" x="28" y="488">- LoadFromNod : OpenCloseTransaction（只读，最快）</text>
+  <text class="d-s" x="28" y="510" style="fill:#8cc4ff">写路径（同步，无后台线程）</text>
+  <text class="d-s" x="28" y="528">+UpdateData(db, data[, userKey]) → 仅置 IsDirty，不落盘</text>
+  <text class="d-s" x="28" y="546">+Flush(db[, userKey]) → 遍历所有 Key 容器刷脏</text>
+  <text class="d-s" x="28" y="564">+FlushAll() / +RefreshAll() / +Shutdown()</text>
+  <text class="d-s" x="28" y="582">+Invalidate / +InvalidateAll / +DiscardPendingChanges</text>
+  <text class="d-s" x="28" y="600">+HasDirtyData(db) : bool  ← NonCommandScope 条件化落盘用</text>
+  <line x1="16" y1="612" x2="384" y2="612" class="d-sep"/>
+  <text class="d-s" x="28" y="632">- SaveToNod : Transaction（可撤销）→ DBDictionary + Xrecord</text>
+  <text class="d-s" x="28" y="650">- EvictIfNeeded : LRU 淘汰（保进程舍数据，脏数据尽力写一次）</text>
+  <text class="d-s" x="28" y="668" style="fill:#fbbf24;font-size:10px">⚠ UpdateData / Flush 会校验 OperationScope.IsActive，裸写记日志</text>
+
+  <rect class="d-box-g" x="16" y="702" width="368" height="170" rx="8"/>
+  <text class="d-t" x="28" y="724" style="fill:#6ee7b7">CacheEntry&lt;T&gt;（POCO 元数据包）</text>
+  <line x1="16" y1="734" x2="384" y2="734" class="d-sep"/>
+  <text class="d-s" x="28" y="754">+Data : T                         业务数据本体</text>
+  <text class="d-s" x="28" y="772">+DatabasePointer : IntPtr         创建时指针快照（第1重验证）</text>
+  <text class="d-s" x="28" y="790">+Generation : int                 创建时世代号（第2重验证·防 ABA）</text>
+  <text class="d-s" x="28" y="808">+LruNode : LinkedListNode&lt;IntPtr&gt; O(1) 移动 LRU</text>
+  <text class="d-s" x="28" y="826">+IsDirty : volatile bool          待刷写标记</text>
+  <text class="d-s" x="28" y="844">+IsStale : volatile bool          失效标记（下次读回源）</text>
+  <text class="d-s" x="28" y="862" style="fill:#8b98a8;font-size:10px">volatile 理由见源码注释：多线程高频读写，避免缓存可见性问题</text>
+
+  <!-- ============ Col2 ============ -->
+  <rect class="d-box" x="400" y="90" width="368" height="200" rx="8" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="412" y="112" style="fill:#f9a8d4">«static» EntityCache</text>
+  <text class="d-s" x="412" y="128">存储到"实体自己的扩展字典"，随实体移动/复制/删除</text>
+  <line x1="400" y1="138" x2="768" y2="138" class="d-sep"/>
+  <text class="d-s" x="412" y="158">+HasData(entity|ObjectId, userKey) : bool</text>
+  <text class="d-s" x="412" y="176">+GetData&lt;T&gt;(entity|ObjectId, userKey) : T</text>
+  <text class="d-s" x="412" y="194">+SetData&lt;T&gt;(entity|ObjectId, data, userKey)</text>
+  <text class="d-s" x="412" y="212">+RemoveData / +ClearAllData / +GetDataSize</text>
+  <text class="d-s" x="412" y="234" style="fill:#8b98a8;font-size:10px">双形态 API（Entity 直传 / ObjectId 自动开实体），事务内部托管</text>
+  <text class="d-s" x="412" y="254" style="fill:#6ee7b7;font-size:10px">✓ ClearAllData 已改默认只删本前缀键（allKeys=true 才删全部）</text>
+  <text class="d-s" x="412" y="272" style="fill:#8b98a8;font-size:10px">选 XRecord 而非 XData：XData 已弃用且限 16KB</text>
+
+  <rect class="d-box-g" x="400" y="306" width="368" height="150" rx="8"/>
+  <text class="d-t" x="412" y="328" style="fill:#6ee7b7">«static» CacheKeyHelper</text>
+  <text class="d-s" x="412" y="344">唯一 Key 生成规则持有者，避免多插件 Key 冲突</text>
+  <line x1="400" y1="354" x2="768" y2="354" class="d-sep"/>
+  <text class="d-s" x="412" y="374">+GetCacheKeyPrefix() : string</text>
+  <text class="d-s" x="412" y="388" style="font-size:10px">  优先级：InfrastructureConfiguration.CustomCacheKeyPrefix</text>
+  <text class="d-s" x="412" y="402" style="font-size:10px">  后备值："TSY_XX_CADPlugs"（注释明确"不推荐依赖"）</text>
+  <text class="d-s" x="412" y="420">+BuildNodKey(userKey) → {前缀}_NOD_DATA_{用户标识}</text>
+  <text class="d-s" x="412" y="436">+BuildExtensionKey(userKey) → {前缀}_EXTENSION_DATA_{用户标识}</text>
+  <text class="d-s" x="412" y="452" style="font-size:9px;fill:#8cc4ff">+BuildXRecord{Nod,Ext}Key → {前缀}_XREC_{NOD|EXT}_{标识}</text>
+
+  <rect class="d-box-g" x="400" y="472" width="368" height="230" rx="8"/>
+  <text class="d-t" x="412" y="494" style="fill:#6ee7b7">«private nested» DataContainer</text>
+  <text class="d-s" x="412" y="510">一个 NOD Key 对应一个容器 —— 实现"同类型多 Key 并存"</text>
+  <line x1="400" y1="520" x2="768" y2="520" class="d-sep"/>
+  <text class="d-s" x="412" y="540">+NodKey : string               完整 Key（含前缀）</text>
+  <text class="d-s" x="412" y="558">+UserKey : string              原始用户 Key</text>
+  <text class="d-s" x="412" y="576">+Cache : ConcurrentDictionary&lt;IntPtr, CacheEntry&lt;T&gt;&gt;</text>
+  <text class="d-s" x="412" y="594">+LruList : LinkedList&lt;IntPtr&gt;        头=最旧 尾=最新</text>
+  <text class="d-s" x="412" y="612">+LruLock : ReaderWriterLockSlim</text>
+  <text class="d-s" x="412" y="630">+LoadLocks : ConcurrentDictionary&lt;IntPtr, SemaphoreSlim&gt;</text>
+  <text class="d-s" x="412" y="648">+FlushRetryCount : ConcurrentDictionary&lt;IntPtr, int&gt;</text>
+  <text class="d-s" x="412" y="670" style="fill:#8b98a8;font-size:10px">每个 Key 拥有独立的缓存 / LRU / 加载锁 / 重试计数 → 完全隔离</text>
+  <text class="d-s" x="412" y="690" style="fill:#8cc4ff;font-size:10px">设计意图：同一类型可在 "标准方案/备用方案" 两个 Key 下存两套数据</text>
+
+  <rect class="d-box-g" x="400" y="718" width="368" height="154" rx="8"/>
+  <text class="d-t" x="412" y="740" style="fill:#6ee7b7">«static» CacheInvalidatorFacade</text>
+  <text class="d-s" x="412" y="756">非泛型门面：让中间件不必知道有哪些类型</text>
+  <line x1="400" y1="766" x2="768" y2="766" class="d-sep"/>
+  <text class="d-s" x="412" y="786">- 6 个委托字典：invalidators / refresh / flush /</text>
+  <text class="d-s" x="412" y="802">  flushDb / discard / hasDirty   （Type → Action，避免反射开销）</text>
+  <text class="d-s" x="412" y="822">+Register&lt;T&gt;() / +EnsureRegistered&lt;T&gt;()（幂等，每类型独立锁）</text>
+  <text class="d-s" x="412" y="840">+Invalidate(db) / +Flush(db) / +FlushAll() / +RefreshAll()</text>
+  <text class="d-s" x="412" y="858">+DiscardPendingChanges(db) / +HasDirtyData(db) / +Clear()</text>
+
+  <!-- ============ Col3 ============ -->
+  <rect class="d-box-a" x="784" y="90" width="380" height="210" rx="8"/>
+  <text class="d-t" x="796" y="112" style="fill:#8cc4ff">«static» RuntimeCache&lt;T&gt;</text>
+  <text class="d-s" x="796" y="128">纯内存 Model 缓存（可持有 Entity 强引用），不落盘</text>
+  <line x1="784" y1="138" x2="1164" y2="138" class="d-sep"/>
+  <text class="d-s" x="796" y="158">- _cache : ConcurrentDictionary&lt;(IntPtr, string), CacheEntry&gt;</text>
+  <text class="d-s" x="796" y="176" style="font-size:10px">  Key = (数据库指针, "RUNTIMEKEY_{用户Key}")  默认 Key：RUNTIMEKEY_DEFAULT</text>
+  <text class="d-s" x="796" y="198">+Get(db[, userKey]) : T      世代号不符则清空重来（防 ABA）</text>
+  <text class="d-s" x="796" y="216">+Set(db, data[, userKey])</text>
+  <text class="d-s" x="796" y="234">+Cleanup(db[, userKey]) / +CleanupAll(db) / +GetStats()</text>
+  <text class="d-s" x="796" y="256" style="fill:#6ee7b7;font-size:10px">static 构造函数：自动向 RuntimeCacheManager 注册</text>
+  <text class="d-s" x="796" y="272" style="fill:#6ee7b7;font-size:10px">全局清理 + 文档级清理两个委托 → 零用户代码</text>
+  <text class="d-s" x="796" y="292" style="fill:#fbbf24;font-size:10px">⚠ 无 LRU、无容量上限：仅适合小规模会话级状态</text>
+
+  <rect class="d-box-a" x="784" y="316" width="380" height="160" rx="8"/>
+  <text class="d-t" x="796" y="338" style="fill:#8cc4ff">«internal static» RuntimeCacheManager</text>
+  <text class="d-s" x="796" y="354">运行时缓存的"注册表 + 收割机"</text>
+  <line x1="784" y1="364" x2="1164" y2="364" class="d-sep"/>
+  <text class="d-s" x="796" y="384">- _clearActions : List&lt;Action&gt;                  全局清理</text>
+  <text class="d-s" x="796" y="402">- _documentCleanupActions : List&lt;Action&lt;Database&gt;&gt;  文档级清理</text>
+  <text class="d-s" x="796" y="420">+RegisterClearAction / +RegisterDocumentCleanupAction</text>
+  <text class="d-s" x="796" y="438">+ClearAll()（Terminate 调用）</text>
+  <text class="d-s" x="796" y="456">+CleanupDocument(db)（文档关闭由 EventHub 调用）</text>
+  <text class="d-s" x="796" y="474" style="fill:#8b98a8;font-size:10px">每个委托独立 try-catch：单类型清理失败不影响其他类型</text>
+
+  <rect class="d-box-g" x="784" y="492" width="380" height="200" rx="8"/>
+  <text class="d-t" x="796" y="514" style="fill:#6ee7b7">JsonSerializer&lt;T&gt; : IDataSerializer&lt;T&gt;</text>
+  <text class="d-s" x="796" y="530">智能存储策略：小数据不压缩，大数据压缩 + 分片</text>
+  <line x1="784" y1="540" x2="1164" y2="540" class="d-sep"/>
+  <text class="d-s" x="796" y="560">+Serialize(data) : ResultBuffer</text>
+  <text class="d-s" x="796" y="578" style="font-size:10px">  JSON &lt; 10KB → DxfCode.Text 直接存文本（无压缩开销）</text>
+  <text class="d-s" x="796" y="594" style="font-size:10px">  ≥ 10KB → GZip(Optimal) → ≤127B 单 BinaryChunk</text>
+  <text class="d-s" x="796" y="610" style="font-size:10px">           → &gt;127B 按 127 字节切分为多个 BinaryChunk</text>
+  <text class="d-s" x="796" y="630">+Deserialize(buffer) : T</text>
+  <text class="d-s" x="796" y="648" style="font-size:10px">  Text 分支 → BinaryChunk 合并+GZip 解压 → 旧版 Base64+GZip 兼容</text>
+  <text class="d-s" x="796" y="670" style="fill:#8cc4ff;font-size:10px">- IgnoreVersionBinder: ISerializationBinder</text>
+  <text class="d-s" x="796" y="686" style="fill:#8cc4ff;font-size:10px">  忽略程序集版本号 → 插件升级后仍能读到旧数据</text>
+
+  <rect class="d-box-g" x="784" y="708" width="380" height="164" rx="8"/>
+  <text class="d-t" x="796" y="730" style="fill:#6ee7b7">«interface» IDataSerializer&lt;T&gt;</text>
+  <line x1="784" y1="740" x2="1164" y2="740" class="d-sep"/>
+  <text class="d-s" x="796" y="762">+Serialize(data : T) : ResultBuffer</text>
+  <text class="d-s" x="796" y="782">+Deserialize(buffer : ResultBuffer) : T</text>
+  <text class="d-s" x="796" y="806" style="fill:#8b98a8;font-size:10px">抽象点：业务可替换为自定义序列化器</text>
+  <text class="d-s" x="796" y="824" style="fill:#8b98a8;font-size:10px">（CacheManager&lt;T&gt;.SetSerializer）</text>
+  <text class="d-s" x="796" y="850" style="fill:#8b98a8;font-size:10px">当前唯一实现：JsonSerializer&lt;T&gt;</text>
+
+  <!-- ============ 底部公共支撑 ============ -->
+  <rect class="d-box-g" x="16" y="900" width="560" height="130" rx="8"/>
+  <text class="d-t" x="28" y="922" style="fill:#6ee7b7">«internal static» DatabaseRegistry　（三大缓存域的公共基石）</text>
+  <line x1="16" y1="932" x2="576" y2="932" class="d-sep"/>
+  <text class="d-s" x="28" y="952">- _ptrToDbMap : ConcurrentDictionary&lt;IntPtr, Database&gt;</text>
+  <text class="d-s" x="28" y="970">- _generations : ConcurrentDictionary&lt;IntPtr, int&gt;   ← 世代号（"墓碑"机制）</text>
+  <text class="d-s" x="28" y="990">+Initialize() / +Shutdown() / +GetDatabaseByPointer(ptr)</text>
+  <text class="d-s" x="28" y="1008">+TryGetDatabaseByPointer(ptr, out db) / +GetCurrentGeneration(ptr)</text>
+  <text class="d-s" x="28" y="1026" style="fill:#8cc4ff;font-size:10px">DocumentCreated 与 DocumentToBeDestroyed 都执行世代号 +1 → 指针复用必然失配</text>
+
+  <rect class="d-box-n" x="596" y="900" width="568" height="130" rx="8"/>
+  <text class="d-l" x="610" y="924">核心观察：三种缓存域的取舍</text>
+  <text class="d-s" x="610" y="948"><tspan fill="#6ee7b7">NOD 域</tspan>：与图纸绑定、跨实体共享、随 DWG 保存。适合业务主数据（布置方案、构件清单）。有 LRU 与三重验证，最"重"。</text>
+  <text class="d-s" x="610" y="970"><tspan fill="#f9a8d4">实体域</tspan>：与单个实体绑定、随实体一起被复制/删除。适合"这个构件是什么"的标注型数据。</text>
+  <text class="d-s" x="610" y="992"><tspan fill="#8cc4ff">运行时域</tspan>：纯内存、无容量控制、文档关闭即清。适合会话级中间状态（选中集、拖拽临时结果）。</text>
+  <text class="d-s" x="610" y="1016" style="fill:#8b98a8">三者都通过 DatabaseRegistry 的世代号做 ABA 防护，且都在文档销毁时被自动清理。</text>
+
+  <!-- 关系箭头 -->
+  <line x1="200" y1="250" x2="200" y2="264" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4"/>
+  <text class="d-note" x="206" y="262">转发</text>
+  <line x1="200" y1="686" x2="200" y2="700" class="d-arrow" marker-end="url(#mk8agg)"/>
+  <text class="d-note" x="206" y="698" style="font-size:10px">聚合</text>
+  <line x1="384" y1="700" x2="398" y2="566" class="d-arrow" marker-end="url(#mk8agg)"/>
+  <line x1="200" y1="612" x2="200" y2="620" class="d-arrow" stroke="none"/>
+  <path d="M 384 380 C 392 380, 392 300, 398 300" class="d-arrow" stroke="none"/>
+  <line x1="384" y1="556" x2="398" y2="556" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4"/>
+
+  <!-- CacheManager → DatabaseRegistry -->
+  <path d="M 120 688 L 120 898" class="d-arrow-y" marker-end="url(#mk8dep)" stroke-dasharray="5 4"/>
+  <text class="d-note" x="126" y="800" style="fill:#fcd34d">查世代号</text>
+  <path d="M 620 898 L 620 700 L 620 610 L 570 610" class="d-arrow-y" marker-end="url(#mk8dep)" stroke-dasharray="5 4" opacity="0.55"/>
+  <path d="M 640 898 C 640 890, 640 200, 640 180 L 786 180" class="d-arrow-y" marker-end="url(#mk8dep)" stroke-dasharray="5 4"/>
+  <text class="d-note" x="648" y="560" style="fill:#fcd34d">世代号验证（RuntimeCache 同）</text>
+
+  <!-- CacheManager → Facade -->
+  <path d="M 300 688 C 300 700, 402 700, 402 740" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4"/>
+  <text class="d-note" x="240" y="716" style="fill:#f87171;font-size:10px">构造期 EnsureRegistered → 形成环（见第八章）</text>
+
+  <!-- Facade ← 中间件 -->
+  <line x1="770" y1="790" x2="836" y2="740" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4" opacity="0"/>
+  <text class="d-note" x="600" y="890" style="fill:#8b98a8;font-size:10px">CacheInvalidatorFacade 的唯一调用者：中间件、Scope、Bootstrapper</text>
+
+  <!-- CacheEntry ← CacheManager -->
+  <line x1="384" y1="760" x2="470" y2="760" class="d-arrow" stroke="none"/>
+  <path d="M 470 700 C 470 640, 470 620, 470 610 L 470 604" class="d-arrow" marker-end="url(#mk8agg)"/>
+
+  <!-- JsonSerializer ← CacheManager -->
+  <path d="M 384 330 C 500 330, 560 300, 700 300 L 782 300" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4" opacity="0"/>
+  <path d="M 130 686 C 130 670, 400 640, 620 580 C 720 552, 760 500, 800 500" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4" opacity="0"/>
+  <line x1="786" y1="580" x2="784" y2="580" class="d-arrow" stroke="none"/>
+  <path d="M 384 620 L 392 620" class="d-arrow" stroke="none"/>
+
+  <!-- IDataSerializer ← JsonSerializer -->
+  <line x1="974" y1="692" x2="974" y2="706" class="d-arrow" marker-end="url(#mk8gen)"/>
+  <text class="d-note" x="980" y="704" style="font-size:10px;fill:#a78bfa">实现</text>
+
+  <!-- EntityCache → CacheKeyHelper -->
+  <line x1="510" y1="290" x2="510" y2="304" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4"/>
+  <line x1="584" y1="456" x2="584" y2="470" class="d-arrow" marker-end="url(#mk8dep)" stroke-dasharray="5 4"/>
+
+  <!-- 图例 -->
+  <rect class="d-box-n" x="16" y="1052" width="1148" height="168" rx="9"/>
+  <text class="d-l" x="34" y="1076">图 8 要点解读</text>
+  <text class="d-s" x="34" y="1102">1. <tspan fill="#6ee7b7">"同类型多 Key"是本设计的关键取舍</tspan>：CacheManager&lt;T&gt; 不是"T → 一个缓存"，而是"T → N 个 NOD Key → N 个独立 DataContainer"。业务因此可以在同一张图上并存"标准方案"与"备用方案"两套数据，而无需定义两个类型。</text>
+  <text class="d-s" x="34" y="1126">2. <tspan fill="#6ee7b7">三重验证（指针 + 世代号 + IsStale）</tspan>：仅靠指针不够——指针会被操作系统复用。DatabaseRegistry 在文档创建/销毁时都做世代号自增，因此"新文档恰好拿到旧指针"必然导致世代号失配，旧缓存被丢弃。</text>
+  <text class="d-s" x="34" y="1150">3. <tspan fill="#6ee7b7">门面（Facade）是为了绕开泛型</tspan>：中间件需要在"不知道有哪些业务类型"的前提下批量失效。CacheInvalidatorFacade 用"类型 → 委托"字典替代反射，既保持非泛型接口，又避免运行时反射开销。</text>
+  <text class="d-s" x="34" y="1174">4. <tspan fill="#6ee7b7">自动注册的三条通路</tspan>：① Bootstrapper 扫描 [AutoRegisterDataModel]；② CacheManager&lt;T&gt; 首次构造（业务直接 new 时会触发）；③ 业务显式调用 Register&lt;T&gt;()。三者都收敛到 EnsureRegistered 的幂等实现。</text>
+  <text class="d-s" x="34" y="1198">5. <tspan fill="#f87171">反直觉的风险点</tspan>：CacheManager&lt;T&gt; 构造函数里调 CacheInvalidatorFacade.EnsureRegistered 形成"缓存 → 门面 → 缓存"的引用环；虽然功能正常，但会让"谁先初始化"变得隐晦，也不利于单元测试隔离。</text>
+  <text class="d-s" x="34" y="1216" style="fill:#8b98a8">图例：虚线开放箭头 = 依赖；实心菱形 = 聚合（持有集合、控制生命周期）；空心三角虚线 = 接口实现。</text>
+</svg>

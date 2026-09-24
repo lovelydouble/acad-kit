@@ -1,0 +1,18 @@
+# Build outputs
+bin/
+obj/
+artifacts/
+*.nupkg
+*.snupkg
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Migration leftovers
+MigrationBackup/
+
+# OS
+Thumbs.db
+Desktop.ini

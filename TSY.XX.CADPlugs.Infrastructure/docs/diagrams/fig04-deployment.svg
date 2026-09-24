@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" role="img" aria-label="部署与运行形态图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1120" height="560" fill="#0e1116"/>
+<defs>
+    <marker id="mk4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7d90"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">部署与运行形态（NETLOAD 寄生式加载）</text>
+
+  <!-- 机器节点 -->
+  <rect x="16" y="40" width="700" height="380" rx="12" fill="#0f1319" stroke="#3a4756" stroke-width="1.4" stroke-dasharray="8 5"/>
+  <text class="d-l" x="34" y="64">«device» 客户端工作站（Windows）</text>
+
+  <rect x="36" y="80" width="660" height="322" rx="10" fill="#131820" stroke="#2b3541"/>
+  <text class="d-l" x="54" y="104">«process» acad.exe（AutoCAD 主进程）</text>
+
+  <!-- 主线程 -->
+  <rect class="d-box-a" x="54" y="122" width="404" height="122" rx="9"/>
+  <text class="d-t" x="68" y="146">«thread» 主 UI 线程（ManagedThreadId 已捕获）</text>
+  <text class="d-s" x="68" y="166">· AutoCAD 命令系统 / 事件回调（全部原生事件都在此线程触发）</text>
+  <text class="d-s" x="68" y="184">· MainThreadContext.Invoke → Control.Invoke 编组入口</text>
+  <text class="d-s" x="68" y="202">· 所有 Transaction / NOD 写入必须在此线程</text>
+  <text class="d-s" x="68" y="220">· EventHub.Publish 的 ExecuteInMainThread 兜底编组</text>
+
+  <!-- 后台线程 -->
+  <rect class="d-box-n" x="470" y="122" width="208" height="122" rx="9"/>
+  <text class="d-t" x="484" y="146">«thread» 后台/UI 回调线程</text>
+  <text class="d-s" x="484" y="166">· 非模态窗体事件</text>
+  <text class="d-s" x="484" y="184">· Timer / Task 回调</text>
+  <text class="d-s" x="484" y="202">· 必须经 NonCommandScope</text>
+  <text class="d-s" x="484" y="220">  （内部强制主线程校验）</text>
+
+  <!-- 加载的程序集 -->
+  <rect class="d-box-b" x="54" y="262" width="624" height="120" rx="9"/>
+  <text class="d-t" x="68" y="286">«artifact» 加载的程序集（同一 AppDomain）</text>
+  <rect class="d-box" x="70" y="300" width="190" height="30" rx="6" fill="#1d1836" stroke="#4b3a95"/>
+  <text class="d-s" x="82" y="320">TSY.XX.CADPlugs.Infrastructure.dll</text>
+  <rect class="d-box" x="272" y="300" width="140" height="30" rx="6"/>
+  <text class="d-s" x="284" y="320">业务插件 A.dll</text>
+  <rect class="d-box" x="424" y="300" width="140" height="30" rx="6"/>
+  <text class="d-s" x="436" y="320">业务插件 B.dll</text>
+  <rect class="d-box" x="70" y="340" width="190" height="30" rx="6"/>
+  <text class="d-s" x="82" y="360">Newtonsoft.Json.dll（本地私有副本）</text>
+  <rect class="d-box" x="272" y="340" width="292" height="30" rx="6" fill="#0b0e12" stroke="#3a4756"/>
+  <text class="d-s" x="284" y="360">acmgd.dll / acdbmgd.dll / accoremgd.dll / acdbmgdbrep.dll</text>
+
+  <!-- 数据载体 -->
+  <rect x="16" y="440" width="1088" height="104" rx="10" fill="#0f2a22" stroke="#217a5a"/>
+  <text class="d-l" x="34" y="464" fill="#6ee7b7">「artifact」数据载体（业务数据的最终归宿）</text>
+  <rect class="d-box-g" x="36" y="478" width="240" height="52" rx="8"/>
+  <text class="d-s" x="50" y="498">DWG 图纸文件（*.dwg）</text>
+  <text class="d-s" x="50" y="516">NOD → DBDictionary → Xrecord</text>
+  <rect class="d-box-g" x="292" y="478" width="240" height="52" rx="8"/>
+  <text class="d-s" x="306" y="498">实体扩展字典（随实体移动/复制）</text>
+  <text class="d-s" x="306" y="516">Entity.ExtensionDictionary → Xrecord</text>
+  <rect class="d-box-g" x="548" y="478" width="240" height="52" rx="8"/>
+  <text class="d-s" x="562" y="498">进程内存（RuntimeCache&lt;T&gt;）</text>
+  <text class="d-s" x="562" y="516">不落盘 · 文档关闭即清</text>
+  <rect class="d-box-g" x="804" y="478" width="284" height="52" rx="8"/>
+  <text class="d-s" x="818" y="498">CacheManager&lt;T&gt; 内存缓存 + LRU</text>
+  <text class="d-s" x="818" y="516">仅缓存，真值永远是 NOD</text>
+
+  <text class="d-note" x="732" y="150">关键约束：</text>
+  <text class="d-note" x="732" y="170">CAD API 无跨线程安全保证，</text>
+  <text class="d-note" x="732" y="190">框架用 MainThreadContext 双方案</text>
+  <text class="d-note" x="732" y="210">（Control.Invoke 优先，</text>
+  <text class="d-note" x="732" y="230">SynchronizationContext.Send 兜底）</text>
+  <text class="d-note" x="732" y="250">把所有缓存刷写强行拉回主线程。</text>
+  <text class="d-note" x="732" y="286">卸载 / 热重载：</text>
+  <text class="d-note" x="732" y="306">Terminate() 逆序释放 9 类资源，</text>
+  <text class="d-note" x="732" y="326">但 .NET Framework 无法真正卸载</text>
+  <text class="d-note" x="732" y="346">AppDomain 内程序集，故仅重置状态。</text>
+</svg>

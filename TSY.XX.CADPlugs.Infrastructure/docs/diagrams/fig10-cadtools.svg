@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-label="CAD 工具层结构图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="620" fill="#0e1116"/>
+<defs>
+    <marker id="mk10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#6b7d90" stroke-width="1.3"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 10 · CAD 工具层结构（partial class 按领域拆分，统一入口）</text>
+
+  <rect class="d-box" x="16" y="40" width="280" height="120" rx="9" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="30" y="64" style="fill:#f9a8d4">CadTools（partial class）</text>
+  <text class="d-s" x="30" y="84">业务层的统一调用入口</text>
+  <text class="d-s" x="30" y="102">CadTools.AddLineToModelSpace(...)</text>
+  <text class="d-s" x="30" y="120">CadTools.GetBlockIDByName(...)</text>
+  <text class="d-s" x="30" y="142" style="fill:#8b98a8;font-size:10px">文件组织对调用方完全透明</text>
+
+  <text class="d-s" x="46" y="186" style="fill:#8b98a8">8 个领域分部（共约 8,160 行）</text>
+
+  <rect class="d-box" x="16" y="200" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="30" y="222" style="font-size:12px">CadTools.Entity.cs　1634 行</text>
+  <text class="d-s" x="30" y="240">实体增删改查 / 变换 / 几何范围 / 相交</text>
+
+  <rect class="d-box" x="16" y="262" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="30" y="284" style="font-size:12px">CadTools.Block.cs　2337 行</text>
+  <text class="d-s" x="30" y="302">块表记录 / 块参照 / 属性 / 动态块 / 炸开</text>
+
+  <rect class="d-box" x="16" y="324" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="30" y="346" style="font-size:12px">CadTools.Layer.cs　1237 行</text>
+  <text class="d-s" x="30" y="364">图层 / 线型 / 按图层筛选与清理</text>
+
+  <rect class="d-box" x="16" y="386" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="30" y="408" style="font-size:12px">CadTools.Geometry.cs　1153 行</text>
+  <text class="d-s" x="30" y="426">纯计算：角度 / UCS↔WCS / 包含 / 重叠</text>
+
+  <rect class="d-box" x="16" y="448" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="30" y="470" style="font-size:12px">CadTools.Utility.cs　721 行</text>
+  <text class="d-s" x="30" y="488">句柄转换 / 有效性校验 / 编组</text>
+
+  <rect class="d-box" x="16" y="510" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="30" y="532" style="font-size:12px">CadTools.XRecord.cs　719 行</text>
+  <text class="d-s" x="30" y="550">扩展数据 / 自定义数据 / DataTable</text>
+
+  <rect class="d-box" x="16" y="572" width="136" height="40" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-s" x="26" y="590" style="font-size:11px">CadTools.Interaction.cs</text>
+  <text class="d-s" x="26" y="606" style="font-size:11px">722 行 · 选择/缩放</text>
+  <rect class="d-box" x="160" y="572" width="136" height="40" rx="7" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-s" x="170" y="590" style="font-size:11px">CadTools.Text.cs</text>
+  <text class="d-s" x="170" y="606" style="font-size:11px">550 行 · 文字/标注</text>
+
+  <!-- 事务模板 -->
+  <rect class="d-box" x="330" y="200" width="330" height="230" rx="9"/>
+  <text class="d-t" x="344" y="224">CadTransaction（事务与文档锁模板）</text>
+  <text class="d-s" x="344" y="242">共享层所有操作统一经此执行</text>
+  <line x1="330" y1="252" x2="660" y2="252" class="d-sep"/>
+  <text class="d-s" x="344" y="272">+AutoLock(doc) : DocumentLock</text>
+  <text class="d-s" x="344" y="290" style="font-size:10px">  doc 为 null（侧数据库）时不加锁</text>
+  <text class="d-s" x="344" y="310">+DocumentOf(db) : Document</text>
+  <text class="d-s" x="344" y="330">+Run&lt;T&gt;(db, doc, action)      写模板：加锁 + 事务 + Commit</text>
+  <text class="d-s" x="344" y="350">+Read&lt;T&gt;(db, action)          读模板：复用 TopTransaction</text>
+  <text class="d-s" x="344" y="368" style="font-size:10px">  无顶层事务时才开 OpenCloseTransaction，只读不提交</text>
+  <text class="d-s" x="344" y="388">+RunInteractive&lt;T&gt;(doc, action)  交互模板：强制加锁</text>
+  <text class="d-s" x="344" y="410" style="fill:#6ee7b7;font-size:10px">价值：避免业务层产生事务嵌套与重复加锁</text>
+
+  <!-- 设计观察 -->
+  <rect class="d-box-n" x="694" y="40" width="470" height="572" rx="9"/>
+  <text class="d-l" x="710" y="64">CAD 工具层的设计取舍</text>
+  <line x1="694" y1="74" x2="1164" y2="74" class="d-sep"/>
+
+  <text class="d-s" x="710" y="98" style="fill:#6ee7b7">✔ 优点</text>
+  <text class="d-s" x="710" y="120">· 业务开发者几乎不需要写 Transaction / LockDocument 样板代码</text>
+  <text class="d-s" x="710" y="140">· 大量重载（ObjectId / Entity / Handle / 字符串句柄）降低调用摩擦</text>
+  <text class="d-s" x="710" y="160">· 混入扩展方法（this Point3d / this Polyline / this Database），链式可读性好</text>
+  <text class="d-s" x="710" y="180">· 纯几何计算（Geometry.cs）与状态操作（Entity/Layer）分离，后者难以测试、前者可以</text>
+
+  <text class="d-s" x="710" y="212" style="fill:#f87171">✘ 代价</text>
+  <text class="d-s" x="710" y="234">· 1000+ 个静态方法挤在 1 个类型上，没有接口、无法依赖注入 / 无法 Mock</text>
+  <text class="d-s" x="710" y="254">· 大部分方法直接 new Transaction，与框架的撤销作用域模型是两套并存的写库路径</text>
+  <text class="d-s" x="710" y="274">· 命名与职责有交叠（如 CadTools.Utility.ConvertTo 与 Block 分部的 Sequence 逻辑）</text>
+  <text class="d-s" x="710" y="294">· 无命名空间细分 → 业务侧 IntelliSense 列表极长</text>
+
+  <text class="d-s" x="710" y="326" style="fill:#8cc4ff">与框架其他部分的边界</text>
+  <text class="d-s" x="710" y="348">· 框架内核（Events / Pipeline / Core）几乎不依赖 CadTools</text>
+  <text class="d-s" x="710" y="368">· 只有 Core.Caching.EntityCache 与 CadTransaction 的读取路径有轻微交叠</text>
+  <text class="d-s" x="710" y="388">· 因此 CAD 层可以被整体剥离为一个独立 NuGet 包，不影响框架内核</text>
+
+  <text class="d-s" x="710" y="420" style="fill:#fcd34d">重要的语义提醒</text>
+  <text class="d-s" x="710" y="442">CadTools 里的写操作（AddEntity / MoveEntity / EraseEntity…）</text>
+  <text class="d-s" x="710" y="462">默认<tspan font-weight="700" fill="#e6ebf2">不</tspan>包裹 EventSuppressor、也<tspan font-weight="700" fill="#e6ebf2">不</tspan>建立撤销标记。</text>
+  <text class="d-s" x="710" y="482">若在事件处理器内调用它们，会触发再入事件（缓存失效被标记、</text>
+  <text class="d-s" x="710" y="502">模块可能重复采集）。正确做法是用框架提供的封装：</text>
+  <text class="d-s" x="710" y="524" style="fill:#6ee7b7">· 命令内：SimpleModuleEventBase 的 OnCommandEndedEvent（已自动抑制）</text>
+  <text class="d-s" x="710" y="544" style="fill:#6ee7b7">· 命令外：NonCommandScope.Execute（抑制 + 撤销分组 + 条件落盘）</text>
+  <text class="d-s" x="710" y="564" style="fill:#6ee7b7">· 其他场合：using (SuppressEvents(db)) { ... }</text>
+  <text class="d-s" x="710" y="588" style="fill:#f87171">这是最容易踩的一致性陷阱：工具层"能跑通"不等于"语义正确"。</text>
+</svg>

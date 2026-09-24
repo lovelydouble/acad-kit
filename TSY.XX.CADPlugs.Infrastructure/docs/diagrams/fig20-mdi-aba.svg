@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" role="img" aria-label="多文档隔离与 ABA 防护">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="640" fill="#0e1116"/>
+<defs>
+    <marker id="mk20" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+    <marker id="mk20r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
+    <marker id="mk20g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#34d399"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 20 · 多文档隔离的 Key 设计与指针复用（ABA）防护</text>
+
+  <!-- 三个文档 -->
+  <rect class="d-box-a" x="16" y="44" width="360" height="220" rx="9"/>
+  <text class="d-t" x="34" y="68" style="fill:#8cc4ff">Document A（合同图纸.dwg）</text>
+  <text class="d-s" x="34" y="88">Database 非托管指针 P1 · 世代号 G = 1</text>
+  <line x1="16" y1="98" x2="376" y2="98" class="d-sep"/>
+  <text class="d-s" x="34" y="118">CacheManager&lt;LayoutDto&gt;.Cache[P1] → CacheEntry{Gen=1}</text>
+  <text class="d-s" x="34" y="138">OperationSessionManager._stacks[(P1,"LayoutModule")]</text>
+  <text class="d-s" x="34" y="158">OperationScope._depth[P1]</text>
+  <text class="d-s" x="34" y="178">EventSuppressor._suppressed[P1]（AsyncLocal）</text>
+  <text class="d-s" x="34" y="198">RuntimeCache&lt;T&gt;._cache[(P1,"RUNTIMEKEY_X")]</text>
+  <text class="d-s" x="34" y="222">DocumentContextRegistry._contexts[P1]</text>
+  <text class="d-s" x="34" y="248" style="fill:#6ee7b7">全部按 P1 隔离 → 与 Document B/C 完全无交集</text>
+
+  <rect class="d-box-a" x="400" y="44" width="360" height="220" rx="9"/>
+  <text class="d-t" x="418" y="68" style="fill:#8cc4ff">Document B（施工图.dwg）</text>
+  <text class="d-s" x="418" y="88">Database 指针 P2 · 世代号 G = 1</text>
+  <line x1="400" y1="98" x2="760" y2="98" class="d-sep"/>
+  <text class="d-s" x="418" y="118">CacheManager&lt;LayoutDto&gt;.Cache[P2] → CacheEntry{Gen=1}</text>
+  <text class="d-s" x="418" y="138">OperationSessionManager._stacks[(P2,"LayoutModule")]</text>
+  <text class="d-s" x="418" y="158">OperationScope._depth[P2]</text>
+  <text class="d-s" x="418" y="178">EventSuppressor._suppressed[P2]</text>
+  <text class="d-s" x="418" y="198">RuntimeCache&lt;T&gt;._cache[(P2,"RUNTIMEKEY_X")]</text>
+  <text class="d-s" x="418" y="222">DocumentContextRegistry._contexts[P2]</text>
+  <text class="d-s" x="418" y="248" style="fill:#6ee7b7">同一份代码、同一个单例、同一个 Key，数据互不污染</text>
+
+  <rect class="d-box-n" x="784" y="44" width="380" height="220" rx="9"/>
+  <text class="d-l" x="802" y="68">为什么用 IntPtr 而不是 Document/Database 对象作 Key</text>
+  <text class="d-s" x="802" y="94">· Database 的 Equals/GetHashCode 未重写 → 引用相等，</text>
+  <text class="d-s" x="802" y="112">  但 CAD 的包装对象可能被重建，同一底层库有多个包装实例</text>
+  <text class="d-s" x="802" y="138">· 用 IntPtr 能保证指向同一份非托管内存即视为同一图纸</text>
+  <text class="d-s" x="802" y="164" style="fill:#f87171">· 代价：非托管指针会被操作系统复用 → 必须叠加世代号</text>
+  <text class="d-s" x="802" y="196" style="fill:#8cc4ff">特例：ConditionalWeakTable 用对象作 Key（可自动回收），</text>
+  <text class="d-s" x="802" y="214">因此 EventHub 的 _docCache / _commandSubscribedDocs 用对象，</text>
+  <text class="d-s" x="802" y="232">而需要"跨文档复用指针检测"的地方用 IntPtr。</text>
+  <text class="d-s" x="802" y="256" style="fill:#8b98a8">这是"两套 Key 策略并存"的原因，不是随意选择。</text>
+
+  <!-- ABA 时间线 -->
+  <rect class="d-box-n" x="16" y="284" width="1148" height="342" rx="9"/>
+  <text class="d-l" x="34" y="308" style="fill:#f87171">ABA 问题的时间线（指针复用导致的数据错乱）与防护</text>
+  <line x1="16" y1="318" x2="1164" y2="318" class="d-sep"/>
+
+  <line x1="80" y1="400" x2="1100" y2="400" stroke="#3a4756" stroke-width="1.4"/>
+
+  <line x1="200" y1="376" x2="200" y2="424" stroke="#4c9aff" stroke-width="1.4"/>
+  <text class="d-s" x="130" y="366" style="fill:#8cc4ff">t1 文档 A 打开</text>
+  <text class="d-s" x="130" y="444">指针 = 0x1A2B</text>
+  <text class="d-s" x="130" y="462" style="fill:#6ee7b7">世代号 → 1（预填充或 Created）</text>
+  <text class="d-s" x="130" y="486" style="fill:#6ee7b7">缓存写入 CacheEntry{Gen=1}</text>
+
+  <line x1="460" y1="376" x2="460" y2="424" stroke="#f87171" stroke-width="1.4"/>
+  <text class="d-s" x="390" y="366" style="fill:#fca5a5">t2 文档 A 关闭</text>
+  <text class="d-s" x="390" y="444" style="fill:#fca5a5">_ptrToDbMap 移除 0x1A2B</text>
+  <text class="d-s" x="390" y="462" style="fill:#fca5a5">世代号 +1 → 2（作为"墓碑"保留）</text>
+  <text class="d-s" x="390" y="486" style="fill:#f87171">⚠ 缓存条目还在（Gen=1），但此刻不会被读到</text>
+
+  <line x1="720" y1="376" x2="720" y2="424" stroke="#fbbf24" stroke-width="1.4"/>
+  <text class="d-s" x="650" y="366" style="fill:#fcd34d">t3 文档 B 打开，指针恰好复用</text>
+  <text class="d-s" x="650" y="444" style="fill:#fcd34d">指针 = 0x1A2B（操作系统复用）</text>
+  <text class="d-s" x="650" y="462" style="fill:#fcd34d">世代号 +1 → 3</text>
+
+  <line x1="960" y1="376" x2="960" y2="424" stroke="#34d399" stroke-width="1.4"/>
+  <text class="d-s" x="890" y="366" style="fill:#6ee7b7">t4 读取文档 B 的缓存</text>
+  <text class="d-s" x="890" y="444" style="fill:#6ee7b7">命中 Cache[0x1A2B]，但仍需验证</text>
+  <text class="d-s" x="890" y="462" style="fill:#6ee7b7">entry.Generation(1) != currentGen(3)</text>
+  <text class="d-s" x="890" y="486" style="fill:#6ee7b7">→ 验证失败 → 丢弃旧条目 → 回源加载 ✅</text>
+
+  <rect class="d-box-r" x="80" y="512" width="520" height="96" rx="8"/>
+  <text class="d-s" x="94" y="534" style="fill:#fca5a5">若没有世代号（只比指针）：</text>
+  <text class="d-s" x="94" y="556">t4 会命中 t1 留下的缓存条目 → 把文档 A 的业务数据</text>
+  <text class="d-s" x="94" y="578">当成文档 B 的数据返回 → 用户看到"打开新图纸却显示旧图纸数据"</text>
+  <text class="d-s" x="94" y="600" style="fill:#f87171">这类 Bug 复现随机、极难定位（依赖内存分配时机）</text>
+
+  <rect class="d-box-g" x="620" y="512" width="544" height="96" rx="8"/>
+  <text class="d-s" x="634" y="534" style="fill:#6ee7b7">世代号设计要点：</text>
+  <text class="d-s" x="634" y="556">· 创建和销毁都 +1（双向自增）→ 无论新旧值残留，当前世代号必然大于任何旧条目</text>
+  <text class="d-s" x="634" y="578">· 销毁时不删除记录而保留"墓碑" → 阻断"复用后无记录可查"的漏洞</text>
+  <text class="d-s" x="634" y="600" style="fill:#8b98a8">· CacheManager / RuntimeCache 两处独立实现同一机制（各有各的验证点），互为冗余</text>
+</svg>

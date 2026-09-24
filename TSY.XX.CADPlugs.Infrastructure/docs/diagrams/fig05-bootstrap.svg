@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" role="img" aria-label="启动装配流程图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1120" height="660" fill="#0e1116"/>
+<defs>
+    <marker id="mk5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7d90"/></marker>
+    <marker id="mk5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4c9aff"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">InfrastructureBootstrapper.Init() 装配流程（活动图）</text>
+
+  <!-- 起始 -->
+  <circle cx="70" cy="56" r="11" fill="#4c9aff"/>
+  <text class="d-l" x="92" y="61">调用 Init(assemblies)</text>
+
+  <!-- 幂等判断 -->
+  <polygon points="70,94 190,94 210,122 190,150 70,150 50,122" class="d-box-y"/>
+  <text class="d-l" x="86" y="120">已初始化？</text>
+  <text class="d-s" x="86" y="138">_isInitialized</text>
+  <text class="d-note" x="220" y="126">是 → 直接返回（双重检查锁 + 二次判断）</text>
+  <line x1="70" y1="67" x2="70" y2="92" class="d-arrow-a" marker-end="url(#mk5a)"/>
+
+  <!-- 纵向主线 -->
+  <line x1="70" y1="150" x2="70" y2="176" class="d-arrow-a" marker-end="url(#mk5a)"/>
+
+  <!-- 步骤块 -->
+  <rect class="d-box-g" x="16" y="178" width="330" height="46" rx="8"/>
+  <text class="d-t" x="30" y="199" style="font-size:12px">① DatabaseRegistry.Initialize()</text>
+  <text class="d-s" x="30" y="216">预填充已打开文档 → 指针映射 + 世代号=1；订阅 DocumentCreated/Destroyed</text>
+  <text class="d-note" x="356" y="200" style="fill:#fcd34d">必须先于任何 CacheManager 使用</text>
+
+  <rect class="d-box-g" x="16" y="236" width="330" height="46" rx="8"/>
+  <text class="d-t" x="30" y="257" style="font-size:12px">② MainThreadContext.Capture()</text>
+  <text class="d-s" x="30" y="274">记录 ManagedThreadId；Control.FromHandle(MainWindow.Handle) 优先，SC 兜底</text>
+  <text class="d-note" x="356" y="258">两者都失败则抛异常（必须在主线程 Init）</text>
+
+  <rect class="d-box-a" x="16" y="294" width="330" height="46" rx="8"/>
+  <text class="d-t" x="30" y="315" style="font-size:12px">③ EventHub.Subscribe(...) × 10</text>
+  <text class="d-s" x="30" y="332">只配 Priority（80~100）；投递固定"立即直投"，不可延迟</text>
+  <text class="d-note" x="356" y="316" style="fill:#f87171">一致性契约：延迟投递会破坏撤销一致性</text>
+
+  <rect class="d-box-b" x="16" y="352" width="330" height="46" rx="8"/>
+  <text class="d-t" x="30" y="373" style="font-size:12px">④ UseMiddleware × 4（顺序敏感）</text>
+  <text class="d-s" x="30" y="390">OperationScope → PerformanceMonitor → CacheInvalidation → AuditLog</text>
+  <text class="d-note" x="356" y="374">OperationScope 必须最外层</text>
+
+  <rect class="d-box-b" x="16" y="410" width="330" height="80" rx="8"/>
+  <text class="d-t" x="30" y="431" style="font-size:12px">⑤ AutoRegisterComponents(assemblies)</text>
+  <text class="d-s" x="30" y="449">扫描 [AutoRegisterDataModel] → 反射 MakeGenericMethod 调 Facade.Register&lt;T&gt;()</text>
+  <text class="d-s" x="30" y="466">扫描 [AutoRegisterModule] → Activator.CreateInstance → Pipeline.RegisterModule</text>
+  <text class="d-s" x="30" y="483">每个类型独立 try-catch；每次注册触发 RebuildDispatchTable()</text>
+
+  <rect class="d-box-y" x="16" y="502" width="330" height="46" rx="8"/>
+  <text class="d-t" x="30" y="523" style="font-size:12px">⑥ Application.BeginQuit += OnBeginQuit</text>
+  <text class="d-s" x="30" y="540">退出不强制刷写数据（尊重用户意图：未保存就该丢）</text>
+
+  <rect class="d-box-y" x="16" y="560" width="330" height="46" rx="8"/>
+  <text class="d-t" x="30" y="581" style="font-size:12px">⑦ 挂载文档生命周期</text>
+  <text class="d-s" x="30" y="598">DocumentCreated / ToBeDestroyed + 为现有文档挂 BeginSave</text>
+
+  <rect class="d-box-y" x="16" y="618" width="330" height="40" rx="8"/>
+  <text class="d-t" x="30" y="638" style="font-size:12px">⑧ CacheInvalidatorFacade.RefreshAll() + FlushAll()</text>
+
+  <!-- 右侧说明列 -->
+  <rect class="d-box-n" x="470" y="178" width="634" height="228" rx="10"/>
+  <text class="d-l" x="486" y="202">装配的"顺序契约"（顺序错了就会出问题）</text>
+  <text class="d-s" x="486" y="228">① 先于缓存 —— 否则 CacheEntry 拿不到世代号，ABA 防护失效</text>
+  <text class="d-s" x="486" y="250">② 先于事件 —— 否则后台线程触发的刷写无法编组回主线程</text>
+  <text class="d-s" x="486" y="272">③ 先于管道 —— 订阅只是声明；真正处理在 Publish 时查表</text>
+  <text class="d-s" x="486" y="294">④ 中间件顺序 —— OperationScope 最外层才能覆盖所有模块处理</text>
+  <text class="d-s" x="486" y="316">⑤ 最后注册模块 —— 让分发表在全部模块就位后一次成型</text>
+  <text class="d-s" x="486" y="338">⑥⑦ 事件挂载在注册之后 —— 避免注册期间的文档事件被漏接</text>
+  <text class="d-s" x="486" y="360">⑧ 启动同步在最后 —— 此时所有已注册类型才可被门面遍历</text>
+  <text class="d-s" x="486" y="390" style="fill:#8cc4ff">幂等：Init 可被多次调用；Terminate 逆序释放 9 类资源并可再次 Init。</text>
+
+  <rect class="d-box-n" x="470" y="424" width="634" height="234" rx="10"/>
+  <text class="d-l" x="486" y="448">Terminate() 逆序释放清单</text>
+  <text class="d-s" x="486" y="472">1. Application.BeginQuit -=            （应用级）</text>
+  <text class="d-s" x="486" y="492">2. DocumentManager 文档级事件 -=        （文档管理器级）</text>
+  <text class="d-s" x="486" y="512">3. 遍历所有文档 db.BeginSave -=         （数据库级）</text>
+  <text class="d-s" x="486" y="532">4. DatabaseRegistry.Shutdown()</text>
+  <text class="d-s" x="486" y="552">5. EventHub.Reset()                   （单例置 null）</text>
+  <text class="d-s" x="486" y="572">6. CacheInvalidatorFacade.Clear()      （各类型委托清空）</text>
+  <text class="d-s" x="486" y="592">7. EventPipeline.Instance.Clear()</text>
+  <text class="d-s" x="486" y="612">8. RuntimeCacheManager.ClearAll()</text>
+  <text class="d-s" x="486" y="632">9. OperationSessionManager.ClearAll()  （逐栈 Pop + Dispose）</text>
+  <text class="d-note" x="486" y="652">整体包在 try-catch-finally 中，finally 一定把 _isInitialized 置回 false。</text>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-label="组件依赖关系图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1120" height="760" fill="#0e1116"/>
+<defs>
+    <marker id="mk3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7d90"/></marker>
+    <marker id="mk3r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f87171"/></marker>
+    <marker id="mk3g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#34d399"/></marker>
+    <marker id="mk3h" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><path d="M0,0 L10,5 L0,10 z" fill="none" stroke="#a78bfa" stroke-width="1.6"/></marker>
+  </defs>
+
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">命名空间 / 组件依赖关系（实线=编译依赖，红色=上行回调，虚线=同层协作）</text>
+
+  <!-- 行1：Bootstrapper -->
+  <rect class="d-box-a" x="60" y="44" width="230" height="56" rx="9"/>
+  <text class="d-t" x="74" y="68">Bootstrapper</text>
+  <text class="d-s" x="74" y="86">InfrastructureBootstrapper</text>
+  <text class="d-s" x="250" y="86">启动 / 卸载</text>
+
+  <!-- 行1 右：Attributes（独立） -->
+  <rect class="d-box-a" x="800" y="44" width="230" height="56" rx="9"/>
+  <text class="d-t" x="814" y="68">Attributes</text>
+  <text class="d-s" x="814" y="86">模块/数据模型标记（被扫描方）</text>
+
+  <!-- 行2：Events / Pipeline -->
+  <rect class="d-box-b" x="60" y="150" width="230" height="56" rx="9"/>
+  <text class="d-t" x="74" y="174">Events</text>
+  <text class="d-s" x="74" y="192">EventHub · CadEventArgs</text>
+
+  <rect class="d-box-b" x="360" y="150" width="230" height="56" rx="9"/>
+  <text class="d-t" x="374" y="174">Pipeline</text>
+  <text class="d-s" x="374" y="192">EventPipeline · ModuleEventBase</text>
+
+  <rect class="d-box-b" x="660" y="150" width="230" height="56" rx="9"/>
+  <text class="d-t" x="674" y="174">Middlewares</text>
+  <text class="d-s" x="674" y="192">4 个横切处理器</text>
+
+  <!-- 行3：Core 六个子域 -->
+  <rect class="d-box-g" x="60" y="286" width="230" height="52" rx="9"/>
+  <text class="d-t" x="74" y="310">Core.Caching</text>
+  <text class="d-s" x="74" y="327">CacheManager / NodCache / Facade</text>
+
+  <rect class="d-box-g" x="360" y="286" width="230" height="52" rx="9"/>
+  <text class="d-t" x="374" y="310">Core.Context / Session</text>
+  <text class="d-s" x="374" y="327">Scope · SessionManager · Suppressor</text>
+
+  <rect class="d-box-g" x="660" y="286" width="230" height="52" rx="9"/>
+  <text class="d-t" x="674" y="310">Core.Registry / Serialization</text>
+  <text class="d-s" x="674" y="327">DatabaseRegistry · JsonSerializer</text>
+
+  <rect class="d-box-g" x="960" y="286" width="120" height="52" rx="9"/>
+  <text class="d-t" x="972" y="310" style="font-size:12px">Core.Diagnostics</text>
+  <text class="d-s" x="972" y="327" style="font-size:10px">FrameworkLogger</text>
+
+  <!-- 行4：CAD -->
+  <rect class="d-box" x="360" y="410" width="230" height="52" rx="9" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="374" y="434">CAD</text>
+  <text class="d-s" x="374" y="451">CadTools · CadTransaction</text>
+
+  <!-- 行5：宿主 -->
+  <rect class="d-box" x="360" y="540" width="230" height="52" rx="9" fill="#0b0e12" stroke="#3a4756"/>
+  <text class="d-t" x="374" y="564">AutoCAD 程序集</text>
+  <text class="d-s" x="374" y="581">acmgd / acdbmgd / accoremgd</text>
+
+  <!-- 依赖箭头 -->
+  <line x1="175" y1="100" x2="175" y2="148" class="d-arrow" marker-end="url(#mk3)"/>
+  <line x1="290" y1="72" x2="358" y2="170" class="d-arrow" marker-end="url(#mk3)"/>
+  <line x1="290" y1="72" x2="658" y2="170" class="d-arrow" marker-end="url(#mk3)"/>
+  <line x1="175" y1="100" x2="173" y2="284" class="d-arrow" marker-end="url(#mk3)"/>
+
+  <line x1="290" y1="178" x2="358" y2="178" class="d-arrow" marker-end="url(#mk3)"/>
+  <line x1="470" y1="206" x2="470" y2="284" class="d-arrow" marker-end="url(#mk3)"/>
+  <line x1="590" y1="206" x2="720" y2="284" class="d-arrow" marker-end="url(#mk3)"/>
+  <line x1="590" y1="206" x2="282" y2="300" class="d-arrow" marker-end="url(#mk3)"/>
+  <text class="d-note" x="300" y="252">模块在 Handle 中调用 NodCache / OperationSessionManager</text>
+
+  <line x1="290" y1="178" x2="658" y2="178" class="d-arrow" marker-end="url(#mk3)" stroke-dasharray="0" opacity="0.001"/>
+  <line x1="590" y1="178" x2="658" y2="178" class="d-arrow" marker-end="url(#mk3)"/>
+  <text class="d-note" x="596" y="172">注册中间件</text>
+
+  <line x1="660" y1="206" x2="660" y2="284" class="d-arrow" marker-end="url(#mk3)"/>
+
+  <line x1="400" y1="338" x2="400" y2="408" class="d-arrow" marker-end="url(#mk3)"/>
+  <line x1="470" y1="462" x2="470" y2="538" class="d-arrow" marker-end="url(#mk3)"/>
+
+  <!-- 上行回调：红 -->
+  <path d="M 490 438 C 700 620, 860 400, 890 206" class="d-arrow-r" marker-end="url(#mk3r)"/>
+  <text class="d-note" x="700" y="470" style="fill:#f87171">① CacheInvalidatorFacade.Clear() 反射重置 CacheManager&lt;T&gt;.Reset（实际不存在 → 见第八章）</text>
+
+  <path d="M 200 138 C 300 108, 400 108, 470 148" class="d-arrow-r" marker-end="url(#mk3r)"/>
+  <text class="d-note" x="240" y="128" style="fill:#f87171">② Bootstrapper 硬编码配置 EventHub 订阅与管道中间件</text>
+
+  <path d="M 175 356 C 40 420, 40 240, 60 200" class="d-arrow-r" marker-end="url(#mk3r)"/>
+  <text class="d-note" x="10" y="420" style="fill:#f87171">③ CacheManager 构造期自动 EnsureRegistered → 门面</text>
+
+  <!-- 同层虚线 -->
+  <path d="M 290 460 C 640 470, 900 440, 1040 320" class="d-arrow" marker-end="url(#mk3)" stroke-dasharray="5 4"/>
+  <text class="d-note" x="700" y="500">CAD 工具层被业务与 Core 共用（EntityCache / CadTransaction.DocumentOf）</text>
+
+  <!-- 图例 -->
+  <rect class="d-box-n" x="60" y="640" width="940" height="96" rx="9"/>
+  <text class="d-l" x="76" y="664">图例与说明</text>
+  <line x1="76" y1="686" x2="130" y2="686" class="d-arrow" marker-end="url(#mk3)"/><text class="d-s" x="138" y="690">编译期依赖（using / 引用）</text>
+  <line x1="376" y1="686" x2="430" y2="686" class="d-arrow-r" marker-end="url(#mk3r)"/><text class="d-s" x="438" y="690">刻意上行：为串联宿主事件而存在的"反向"调用</text>
+  <line x1="76" y1="712" x2="130" y2="712" class="d-arrow" stroke-dasharray="5 4" marker-end="url(#mk3)"/><text class="d-s" x="138" y="716">同层/跨层协作（运行时通过静态单例）</text>
+  <text class="d-s" x="376" y="716">观察：不存在循环依赖的编译错误，但存在三处"反向下沉"——这是无 DI 容器条件下的必然代价。</text>
+</svg>

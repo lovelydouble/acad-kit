@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="780" viewBox="0 0 1180 780" role="img" aria-label="撤销一致性机制图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="780" fill="#0e1116"/>
+<defs>
+    <marker id="mk19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+    <marker id="mk19g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#34d399"/></marker>
+    <marker id="mk19r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 19 · 撤销一致性：让"图形改动"与"业务数据"同生共死</text>
+
+  <!-- 撤销栈视角 -->
+  <rect class="d-box-n" x="16" y="44" width="700" height="310" rx="9"/>
+  <text class="d-l" x="34" y="68">AutoCAD 撤销栈视角（每个方块 = 一个撤销步）</text>
+  <line x1="16" y1="78" x2="716" y2="78" class="d-sep"/>
+
+  <text class="d-s" x="34" y="102" style="fill:#6ee7b7">✅ 正确：实体改动 + 业务数据写入 落在同一撤销步</text>
+  <rect class="d-box" x="34" y="114" width="150" height="52" rx="6"/>
+  <text class="d-s" x="46" y="134">用户操作 1</text>
+  <text class="d-s" x="46" y="152" style="font-size:10px">（实体 + NOD 写入）</text>
+  <rect class="d-box-g" x="196" y="114" width="150" height="52" rx="6"/>
+  <text class="d-s" x="208" y="134">用户操作 2 = ERASE</text>
+  <text class="d-s" x="208" y="152" style="font-size:10px">OnCommandEndedEvent + Flush</text>
+  <rect class="d-box" x="358" y="114" width="150" height="52" rx="6"/>
+  <text class="d-s" x="370" y="134">用户操作 3</text>
+  <text class="d-s" x="370" y="152" style="font-size:10px">（实体 + NOD 写入）</text>
+  <text class="d-s" x="530" y="134" style="fill:#6ee7b7">一次 UNDO → 操作 3 的实体与数据一起回滚</text>
+  <text class="d-s" x="530" y="154" style="fill:#8b98a8">两次 UNDO → 依次回滚，REDO 可靠重建</text>
+
+  <text class="d-s" x="34" y="204" style="fill:#f87171">❌ 错误：业务数据写入落在命令撤销步之外（延迟投递 / 事件处理器内发命令）</text>
+  <rect class="d-box" x="34" y="216" width="150" height="52" rx="6"/>
+  <text class="d-s" x="46" y="236">用户操作 1</text>
+  <text class="d-s" x="46" y="254" style="font-size:10px">（实体）</text>
+  <rect class="d-box-r" x="196" y="216" width="150" height="52" rx="6"/>
+  <text class="d-s" x="208" y="236" style="fill:#fca5a5">业务落盘</text>
+  <text class="d-s" x="208" y="254" style="font-size:10px;fill:#fca5a5">独立撤销步 / 无标记</text>
+  <rect class="d-box" x="358" y="216" width="150" height="52" rx="6"/>
+  <text class="d-s" x="370" y="236">用户操作 2</text>
+  <text class="d-s" x="370" y="254" style="font-size:10px">（实体 + 未落盘数据）</text>
+  <text class="d-s" x="530" y="236" style="fill:#f87171">一次 UNDO → 只回滚实体，业务数据残留在 NOD</text>
+  <text class="d-s" x="530" y="256" style="fill:#f87171">→ 图纸显示与数据不一致（最难排查的一类 Bug）</text>
+
+  <text class="d-s" x="34" y="296" style="fill:#8cc4ff">框架的强制手段：</text>
+  <text class="d-s" x="34" y="316">① 事件固定"立即直投"（SubscriptionConfig 一致性契约：任何延迟都会使采集晚于 CommandEnded）</text>
+  <text class="d-s" x="34" y="336">② SimpleModuleEventBase 在 finally 中强制同步 Flush → 结构上不可能"忘记落盘"</text>
+
+  <!-- 撤销处理三步 -->
+  <rect class="d-box-y" x="740" y="44" width="424" height="310" rx="9"/>
+  <text class="d-l" x="756" y="68">UNDO / REDO 时的三步处理</text>
+  <line x1="740" y1="78" x2="1164" y2="78" class="d-sep"/>
+
+  <rect class="d-box-y" x="756" y="92" width="392" height="70" rx="7"/>
+  <text class="d-t" x="768" y="113" style="font-size:12px">① DiscardPendingChanges(db)</text>
+  <text class="d-s" x="768" y="132">遍历所有 DataContainer，把 IsDirty 全部置 false</text>
+  <text class="d-s" x="768" y="150" style="fill:#f87171">关键：防止"撤销前产生的脏数据"被写回 NOD</text>
+
+  <rect class="d-box-y" x="756" y="174" width="392" height="70" rx="7"/>
+  <text class="d-t" x="768" y="195" style="font-size:12px">② Invalidate(db) → InvalidateAll</text>
+  <text class="d-s" x="768" y="214">所有 CacheEntry.IsStale = true（不删条目、不 I/O）</text>
+  <text class="d-s" x="768" y="232" style="fill:#6ee7b7">下次 NodCache.GetData → 三重验证失败 → 从已回滚的 NOD 重载</text>
+
+  <rect class="d-box-y" x="756" y="256" width="392" height="86" rx="7"/>
+  <text class="d-t" x="768" y="277" style="font-size:12px">③ RuntimeCacheManager.CleanupDocument(db)</text>
+  <text class="d-s" x="768" y="296">清空该文档的全部 RuntimeCache&lt;T&gt; 条目</text>
+  <text class="d-s" x="768" y="314" style="fill:#f87171">必须清（而非标记失效）：RuntimeCache 里的 Model 持有 Entity</text>
+  <text class="d-s" x="768" y="332" style="fill:#f87171">强引用，撤销后这些引用已指向被回滚的对象</text>
+
+  <text class="d-s" x="756" y="360" style="fill:#fbbf24">这三步是"无条件"执行的（不按根命令门控）——因为命令被取消会残留嵌套深度，
+若按 isRoot 门控，UNDO 的失效将被永久跳过。这是用"幂等冗余"换"绝对可靠"的取舍。</text>
+
+  <!-- 业务层过滤 -->
+  <rect class="d-box-n" x="16" y="370" width="1148" height="190" rx="9"/>
+  <text class="d-l" x="34" y="394">业务层的自动过滤：OperationContext.IsUndoRedo</text>
+  <line x1="16" y1="404" x2="1164" y2="404" class="d-sep"/>
+
+  <rect class="d-box-g" x="34" y="418" width="180" height="126" rx="8"/>
+  <text class="d-s" x="46" y="440" style="fill:#6ee7b7">自动判定为撤销类命令：</text>
+  <text class="d-s" x="46" y="462" style="font-family:Consolas,'Courier New',monospace;font-size:11px">UNDO　U　REDO　MREDO　OOPS</text>
+  <text class="d-s" x="46" y="486" style="font-size:10.5px">比较方式：OrdinalIgnoreCase</text>
+  <text class="d-s" x="46" y="506" style="font-size:10.5px">由 OperationContext.CommandName</text>
+  <text class="d-s" x="46" y="524" style="font-size:10.5px">自动推导 IsUndoRedo 属性</text>
+
+  <text class="d-s" x="240" y="440" style="fill:#8cc4ff">业务层无须写任何一行撤销判断代码，两个位置自动生效：</text>
+  <text class="d-s" x="240" y="466">· 采集端：GetActiveSession 中 if (ctx.IsUndoRedo) return null → 撤销期间不采集</text>
+  <text class="d-s" x="240" y="488">· 处理端：SimpleModuleEventBase.OnCommandEnded 中 if (ctx.IsUndoRedo) return → 撤销期间不处理</text>
+  <text class="d-s" x="240" y="514" style="fill:#6ee7b7">两端一致过滤的价值：避免"撤销时用脏数据覆写 NOD"——这是最容易造成数据损坏的路径。</text>
+
+  <text class="d-s" x="240" y="544" style="fill:#fbbf24">注意区分：业务层的 IsUndoRedo 过滤 ≠ 中间件的无条件处理。前者是"业务不参与"，后者是"框架必须清理缓存"。两者互补，不能互相替代。</text>
+
+  <!-- 命令外 -->
+  <rect class="d-box-n" x="16" y="576" width="1148" height="188" rx="9"/>
+  <text class="d-l" x="34" y="600">命令外业务的撤销分组：三种原语的选择</text>
+  <line x1="16" y1="610" x2="1164" y2="610" class="d-sep"/>
+
+  <rect class="d-box-g" x="34" y="624" width="360" height="126" rx="8"/>
+  <text class="d-t" x="46" y="646" style="font-size:12px">NonCommandScope.Execute(db, business)</text>
+  <text class="d-s" x="46" y="666">机制：COM StartUndoMark / EndUndoMark</text>
+  <text class="d-s" x="46" y="686">适用：命令外"单次操作"（非模态窗体、Timer 回调）</text>
+  <text class="d-s" x="46" y="706">附带：事件抑制 + 自动文档锁 + 条件化落盘</text>
+  <text class="d-s" x="46" y="728" style="fill:#f87171">限制：REDO 不重建标记 → 多次操作逐条反复撤销不可靠</text>
+
+  <rect class="d-box-g" x="410" y="624" width="360" height="126" rx="8"/>
+  <text class="d-t" x="422" y="646" style="font-size:12px">MultipleStepsScope.RunCycle(db, …)</text>
+  <text class="d-s" x="422" y="666">机制：每个交互轮次 = 一条独立路由命令 = 一个命令撤销组</text>
+  <text class="d-s" x="422" y="686">适用：多轮循环交互流程（线缆调整、合并、打断）</text>
+  <text class="d-s" x="422" y="706">特点：改动立即生效（所见即所得）</text>
+  <text class="d-s" x="422" y="728" style="fill:#6ee7b7">依赖命令级撤销 → REDO 可靠重建</text>
+
+  <rect class="d-box-g" x="786" y="624" width="378" height="126" rx="8"/>
+  <text class="d-t" x="798" y="646" style="font-size:12px">MultipleStepsScope.Execute(db, operation)</text>
+  <text class="d-s" x="798" y="666">机制：FIFO 队列 + 每条操作一条路由命令</text>
+  <text class="d-s" x="798" y="686">适用：纯数据多次操作（无编辑器交互）</text>
+  <text class="d-s" x="798" y="706">特点：命令内可一次排队多条；命令外每次一条</text>
+  <text class="d-s" x="798" y="728" style="fill:#6ee7b7">逐条反复撤销/重做可靠</text>
+
+  <text class="d-s" x="34" y="766" style="fill:#8b98a8">底层原因：COM 撤销标记（UndoMark）在 REDO 时不会重建，这是 AutoCAD 的行为而非框架缺陷。唯一能"逐条撤销 + 可反复重做"的机制就是"每条业务 = 一条顶层命令 = 一个命令撤销组"。</text>
+</svg>

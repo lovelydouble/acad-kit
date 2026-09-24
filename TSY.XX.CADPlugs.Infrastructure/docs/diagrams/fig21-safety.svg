@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-label="异常隔离与内存安全">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="620" fill="#0e1116"/>
+<defs>
+    <marker id="mk21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 21 · 异常隔离的四道防线与内存安全清单</text>
+
+  <!-- 四道防线 -->
+  <rect class="d-box" x="16" y="44" width="700" height="180" rx="9" fill="#1a1418" stroke="#7a3030"/>
+  <text class="d-l" x="34" y="68" style="fill:#fca5a5">异常隔离的四道防线（越小越先被捕获）</text>
+  <line x1="16" y1="78" x2="716" y2="78" class="d-sep"/>
+
+  <rect class="d-box-r" x="34" y="92" width="150" height="52" rx="7"/>
+  <text class="d-s" x="46" y="112" style="font-size:11px">① 模块处理器</text>
+  <text class="d-s" x="46" y="130" style="font-size:10.5px">ModuleEventBase.Handle</text>
+
+  <rect class="d-box-r" x="196" y="92" width="150" height="52" rx="7"/>
+  <text class="d-s" x="208" y="112" style="font-size:11px">② 匹配器 / 模块级</text>
+  <text class="d-s" x="208" y="130" style="font-size:10.5px">RouteToModule 双层 try</text>
+
+  <rect class="d-box-r" x="358" y="92" width="150" height="52" rx="7"/>
+  <text class="d-s" x="370" y="112" style="font-size:11px">③ 管道级</text>
+  <text class="d-s" x="370" y="130" style="font-size:10.5px">EventPipeline.Process</text>
+
+  <rect class="d-box-r" x="520" y="92" width="162" height="52" rx="7"/>
+  <text class="d-s" x="532" y="112" style="font-size:11px">④ 框架级</text>
+  <text class="d-s" x="532" y="130" style="font-size:10.5px">各 Cache/Flush 内部 catch</text>
+
+  <line x1="184" y1="118" x2="194" y2="118" class="d-arrow" marker-end="url(#mk21)"/>
+  <line x1="346" y1="118" x2="356" y2="118" class="d-arrow" marker-end="url(#mk21)"/>
+  <line x1="508" y1="118" x2="518" y2="118" class="d-arrow" marker-end="url(#mk21)"/>
+
+  <text class="d-s" x="34" y="172">统一出口：FrameworkLogger.Log（内部走 Debug.WriteLine，受 InfrastructureConfiguration 开关控制）</text>
+  <text class="d-s" x="34" y="194" style="fill:#fbbf24">设计哲学：插件框架"宁可静默记日志"也不把异常抛回 AutoCAD —— 否则会导致命令异常终止甚至宿主崩溃，用户体验远差于"功能没生效"。</text>
+  <text class="d-s" x="34" y="216" style="fill:#8b98a8">代价：问题排查依赖日志开关；生产环境默认关闭日志，出问题需临时开启 EnableDiagnosticLogging 复现。</text>
+
+  <!-- AccessViolation -->
+  <rect class="d-box-y" x="740" y="44" width="424" height="180" rx="9"/>
+  <text class="d-l" x="756" y="68" style="fill:#fcd34d">特殊的 AccessViolationException 处理</text>
+  <line x1="740" y1="78" x2="1164" y2="78" class="d-sep"/>
+  <text class="d-s" x="756" y="100">访问已释放的 CAD 对象可能抛 AccessViolationException</text>
+  <text class="d-s" x="756" y="120">—— 在 .NET 4 中它默认"不可捕获"（视为进程级损坏）。</text>
+  <text class="d-s" x="756" y="146" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">[HandleProcessCorruptedStateExceptions]</text>
+  <text class="d-s" x="756" y="164" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">[SecurityCritical]</text>
+  <text class="d-s" x="756" y="184">标记在：AuditLogMiddleware.Invoke</text>
+  <text class="d-s" x="756" y="202">　　　CacheInvalidationMiddleware.IsDBObjectValid</text>
+
+  <!-- 内存安全 -->
+  <rect class="d-box-n" x="16" y="240" width="1148" height="186" rx="9"/>
+  <text class="d-l" x="34" y="264">内存安全清单（框架用哪些手段保证长期运行不泄漏）</text>
+  <line x1="16" y1="274" x2="1164" y2="274" class="d-sep"/>
+
+  <text class="d-s" x="34" y="298" style="fill:#6ee7b7">① ConditionalWeakTable&lt;TKey, TValue&gt;</text>
+  <text class="d-s" x="34" y="316">EventHub._docCache（Database → Document）、_commandSubscribedDocs（Document → 标记）。</text>
+  <text class="d-s" x="34" y="334">Key 被 GC 回收时条目自动消失，不需要显式移除 → 杜绝"忘记退订"类的泄漏。</text>
+
+  <text class="d-s" x="34" y="360" style="fill:#6ee7b7">② 显式退订 + 双保险</text>
+  <text class="d-s" x="34" y="378">DocumentToBeDestroyed 中 DetachDatabaseEvents + DetachCommandEvent + _docCache.Remove（弱表兜底之外再显式清）。</text>
+  <text class="d-s" x="34" y="396">_objectEventDatabases（HashSet&lt;Database&gt;）防止同一 Database 重复挂载事件（否则同一次变更会触发 N 次）。</text>
+
+  <text class="d-s" x="34" y="422" style="fill:#6ee7b7">③ LRU 淘汰 + 保进程舍数据</text>
+  <text class="d-s" x="34" y="440">EvictIfNeeded 即使脏数据保存失败也强制移除——注释写明"防止 OOM"。上限由 InfrastructureConfiguration.GlobalCacheSize 控制（默认 5）。</text>
+
+  <text class="d-s" x="34" y="466" style="fill:#6ee7b7">④ 三处"清桶"纪律</text>
+  <text class="d-s" x="34" y="484">EventHub._coalescing（合并缓冲）：CommandWillStart 孤儿自愈清 + DocumentToBeDestroyed 清 + Dispose 清。</text>
+  <text class="d-s" x="34" y="502">OperationSessionManager._stacks：PostSession 空栈即删 + EndSession 兜底 + ClearAll 收尾。</text>
+  <text class="d-s" x="34" y="520" style="fill:#8b98a8">（这三处都是"按 IntPtr 分桶"的字典，若不清理会随开图/关图次数线性增长。）</text>
+
+  <!-- 反例 -->
+  <rect class="d-box-n" x="16" y="444" width="0" height="0"/>
+  <rect class="d-box-r" x="16" y="444" width="1148" height="160" rx="9"/>
+  <text class="d-l" x="34" y="468" style="fill:#fca5a5">反例：为什么 "new XxxCache" 不推荐在 CAD 插件中反复重建</text>
+  <text class="d-s" x="34" y="492">框架所有共享服务都是静态单例（CacheManager&lt;T&gt;.Instance / EventHub.Instance / EventPipeline.Instance）。</text>
+  <text class="d-s" x="34" y="514">如果业务自己 new 一个 CacheManager，会绕过 CacheInvalidatorFacade 的注册（只有 Instance 构造才 EnsureRegistered），</text>
+  <text class="d-s" x="34" y="536">导致：① 该实例不在"撤销/保存统一刷写"的覆盖范围内；② 各自持有独立的 LRU 与加载锁，内存占用翻倍。</text>
+  <text class="d-s" x="34" y="558" style="fill:#f87171">但构造函数是 private，所以这一点在编译期就被阻止了——这是"单例 + 私有构造"比"公开构造 + 文档约定"更可靠的地方。</text>
+  <text class="d-s" x="34" y="584" style="fill:#8b98a8">唯一需要注意的例外：反射（Activator.CreateInstance / MakeGenericMethod）可以绕过私有构造，框架自身的 AutoRegisterComponents 就用了反射调用 Facade.Register&lt;T&gt;()。</text>
+</svg>

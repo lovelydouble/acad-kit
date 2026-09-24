@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="660" viewBox="0 0 1180 660" role="img" aria-label="路由与快速路径决策图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="660" fill="#0e1116"/>
+<defs>
+    <marker id="mk17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+    <marker id="mk17g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#34d399"/></marker>
+    <marker id="mk17r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 17 · 三级快速路径与模块路由决策</text>
+
+  <!-- 三级快速路径 -->
+  <rect class="d-box-a" x="16" y="44" width="1148" height="270" rx="9"/>
+  <text class="d-l" x="34" y="68">三级快速路径（把无用工作挡在尽可能早的位置）</text>
+  <line x1="16" y1="78" x2="1164" y2="78" class="d-sep"/>
+
+  <rect class="d-box-y" x="34" y="92" width="240" height="86" rx="8"/>
+  <text class="d-t" x="46" y="114" style="fill:#fcd34d">第 0 级：事件源头过滤</text>
+  <text class="d-s" x="46" y="134">EventHub.OnObject{Modified,Erased,Appended}</text>
+  <text class="d-s" x="46" y="152">ShouldFilterNonEntityObject</text>
+  <text class="d-s" x="46" y="170" style="font-size:10px">非实体（Xrecord/DBDictionary/Layer）直接 return</text>
+
+  <rect class="d-box-a" x="294" y="92" width="240" height="86" rx="8"/>
+  <text class="d-t" x="306" y="114" style="fill:#8cc4ff">第 1 级：管道兴趣预检</text>
+  <text class="d-s" x="306" y="134">EventHub.Publish</text>
+  <text class="d-s" x="306" y="152">Pipeline.HasInterest(eventType)</text>
+  <text class="d-s" x="306" y="170" style="font-size:10px">无启用中间件且无订阅模块 → 不调用 Process</text>
+
+  <rect class="d-box-b" x="554" y="92" width="240" height="86" rx="8"/>
+  <text class="d-t" x="566" y="114" style="fill:#c4b5fd">第 2 级：分发表 O(1) 查表</text>
+  <text class="d-s" x="566" y="134">EventPipeline.Process / RouteToModule</text>
+  <text class="d-s" x="566" y="152">_dispatchTable[eventType]</text>
+  <text class="d-s" x="566" y="170" style="font-size:10px">避免全量扫描中间件数组与模块列表</text>
+
+  <rect class="d-box-g" x="814" y="92" width="332" height="86" rx="8"/>
+  <text class="d-t" x="826" y="114" style="fill:#6ee7b7">第 3 级：模块内声明式过滤</text>
+  <text class="d-s" x="826" y="134">ModuleEventBase.SubscribedEvents（精确订阅）+</text>
+  <text class="d-s" x="826" y="152">SimpleModuleEventBase：TargetCommandMatcher + TargetEntitiesOnXxx</text>
+  <text class="d-s" x="826" y="170" style="font-size:10px">命令级在路由层拦掉；实体类型在采集层拦掉</text>
+
+  <line x1="274" y1="135" x2="292" y2="135" class="d-arrow" marker-end="url(#mk17)"/>
+  <line x1="534" y1="135" x2="552" y2="135" class="d-arrow" marker-end="url(#mk17)"/>
+  <line x1="794" y1="135" x2="812" y2="135" class="d-arrow" marker-end="url(#mk17)"/>
+
+  <text class="d-s" x="34" y="204" style="fill:#8b98a8">实测价值估算（以 ObjectModified 拖拽风暴为例，假设一次拖拽产生 500 条事件）：</text>
+  <text class="d-s" x="34" y="226">· 无优化：500 次管道调用 + 500 次模块匹配 + 500 次 AddEntity</text>
+  <text class="d-s" x="34" y="246">· 三级快速路径后：非实体被源头过滤（框架自身写 NOD 产生的噪音归零）</text>
+  <text class="d-s" x="34" y="266">· 叠加 P0′ 命令边界合并后：500 次 → 唯一实体数（通常 1~10 个），削峰 1~2 个数量级</text>
+  <text class="d-s" x="34" y="292" style="fill:#fbbf24">注意：快速路径的判定必须"宁可放过不可错杀"——所以只做 O(1) 且语义上必然为 no-op 的判断，任何有副作用的判断都不能放进快速路径。</text>
+
+  <!-- 路由决策流程 -->
+  <rect class="d-box-n" x="16" y="330" width="1148" height="314" rx="9"/>
+  <text class="d-l" x="34" y="354">RouteToModule 的路由决策（多播 + 短路）</text>
+  <line x1="16" y1="364" x2="1164" y2="364" class="d-sep"/>
+
+  <polygon points="120,382 240,382 258,406 240,430 120,430 102,406" class="d-box-y"/>
+  <text class="d-s" x="132" y="404" style="font-size:11px">context.Handled ?</text>
+  <text class="d-s" x="132" y="420" style="font-size:11px">（已被前置模块拦截）</text>
+  <line x1="258" y1="406" x2="320" y2="406" class="d-arrow-r" marker-end="url(#mk17r)"/>
+  <text class="d-note" x="266" y="400" style="fill:#f87171">是 → 直接返回，不路由</text>
+
+  <polygon points="380,382 500,382 518,406 500,430 380,430 362,406" class="d-box-y"/>
+  <text class="d-s" x="392" y="404" style="font-size:11px">分发表命中？</text>
+  <text class="d-s" x="392" y="420" style="font-size:11px">Modules.Length &gt; 0 ?</text>
+  <line x1="362" y1="406" x2="320" y2="406" class="d-arrow" marker-end="url(#mk17)" transform="scale(-1,1) translate(-640,0)"/>
+  <line x1="240" y1="406" x2="360" y2="406" class="d-arrow-g" marker-end="url(#mk17g)"/>
+  <text class="d-note" x="252" y="400" style="fill:#6ee7b7">否</text>
+
+  <rect class="d-box-b" x="560" y="376" width="240" height="60" rx="8"/>
+  <text class="d-t" x="572" y="398" style="font-size:12px">foreach (module in modules)</text>
+  <text class="d-s" x="572" y="418">已按 Order 升序预排序</text>
+
+  <line x1="518" y1="406" x2="558" y2="406" class="d-arrow" marker-end="url(#mk17)"/>
+
+  <polygon points="850,376 970,376 988,406 970,436 850,436 832,406" class="d-box-y"/>
+  <text class="d-s" x="862" y="398" style="font-size:11px">module.Matcher</text>
+  <text class="d-s" x="862" y="414" style="font-size:11px">.IsMatch(ctx) ?</text>
+
+  <line x1="800" y1="406" x2="830" y2="406" class="d-arrow" marker-end="url(#mk17)"/>
+
+  <rect class="d-box-g" x="1010" y="376" width="136" height="60" rx="8"/>
+  <text class="d-t" x="1022" y="398" style="font-size:12px">module.Handle</text>
+  <text class="d-s" x="1022" y="418">(ctx)</text>
+  <line x1="988" y1="406" x2="1008" y2="406" class="d-arrow-g" marker-end="url(#mk17g)"/>
+  <text class="d-note" x="940" y="398" style="fill:#6ee7b7">是</text>
+
+  <!-- 循环回边 -->
+  <path d="M 1078 436 L 1078 470 L 680 470 L 680 438" class="d-arrow" marker-end="url(#mk17)"/>
+  <text class="d-note" x="700" y="486">继续下一个 module（若 context.Handled 为 true 则 break，终止多播）</text>
+
+  <text class="d-s" x="34" y="520" style="fill:#c4b5fd">三级异常隔离（每个环都有独立 try-catch）</text>
+  <text class="d-s" x="34" y="542">· 管道级：EventPipeline.Process 外层 catch → 记日志，不影响 AutoCAD 主循环</text>
+  <text class="d-s" x="34" y="562">· 模块级：每个 module.Handle 独立 catch → 单模块崩溃不影响其他模块</text>
+  <text class="d-s" x="34" y="582">· 匹配器级：module.Matcher.IsMatch 独立 catch → 匹配器异常不会中断整个路由</text>
+  <text class="d-s" x="34" y="604" style="fill:#8b98a8">补充：ModuleEventBase.Handle 内部再包一层 catch（业务异常），因此实际是四级。</text>
+  <text class="d-s" x="34" y="630" style="fill:#6ee7b7">设计哲学：插件框架的"可容错性"远比"异常可见性"重要——宁可静默记日志，也不能把异常抛回 AutoCAD 导致崩溃或命令异常终止。</text>
+</svg>

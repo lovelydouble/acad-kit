@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1010" viewBox="0 0 1180 1010" role="img" aria-label="缓存读写时序与状态图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="1010" fill="#0e1116"/>
+<defs>
+    <marker id="mk13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+    <marker id="mk13g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#34d399"/></marker>
+    <marker id="mk13y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#fbbf24"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 13 · 缓存读写时序图 + CacheEntry 状态机</text>
+
+  <!-- 参与者 -->
+  <rect class="d-box-b" x="16" y="40" width="120" height="42" rx="7"/>
+  <text class="d-l" x="30" y="66" style="font-size:12px;fill:#c4b5fd">业务代码</text>
+  <rect class="d-box-g" x="176" y="40" width="140" height="42" rx="7"/>
+  <text class="d-l" x="190" y="66" style="font-size:12px;fill:#6ee7b7">CacheManager&lt;T&gt;</text>
+  <rect class="d-box-y" x="356" y="40" width="150" height="42" rx="7"/>
+  <text class="d-l" x="370" y="66" style="font-size:12px;fill:#fcd34d">DataContainer</text>
+  <rect class="d-box-g" x="546" y="40" width="140" height="42" rx="7"/>
+  <text class="d-l" x="560" y="66" style="font-size:12px;fill:#6ee7b7">DatabaseRegistry</text>
+  <rect class="d-box" x="726" y="40" width="150" height="42" rx="7" fill="#0b0e12" stroke="#3a4756"/>
+  <text class="d-l" x="740" y="66" style="font-size:12px">NOD / Transaction</text>
+  <rect class="d-box-g" x="916" y="40" width="140" height="42" rx="7"/>
+  <text class="d-l" x="930" y="66" style="font-size:12px;fill:#6ee7b7">JsonSerializer&lt;T&gt;</text>
+
+  <line x1="76" y1="82" x2="76" y2="620" class="d-dash"/>
+  <line x1="246" y1="82" x2="246" y2="620" class="d-dash"/>
+  <line x1="431" y1="82" x2="431" y2="620" class="d-dash"/>
+  <line x1="616" y1="82" x2="616" y2="620" class="d-dash"/>
+  <line x1="801" y1="82" x2="801" y2="620" class="d-dash"/>
+  <line x1="986" y1="82" x2="986" y2="620" class="d-dash"/>
+
+  <!-- 读路径 -->
+  <rect x="16" y="96" width="1150" height="24" rx="5" fill="#14243a"/>
+  <text class="d-s" x="30" y="113" style="fill:#8cc4ff">读路径　NodCache.GetData&lt;T&gt;(db, nodKey)</text>
+
+  <line x1="76" y1="146" x2="244" y2="146" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="80" y="140">① GetData(db, "DBLayoutDesign")</text>
+
+  <line x1="246" y1="176" x2="429" y2="176" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="250" y="170">② GetOrCreateContainer(userKey) → CacheKeyHelper.BuildNodKey</text>
+
+  <line x1="246" y1="212" x2="614" y2="212" class="d-arrow-y" marker-end="url(#mk13y)"/>
+  <text class="d-note" x="250" y="206" style="fill:#fcd34d">③ 取当前世代号 GetCurrentGeneration(ptr)</text>
+
+  <rect x="330" y="228" width="220" height="66" rx="6" fill="#2a2210" stroke="#7a5f22"/>
+  <text class="d-s" x="340" y="246" style="font-size:10.5px">④ 三重验证（在 DataContainer 内）</text>
+  <text class="d-s" x="340" y="262" style="font-size:10.5px">· entry.DatabasePointer == ptr</text>
+  <text class="d-s" x="340" y="276" style="font-size:10.5px">· entry.Generation == currentGen</text>
+  <text class="d-s" x="340" y="290" style="font-size:10.5px">· !entry.IsStale</text>
+
+  <line x1="431" y1="312" x2="244" y2="312" class="d-arrow-g" marker-end="url(#mk13g)"/>
+  <text class="d-note" x="240" y="306" style="fill:#6ee7b7">命中 → 返回 entry.Data（并 UpdateLru 移到尾部）</text>
+
+  <line x1="431" y1="344" x2="244" y2="344" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="240" y="338">未命中 / 验证失败 → 移除旧条目（含 LRU 节点）</text>
+
+  <line x1="246" y1="376" x2="429" y2="376" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="250" y="370">⑤ LoadDataInternal：先切主线程 → 取 LoadLocks 信号量（防并发双载）</text>
+
+  <rect x="440" y="392" width="150" height="34" rx="6" fill="#161b22" stroke="#2b3541"/>
+  <text class="d-s" x="450" y="414" style="font-size:10.5px">双重检查（等待期间可能已载）</text>
+
+  <line x1="431" y1="444" x2="799" y2="444" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="435" y="438">⑥ StartOpenCloseTransaction() → NOD → DBDictionary → Xrecord（只读，无撤销日志，最优）</text>
+
+  <line x1="801" y1="482" x2="984" y2="482" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="805" y="476">⑦ Deserialize(xrec.Data)</text>
+  <line x1="986" y1="504" x2="801" y2="504" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="805" y="498">T（无数据时返回 Activator.CreateInstance&lt;T&gt;()）</text>
+
+  <line x1="799" y1="536" x2="431" y2="536" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="435" y="530">⑧ new CacheEntry&lt;T&gt;(data, ptr, gen){IsDirty=false, IsStale=false}</text>
+  <rect x="330" y="552" width="240" height="46" rx="6" fill="#0f2a22" stroke="#217a5a"/>
+  <text class="d-s" x="340" y="570" style="font-size:10.5px">⑨ LruLock.EnterWriteLock → EvictIfNeeded（LRU 淘汰）</text>
+  <text class="d-s" x="340" y="586" style="font-size:10.5px">→ Cache[ptr] = entry → LruList.AddLast(ptr)</text>
+
+  <!-- 写路径 -->
+  <rect x="16" y="628" width="1150" height="24" rx="5" fill="#0f2a22"/>
+  <text class="d-s" x="30" y="645" style="fill:#6ee7b7">写路径　UpdateData（置脏）→ Flush（落盘）</text>
+
+  <line x1="76" y1="678" x2="244" y2="678" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="80" y="672">⑩ UpdateData(db, newData, nodKey) / Flush(db)</text>
+  <line x1="246" y1="708" x2="429" y2="708" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="250" y="702">⑪ AddOrUpdate：新增则置 IsDirty=true；更新则替换 Data + IsDirty=true + IsStale=false</text>
+  <text class="d-note" x="250" y="728" style="fill:#fbbf24">　 ⚠ 若 !OperationScope.IsActive(db) → 记"裸写 NOD"告警日志（不阻断）</text>
+
+  <line x1="246" y1="758" x2="429" y2="758" class="d-arrow" marker-end="url(#mk13)"/>
+  <text class="d-note" x="250" y="752">⑫ FlushContainer：若 !IsMainThread → MainThreadContext.Invoke 递归回主线程</text>
+  <line x1="431" y1="790" x2="799" y2="790" class="d-arrow-g" marker-end="url(#mk13g)"/>
+  <text class="d-note" x="435" y="784" style="fill:#6ee7b7">⑬ SaveToNod：StartTransaction → 找/建 DBDictionary → Remove 旧 Xrecord → SetAt 新 Xrecord</text>
+  <line x1="801" y1="822" x2="984" y2="822" class="d-arrow-g" marker-end="url(#mk13g)"/>
+  <text class="d-note" x="805" y="816" style="fill:#6ee7b7">⑭ Serialize(data) : ResultBuffer</text>
+  <line x1="801" y1="852" x2="244" y2="852" class="d-arrow-g" marker-end="url(#mk13g)"/>
+  <text class="d-note" x="435" y="846" style="fill:#6ee7b7">⑮ tr.Commit() → entry.IsDirty = false → FlushRetryCount.TryRemove</text>
+  <text class="d-note" x="250" y="872" style="fill:#f87171">　 异常隔离：Flush 失败只记日志，不影响 AutoCAD 保存流程（脏标记保持，下次重试）</text>
+
+  <!-- 撤销路径 -->
+  <rect x="16" y="890" width="1150" height="24" rx="5" fill="#2a1414"/>
+  <text class="d-s" x="30" y="907" style="fill:#fca5a5">回滚路径　DiscardPendingChanges(db)：遍历所有容器，把 IsDirty 全部置 false 并清 FlushRetryCount（放弃未落盘的改动，与 NOD 已回滚的内容保持一致）</text>
+
+  <rect x="16" y="920" width="1150" height="24" rx="5" fill="#2a2210"/>
+  <text class="d-s" x="30" y="937" style="fill:#fcd34d">失效路径　Invalidate(db) / InvalidateAll(db)：把 IsStale 置 true（不删条目、不 I/O），下次 GetData 的第三重验证失败 → 自动回源重新加载</text>
+
+  <!-- 状态机 -->
+  <text class="d-l" x="16" y="978" style="fill:#8b98a8;font-size:12px">CacheEntry 状态机</text>
+  <rect class="d-box-n" x="16" y="986" width="1148" height="0" rx="6"/>
+</svg>

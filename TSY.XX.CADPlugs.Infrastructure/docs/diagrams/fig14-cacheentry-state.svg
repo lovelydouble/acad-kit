@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="360" viewBox="0 0 1180 360" role="img" aria-label="CacheEntry 状态机">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="360" fill="#0e1116"/>
+<defs>
+    <marker id="mk13b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+    <marker id="mk13bg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#34d399"/></marker>
+    <marker id="mk13by" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#fbbf24"/></marker>
+    <marker id="mk13br" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 14 · CacheEntry 状态机（IsDirty × IsStale 的四象限）</text>
+
+  <rect class="d-box-g" x="60" y="60" width="200" height="76" rx="10"/>
+  <text class="d-l" x="80" y="86">干净 · 有效</text>
+  <text class="d-s" x="80" y="106">IsDirty=false / IsStale=false</text>
+  <text class="d-s" x="80" y="124">内存与 NOD 一致，可直接返回</text>
+
+  <rect class="d-box-y" x="60" y="220" width="200" height="76" rx="10"/>
+  <text class="d-l" x="80" y="246">脏 · 有效</text>
+  <text class="d-s" x="80" y="266">IsDirty=true / IsStale=false</text>
+  <text class="d-s" x="80" y="284">业务已改，等待 Flush 落盘</text>
+
+  <rect class="d-box-a" x="640" y="60" width="200" height="76" rx="10"/>
+  <text class="d-l" x="660" y="86">干净 · 失效</text>
+  <text class="d-s" x="660" y="106">IsDirty=false / IsStale=true</text>
+  <text class="d-s" x="660" y="124">下次读取必回源（NOD 已变）</text>
+
+  <rect class="d-box-r" x="640" y="220" width="200" height="76" rx="10"/>
+  <text class="d-l" x="660" y="246" style="fill:#fca5a5">脏 · 失效</text>
+  <text class="d-s" x="660" y="266" style="fill:#fca5a5">IsDirty=true / IsStale=true</text>
+  <text class="d-s" x="660" y="284" style="fill:#fca5a5">危险态：读取被拒，写回前需先 Flush</text>
+
+  <!-- 转移 -->
+  <line x1="160" y1="136" x2="160" y2="218" class="d-arrow-g" marker-end="url(#mk13bg)"/>
+  <text class="d-note" x="168" y="182" style="fill:#6ee7b7">UpdateData（业务改数据）</text>
+
+  <line x1="160" y1="220" x2="160" y2="138" class="d-arrow-g" marker-end="url(#mk13bg)"/>
+  <text class="d-note" x="10" y="182" style="fill:#6ee7b7">Flush 成功</text>
+
+  <path d="M 260 98 L 638 98" class="d-arrow-y" marker-end="url(#mk13by)"/>
+  <text class="d-note" x="330" y="92" style="fill:#fcd34d">Invalidate（实体被改动 / 撤销重做）→ IsStale=true</text>
+
+  <path d="M 638 258 L 262 258" class="d-arrow-y" marker-end="url(#mk13by)"/>
+  <text class="d-note" x="330" y="252" style="fill:#fcd34d">Invalidate → 同时 IsDirty 保持 true</text>
+
+  <path d="M 740 136 L 740 218" class="d-arrow-y" marker-end="url(#mk13by)"/>
+  <text class="d-note" x="748" y="182" style="fill:#fcd34d">UpdateData</text>
+
+  <path d="M 840 258 C 1000 258, 1010 98, 842 98" class="d-arrow-r" marker-end="url(#mk13br)"/>
+  <text class="d-note" x="960" y="182" style="fill:#f87171">Flush 成功 → IsDirty=false</text>
+
+  <!-- 恢复 -->
+  <path d="M 640 98 C 520 40, 300 40, 262 84" class="d-arrow" marker-end="url(#mk13b)"/>
+  <text class="d-note" x="380" y="46">GetData：三重验证失败 → 丢条目 → LoadFromNod 重建为"干净·有效"</text>
+
+  <path d="M 640 258 C 520 320, 300 320, 262 282" class="d-arrow-r" marker-end="url(#mk13br)"/>
+  <text class="d-note" x="380" y="336" style="fill:#f87171">UNDO 路径：DiscardPendingChanges → IsDirty=false；Invalidate → IsStale=true → 归入"干净·失效"</text>
+
+  <!-- 说明 -->
+  <rect class="d-box-n" x="880" y="40" width="284" height="280" rx="9"/>
+  <text class="d-l" x="896" y="64">为什么用两个独立标志位</text>
+  <text class="d-s" x="896" y="88">IsDirty（能否读）与 IsStale（内容是否可信）</text>
+  <text class="d-s" x="896" y="106">是两个正交的语义：</text>
+  <text class="d-s" x="896" y="130" style="fill:#6ee7b7">· 只改业务数据 → 脏但不失效</text>
+  <text class="d-s" x="896" y="148" style="fill:#fcd34d">· 只改图形实体 → 失效但不脏</text>
+  <text class="d-s" x="896" y="172">若合并成一个标志，会出现：</text>
+  <text class="d-s" x="896" y="190">"因图形改动而失效"被误解为"需要落盘"，</text>
+  <text class="d-s" x="896" y="208">导致把未修改的数据重复写回 NOD。</text>
+  <text class="d-s" x="896" y="236" style="fill:#8cc4ff">volatile 的用途</text>
+  <text class="d-s" x="896" y="254">两个标志位在多线程（主线程 + 后台回调）</text>
+  <text class="d-s" x="896" y="272">间读写，volatile 保证可见性且零锁开销。</text>
+  <text class="d-s" x="896" y="296" style="fill:#f87171">注意：不保证原子性，但 bool 赋值本身原子。</text>
+</svg>

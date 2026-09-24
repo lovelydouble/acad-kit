@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="940" viewBox="0 0 1120 940" role="img" aria-label="七层总体架构图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1120" height="940" fill="#0e1116"/>
+<defs>
+    <marker id="mk2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4c9aff"/></marker>
+    <marker id="mk2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#34d399"/></marker>
+    <marker id="mk2y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/></marker>
+  </defs>
+
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">七层总体架构（自上而下：业务 → 宿主；自左而右：接入 → 分发）</text>
+
+  <!-- ============ L7 业务插件层 ============ -->
+  <rect x="16" y="34" width="1014" height="82" rx="10" fill="#1c1630" stroke="#4b3a95" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <rect x="30" y="48" width="132" height="54" rx="8" fill="#2b2154" stroke="#6d54c8"/>
+  <text class="d-l" x="44" y="70" fill="#c4b5fd">L7 业务插件层</text>
+  <text class="d-ls" x="44" y="88">（框架外 · 消费方）</text>
+  <rect class="d-box" x="178" y="52" width="188" height="32" rx="6"/><text class="d-t" x="192" y="73" style="font-size:12px">平面布置模块</text>
+  <rect class="d-box" x="376" y="52" width="188" height="32" rx="6"/><text class="d-t" x="390" y="73" style="font-size:12px">线缆/管线调整模块</text>
+  <rect class="d-box" x="574" y="52" width="188" height="32" rx="6"/><text class="d-t" x="588" y="73" style="font-size:12px">图框/标注模块</text>
+  <rect class="d-box" x="772" y="52" width="240" height="32" rx="6"/><text class="d-t" x="786" y="73" style="font-size:12px">DTO 数据模型（[AutoRegisterDataModel]）</text>
+  <text class="d-note" x="178" y="105">依赖：仅依赖本框架的 Pipeline / Core / CAD 三个命名空间</text>
+
+  <!-- ============ L1 启动装配层 ============ -->
+  <rect x="16" y="128" width="1014" height="92" rx="10" fill="#161b22" stroke="#2f3a46" stroke-width="1.2"/>
+  <rect x="30" y="142" width="132" height="64" rx="8" fill="#1b3358" stroke="#2f5d8f"/>
+  <text class="d-l" x="44" y="164" fill="#8cc4ff">L1 启动装配层</text>
+  <text class="d-ls" x="44" y="182">Bootstrapper</text>
+  <text class="d-ls" x="44" y="198">Attributes</text>
+  <rect class="d-box-a" x="178" y="146" width="252" height="66" rx="8"/>
+  <text class="d-t" x="192" y="167">InfrastructureBootstrapper</text>
+  <text class="d-s" x="192" y="185">Init(assemblies) / Terminate()</text>
+  <text class="d-s" x="192" y="201">幂等 · 8 步装配 · 文档事件挂载</text>
+  <rect class="d-box-a" x="442" y="146" width="230" height="66" rx="8"/>
+  <text class="d-t" x="456" y="167">InfrastructureConfiguration</text>
+  <text class="d-s" x="456" y="185">CacheKeyPrefix / GlobalCacheSize</text>
+  <text class="d-s" x="456" y="201">日志开关 / ObjectEvent 优化开关</text>
+  <rect class="d-box-a" x="684" y="146" width="328" height="66" rx="8"/>
+  <text class="d-t" x="698" y="167">Attributes（声明式注册）</text>
+  <text class="d-s" x="698" y="185">[AutoRegisterModule(Order=n)] → 实例化入管道</text>
+  <text class="d-s" x="698" y="201">[AutoRegisterDataModel] → 纳入缓存失效管理</text>
+
+  <!-- ============ L2 事件接入层 ============ -->
+  <rect x="16" y="232" width="1014" height="92" rx="10" fill="#161b22" stroke="#2f3a46" stroke-width="1.2"/>
+  <rect x="30" y="246" width="132" height="64" rx="8" fill="#1b3358" stroke="#2f5d8f"/>
+  <text class="d-l" x="44" y="268" fill="#8cc4ff">L2 事件接入层</text>
+  <text class="d-ls" x="44" y="286">Events</text>
+  <rect class="d-box-a" x="178" y="250" width="252" height="66" rx="8"/>
+  <text class="d-t" x="192" y="271">EventHub（单例 · 可 Reset）</text>
+  <text class="d-s" x="192" y="289">唯一订阅全部 AutoCAD 原生事件</text>
+  <text class="d-s" x="192" y="305">适配 → 立即直投 · 合并缓冲 · 弱引用表</text>
+  <rect class="d-box-a" x="442" y="250" width="230" height="66" rx="8"/>
+  <text class="d-t" x="456" y="271">CadEventType（10 个值）</text>
+  <text class="d-s" x="456" y="289">文档级 3 · 命令级 2 · 数据库级 5</text>
+  <text class="d-s" x="456" y="305">作为分发表与订阅的唯一键</text>
+  <rect class="d-box-a" x="684" y="250" width="328" height="66" rx="8"/>
+  <text class="d-t" x="698" y="271">CadEventArgs 基类族 + SubscriptionConfig</text>
+  <text class="d-s" x="698" y="289">DocumentCreated/Activated/ToBeDestroyed Args</text>
+  <text class="d-s" x="698" y="305">CommandWillStart/Ended · ObjectOpened/Erased/Appended/Modified · BeginSave</text>
+
+  <!-- ============ L3 管道层 ============ -->
+  <rect x="16" y="336" width="1014" height="112" rx="10" fill="#161b22" stroke="#2f3a46" stroke-width="1.2"/>
+  <rect x="30" y="350" width="132" height="84" rx="8" fill="#2b2154" stroke="#6d54c8"/>
+  <text class="d-l" x="44" y="374" fill="#c4b5fd">L3 管道层</text>
+  <text class="d-ls" x="44" y="392">Pipeline</text>
+  <rect class="d-box-b" x="178" y="352" width="238" height="84" rx="8"/>
+  <text class="d-t" x="192" y="373">EventPipeline（单例）</text>
+  <text class="d-s" x="192" y="391">UseMiddleware / RegisterModule</text>
+  <text class="d-s" x="192" y="407">预计算分发表（O(1) 查表）</text>
+  <text class="d-s" x="192" y="423">CanOptimizeObjectEvents（降级守护）</text>
+  <rect class="d-box-b" x="428" y="352" width="200" height="84" rx="8"/>
+  <text class="d-t" x="442" y="373">IEventMiddleware</text>
+  <text class="d-s" x="442" y="391">Enabled / HandledEventTypes</text>
+  <text class="d-s" x="442" y="407">Invoke(ctx, next)</text>
+  <text class="d-s" x="442" y="423">EventContext（Items 字典 · Handled）</text>
+  <rect class="d-box-b" x="640" y="352" width="372" height="84" rx="8"/>
+  <text class="d-t" x="654" y="373">ModuleEventBase → SimpleModuleEventBase</text>
+  <text class="d-s" x="654" y="391">Matcher（路由过滤）+ Handle（分发入口）+ Order（优先级）</text>
+  <text class="d-s" x="654" y="407">10 个事件虚方法 + SubscribedEvents（反射自动检测）</text>
+  <text class="d-s" x="654" y="423">IModuleMatcher：Always / And / Or / 自定义</text>
+
+  <!-- ============ L4 中间件层 ============ -->
+  <rect x="16" y="460" width="1014" height="88" rx="10" fill="#161b22" stroke="#2f3a46" stroke-width="1.2"/>
+  <rect x="30" y="474" width="132" height="60" rx="8" fill="#2b2154" stroke="#6d54c8"/>
+  <text class="d-l" x="44" y="496" fill="#c4b5fd">L4 中间件层</text>
+  <text class="d-ls" x="44" y="514">Middlewares</text>
+  <rect class="d-box-b" x="178" y="478" width="238" height="60" rx="8"/>
+  <text class="d-t" x="192" y="499">① OperationScopeMiddleware</text>
+  <text class="d-s" x="192" y="518">撤销作用域跟踪（只读校验，无副作用）</text>
+  <rect class="d-box-b" x="428" y="478" width="200" height="60" rx="8"/>
+  <text class="d-t" x="442" y="499">② PerformanceMonitor</text>
+  <text class="d-s" x="442" y="518">Stopwatch 慢事件告警（默认关）</text>
+  <rect class="d-box-b" x="640" y="478" width="176" height="60" rx="8"/>
+  <text class="d-t" x="654" y="499">③ CacheInvalidation</text>
+  <text class="d-s" x="654" y="518">标记失效 + Idle 批量冲刷</text>
+  <rect class="d-box-b" x="828" y="478" width="184" height="60" rx="8"/>
+  <text class="d-t" x="842" y="499">④ AuditLog</text>
+  <text class="d-s" x="842" y="518">事件/命令/模块审计（默认关）</text>
+
+  <!-- ============ L5 核心能力层 ============ -->
+  <rect x="16" y="560" width="1014" height="112" rx="10" fill="#161b22" stroke="#2f3a46" stroke-width="1.2"/>
+  <rect x="30" y="574" width="132" height="84" rx="8" fill="#123c2d" stroke="#217a5a"/>
+  <text class="d-l" x="44" y="598" fill="#6ee7b7">L5 核心能力层</text>
+  <text class="d-ls" x="44" y="616">Core.*</text>
+  <rect class="d-box-g" x="178" y="576" width="152" height="80" rx="8"/>
+  <text class="d-t" x="190" y="597" style="font-size:12px">Caching</text>
+  <text class="d-s" x="190" y="615">CacheManager&lt;T&gt;</text>
+  <text class="d-s" x="190" y="631">NodCache / EntityCache</text>
+  <text class="d-s" x="190" y="647">RuntimeCache / Facade</text>
+  <rect class="d-box-g" x="340" y="576" width="152" height="80" rx="8"/>
+  <text class="d-t" x="352" y="597" style="font-size:12px">Context</text>
+  <text class="d-s" x="352" y="615">OperationScope</text>
+  <text class="d-s" x="352" y="631">BusinessScope</text>
+  <text class="d-s" x="352" y="647">NonCommand / MultiSteps</text>
+  <rect class="d-box-g" x="502" y="576" width="152" height="80" rx="8"/>
+  <text class="d-t" x="514" y="597" style="font-size:12px">Session</text>
+  <text class="d-s" x="514" y="615">OperationSession</text>
+  <text class="d-s" x="514" y="631">Manager（栈）</text>
+  <text class="d-s" x="514" y="647">OperationContext</text>
+  <rect class="d-box-g" x="664" y="576" width="152" height="80" rx="8"/>
+  <text class="d-t" x="676" y="597" style="font-size:12px">Registry</text>
+  <text class="d-s" x="676" y="615">DatabaseRegistry</text>
+  <text class="d-s" x="676" y="631">DocumentContext</text>
+  <text class="d-s" x="676" y="647">Registry</text>
+  <rect class="d-box-g" x="826" y="576" width="186" height="80" rx="8"/>
+  <text class="d-t" x="838" y="597" style="font-size:12px">Serialization / Diagnostics</text>
+  <text class="d-s" x="838" y="615">JsonSerializer&lt;T&gt;（压缩分片）</text>
+  <text class="d-s" x="838" y="631">IDataSerializer&lt;T&gt;</text>
+  <text class="d-s" x="838" y="647">FrameworkLogger（唯一日志出口）</text>
+
+  <!-- ============ L6 CAD 工具层 ============ -->
+  <rect x="16" y="684" width="1014" height="104" rx="10" fill="#161b22" stroke="#2f3a46" stroke-width="1.2"/>
+  <rect x="30" y="698" width="132" height="76" rx="8" fill="#3d1f30" stroke="#9d4d70"/>
+  <text class="d-l" x="44" y="722" fill="#f9a8d4">L6 CAD 工具层</text>
+  <text class="d-ls" x="44" y="740">CAD</text>
+  <rect class="d-box" x="178" y="700" width="336" height="72" rx="8" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="192" y="721">CadTools（partial class · 8 个领域分部）</text>
+  <text class="d-s" x="192" y="739">Entity · Block · Layer · Text</text>
+  <text class="d-s" x="192" y="755">Geometry · Utility · XRecord · Interaction</text>
+  <rect class="d-box" x="526" y="700" width="200" height="72" rx="8" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-t" x="540" y="721">CadTransaction</text>
+  <text class="d-s" x="540" y="739">Run / Read / RunInteractive</text>
+  <text class="d-s" x="540" y="755">自动文档锁 + 事务模板</text>
+  <text class="d-note" x="742" y="730">设计取舍：全部 public static，</text>
+  <text class="d-note" x="742" y="748">为"业务开发者少写 using"而牺牲</text>
+  <text class="d-note" x="742" y="766">命名空间粒度与可测性。</text>
+
+  <!-- ============ L0 宿主 ============ -->
+  <rect x="16" y="800" width="1014" height="80" rx="10" fill="#0b0e12" stroke="#3a4756" stroke-width="1.2"/>
+  <rect x="30" y="814" width="132" height="52" rx="8" fill="#232a33" stroke="#3a4756"/>
+  <text class="d-l" x="44" y="836">L0 宿主环境</text>
+  <text class="d-ls" x="44" y="854">AutoCAD</text>
+  <rect class="d-box" x="178" y="816" width="180" height="24" rx="5"/><text class="d-s" x="190" y="833">Application / DocumentManager</text>
+  <rect class="d-box" x="366" y="816" width="180" height="24" rx="5"/><text class="d-s" x="378" y="833">Document / Editor</text>
+  <rect class="d-box" x="554" y="816" width="180" height="24" rx="5"/><text class="d-s" x="566" y="833">Database / Transaction</text>
+  <rect class="d-box" x="742" y="816" width="180" height="24" rx="5"/><text class="d-s" x="754" y="833">NOD / DBDictionary / Xrecord</text>
+  <text class="d-note" x="178" y="868">进程模型：单进程、单 UI 线程（主线程）驱动全部 CAD API；后台线程必须经 MainThreadContext 编组</text>
+
+  <!-- ============ 右侧流向轨 ============ -->
+  <line x1="1052" y1="52" x2="1052" y2="300" class="d-arrow-a" marker-end="url(#mk2a)"/>
+  <text class="d-note" x="1060" y="150" transform="rotate(90 1060 150)" text-anchor="middle">原生事件上行</text>
+
+  <line x1="1052" y1="452" x2="1052" y2="352" class="d-arrow-a" marker-end="url(#mk2a)"/>
+  <text class="d-note" x="1060" y="410" transform="rotate(90 1060 410)" text-anchor="middle" style="fill:#8cc4ff">分发下行</text>
+
+  <line x1="1052" y1="676" x2="1052" y2="560" class="d-arrow-g" marker-end="url(#mk2g)"/>
+  <text class="d-note" x="1060" y="625" transform="rotate(90 1060 625)" text-anchor="middle" style="fill:#6ee7b7">能力调用</text>
+
+  <line x1="1052" y1="898" x2="1052" y2="800" class="d-arrow-y" marker-end="url(#mk2y)"/>
+  <text class="d-note" x="1060" y="855" transform="rotate(90 1060 855)" text-anchor="middle" style="fill:#fcd34d">API 依赖</text>
+
+  <text class="d-note" x="16" y="916">注：L4 中间件层与 L5/L6 不存在编译依赖，而是运行时通过 Core 的静态服务协作——这是"依赖倒置"在无 DI 容器条件下的轻量实现（静态单例即服务定位器）。</text>
+</svg>

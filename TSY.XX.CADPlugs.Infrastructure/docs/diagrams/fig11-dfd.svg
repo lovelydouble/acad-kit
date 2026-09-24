@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="800" viewBox="0 0 1180 800" role="img" aria-label="端到端数据流图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="800" fill="#0e1116"/>
+<defs>
+    <marker id="mk11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#6b7d90" stroke-width="1.3"/></marker>
+    <marker id="mk11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#4c9aff" stroke-width="1.5"/></marker>
+    <marker id="mk11g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#34d399" stroke-width="1.5"/></marker>
+    <marker id="mk11y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#fbbf24" stroke-width="1.5"/></marker>
+    <marker id="mk11r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#f87171" stroke-width="1.5"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 11 · 端到端数据流图（DFD）—— 三条主线与六类数据存储</text>
+
+  <!-- 外部实体 -->
+  <rect class="d-box-n" x="16" y="150" width="120" height="60" rx="4"/>
+  <text class="d-l" x="34" y="178">用户</text>
+  <text class="d-s" x="34" y="196">（CAD 操作者）</text>
+
+  <!-- P1 事件接入 -->
+  <rect class="d-box-a" x="180" y="60" width="180" height="86" rx="9"/>
+  <text class="d-t" x="192" y="82" style="fill:#8cc4ff">P1 事件接入与适配</text>
+  <text class="d-s" x="192" y="100">EventHub</text>
+  <text class="d-s" x="192" y="118">原生事件 → CadEventArgs</text>
+  <text class="d-s" x="192" y="136">兴趣预检 · 非实体过滤 · 合并缓冲</text>
+
+  <!-- P2 管道分发 -->
+  <rect class="d-box-b" x="404" y="60" width="180" height="86" rx="9"/>
+  <text class="d-t" x="416" y="82" style="fill:#c4b5fd">P2 管道处理与路由</text>
+  <text class="d-s" x="416" y="100">EventPipeline + 4 中间件</text>
+  <text class="d-s" x="416" y="118">分发表 O(1) 查表</text>
+  <text class="d-s" x="416" y="136">Matcher → Order 升序多播</text>
+
+  <!-- P3 业务采集 -->
+  <rect class="d-box-b" x="628" y="60" width="180" height="86" rx="9"/>
+  <text class="d-t" x="640" y="82" style="fill:#c4b5fd">P3 中间事件采集</text>
+  <text class="d-s" x="640" y="100">Module.OnObject*</text>
+  <text class="d-s" x="640" y="118">实体类型过滤 → AddEntity</text>
+  <text class="d-s" x="640" y="136" style="fill:#f87171">只采集，禁止写库</text>
+
+  <!-- P4 业务处理 -->
+  <rect class="d-box-g" x="852" y="60" width="180" height="86" rx="9"/>
+  <text class="d-t" x="864" y="82" style="fill:#6ee7b7">P4 命令结束处理</text>
+  <text class="d-s" x="864" y="100">Module.OnCommandEnded</text>
+  <text class="d-s" x="864" y="118">判根 · 撤销过滤 · 业务计算</text>
+  <text class="d-s" x="864" y="136">NodCache.UpdateData（置脏）</text>
+
+  <!-- P5 落盘 -->
+  <rect class="d-box-g" x="852" y="290" width="180" height="86" rx="9"/>
+  <text class="d-t" x="864" y="312" style="fill:#6ee7b7">P5 持久化刷写</text>
+  <text class="d-s" x="864" y="330">CacheInvalidatorFacade.Flush</text>
+  <text class="d-s" x="864" y="348">CacheManager.Flush → SaveToNod</text>
+  <text class="d-s" x="864" y="366">主线程 + 可撤销事务</text>
+
+  <!-- P6 失效与回滚 -->
+  <rect class="d-box-y" x="628" y="290" width="180" height="86" rx="9"/>
+  <text class="d-t" x="640" y="312" style="fill:#fcd34d">P6 失效与回滚处理</text>
+  <text class="d-s" x="640" y="330">实体变更 → 标记 pending</text>
+  <text class="d-s" x="640" y="348">Idle / 根命令 → Invalidate</text>
+  <text class="d-s" x="640" y="366">UNDO → Discard + Invalidate</text>
+
+  <!-- P7 读取 -->
+  <rect class="d-box-g" x="404" y="290" width="180" height="86" rx="9"/>
+  <text class="d-t" x="416" y="312" style="fill:#6ee7b7">P7 数据读取</text>
+  <text class="d-s" x="416" y="330">NodCache.GetData</text>
+  <text class="d-s" x="416" y="348">三重验证 → 命中/回源</text>
+  <text class="d-s" x="416" y="366">LRU 更新</text>
+
+  <!-- P8 序列化 -->
+  <rect class="d-box-g" x="180" y="290" width="180" height="86" rx="9"/>
+  <text class="d-t" x="192" y="312" style="fill:#6ee7b7">P8 序列化 / 反序列化</text>
+  <text class="d-s" x="192" y="330">JsonSerializer&lt;T&gt;</text>
+  <text class="d-s" x="192" y="348">路径选择：Text / GZip+分片</text>
+  <text class="d-s" x="192" y="366">版本号忽略（跨版本兼容）</text>
+
+  <!-- 数据存储 -->
+  <text class="d-s" x="16" y="432" style="fill:#8b98a8">数据存储</text>
+
+  <rect class="d-box-g" x="16" y="444" width="266" height="66" rx="6"/>
+  <text class="d-s" x="28" y="464" style="fill:#6ee7b7">D1　DWG 文件 · NOD</text>
+  <text class="d-s" x="28" y="482">根 NOD → DBDictionary("{前缀}_NOD_DATA_{Key}")</text>
+  <text class="d-s" x="28" y="500">→ DBDictionary("Data") → Xrecord</text>
+
+  <rect class="d-box-g" x="302" y="444" width="266" height="66" rx="6"/>
+  <text class="d-s" x="314" y="464" style="fill:#6ee7b7">D2　内存缓存 · CacheManager&lt;T&gt;</text>
+  <text class="d-s" x="314" y="482">ConcurrentDictionary&lt;IntPtr, CacheEntry&lt;T&gt;&gt;</text>
+  <text class="d-s" x="314" y="500">+ LRU 链表 + LoadLocks + FlushRetryCount</text>
+
+  <rect class="d-box" x="588" y="444" width="266" height="66" rx="6" fill="#2a1622" stroke="#9d4d70"/>
+  <text class="d-s" x="600" y="464" style="fill:#f9a8d4">D3　实体扩展字典 · EntityCache</text>
+  <text class="d-s" x="600" y="482">Entity.ExtensionDictionary</text>
+  <text class="d-s" x="600" y="500">→ Xrecord（随实体复制/删除）</text>
+
+  <rect class="d-box-a" x="874" y="444" width="290" height="66" rx="6"/>
+  <text class="d-s" x="886" y="464" style="fill:#8cc4ff">D4　运行时缓存 · RuntimeCache&lt;T&gt;</text>
+  <text class="d-s" x="886" y="482">ConcurrentDictionary&lt;(IntPtr,Key), Entry&gt;</text>
+  <text class="d-s" x="886" y="500">纯内存，文档关闭即清（无 LRU）</text>
+
+  <rect class="d-box-y" x="16" y="530" width="380" height="66" rx="6"/>
+  <text class="d-s" x="28" y="550" style="fill:#fcd34d">D5　操作会话栈 · OperationSessionManager</text>
+  <text class="d-s" x="28" y="568">ConcurrentDictionary&lt;(IntPtr, SessionId), Stack&lt;object&gt;&gt;</text>
+  <text class="d-s" x="28" y="586">命令周期内有效 · 文档销毁 / 命令结束弹出</text>
+
+  <rect class="d-box-y" x="416" y="530" width="380" height="66" rx="6"/>
+  <text class="d-s" x="428" y="550" style="fill:#fcd34d">D6　指针与世代号表 · DatabaseRegistry</text>
+  <text class="d-s" x="428" y="568">IntPtr → Database 映射</text>
+  <text class="d-s" x="428" y="586">IntPtr → Generation（创建/销毁各 +1，作墓碑）</text>
+
+  <rect class="d-box-y" x="816" y="530" width="348" height="66" rx="6"/>
+  <text class="d-s" x="828" y="550" style="fill:#fcd34d">D7　作用域深度 / 抑制上下文</text>
+  <text class="d-s" x="828" y="568">OperationScope：IntPtr → depth</text>
+  <text class="d-s" x="828" y="586">EventSuppressor：AsyncLocal&lt;IntPtr → depth&gt;</text>
+
+  <!-- 流程箭头 -->
+  <line x1="136" y1="180" x2="178" y2="120" class="d-arrow" marker-end="url(#mk11)"/>
+  <text class="d-note" x="60" y="130">① 绘图操作</text>
+
+  <line x1="360" y1="103" x2="402" y2="103" class="d-arrow-a" marker-end="url(#mk11a)"/>
+  <text class="d-note" x="362" y="96" style="fill:#8cc4ff">② 框架事件</text>
+
+  <line x1="584" y1="103" x2="626" y2="103" class="d-arrow-a" marker-end="url(#mk11a)"/>
+  <text class="d-note" x="588" y="96" style="fill:#8cc4ff">③ 路由</text>
+
+  <line x1="808" y1="103" x2="850" y2="103" class="d-arrow-a" marker-end="url(#mk11a)"/>
+  <text class="d-note" x="812" y="96" style="fill:#8cc4ff">④ 分发</text>
+
+  <!-- P3 → D5 -->
+  <path d="M 700 146 L 700 220 L 200 220 L 200 528" class="d-arrow-y" marker-end="url(#mk11y)"/>
+  <text class="d-note" x="240" y="214" style="fill:#fcd34d">⑤ 采集结果（Handle + 类型 + BusinessData）写入会话栈</text>
+
+  <!-- P4 → D2 -->
+  <path d="M 942 146 L 942 250 L 435 250 L 435 442" class="d-arrow-g" marker-end="url(#mk11g)"/>
+  <text class="d-note" x="470" y="244" style="fill:#6ee7b7">⑥ UpdateData：仅更新内存缓存并置 IsDirty（不落盘）</text>
+
+  <!-- P4 → P5 -->
+  <path d="M 1010 146 L 1010 288" class="d-arrow-g" marker-end="url(#mk11g)"/>
+  <text class="d-note" x="1016" y="220" style="fill:#6ee7b7">⑦ finally 强制 Flush</text>
+
+  <!-- P5 → P8 → D1 -->
+  <line x1="852" y1="333" x2="362" y2="333" class="d-arrow-g" marker-end="url(#mk11g)"/>
+  <text class="d-note" x="500" y="326" style="fill:#6ee7b7">⑧ 待序列化数据 + 目标 NOD Key</text>
+  <path d="M 200 376 L 200 442" class="d-arrow-g" marker-end="url(#mk11g)"/>
+  <text class="d-note" x="206" y="414" style="fill:#6ee7b7">⑨ ResultBuffer</text>
+  <path d="M 180 333 L 150 333 L 150 442" class="d-arrow-g" marker-end="url(#mk11g)"/>
+  <text class="d-note" x="20" y="410" style="fill:#6ee7b7">Xrecord.Data</text>
+
+  <!-- D1 → P8 → P7 → D2 -->
+  <path d="M 240 510 L 240 620 L 470 620 L 470 378" class="d-arrow" marker-end="url(#mk11)"/>
+  <text class="d-note" x="270" y="640">⑩ 读取回源：NOD Text/BinaryChunk → 反序列化 → 写回内存缓存</text>
+
+  <!-- P6 -->
+  <path d="M 500 146 L 500 200 L 700 200 L 700 288" class="d-arrow-y" marker-end="url(#mk11y)"/>
+  <text class="d-note" x="510" y="194" style="fill:#fcd34d">⑪ 实体变更事件旁路：只标记待失效</text>
+  <path d="M 640 376 L 640 420 L 470 420 L 470 378" class="d-arrow-y" marker-end="url(#mk11y)"/>
+  <text class="d-note" x="430" y="414" style="fill:#fcd34d">⑫ Invalidate → IsStale = true</text>
+  <path d="M 852 333 L 810 333 L 810 400 L 720 400 L 720 378" class="d-arrow-r" marker-end="url(#mk11r)"/>
+  <text class="d-note" x="726" y="394" style="fill:#f87171">⑬ UNDO：DiscardPendingChanges（丢弃脏数据，不落盘）</text>
+
+  <!-- 数据库读取 -->
+  <path d="M 470 442 L 470 340" class="d-arrow" marker-end="url(#mk11)" opacity="0"/>
+
+  <!-- 说明 -->
+  <rect class="d-box-n" x="16" y="620" width="1148" height="164" rx="9"/>
+  <text class="d-l" x="34" y="644">图 11 要点解读</text>
+  <text class="d-s" x="34" y="670">· <tspan fill="#6ee7b7">⑥⑦ 是框架的核心承诺</tspan>：业务只改内存（UpdateData），真正的磁盘写入由框架在命令结束的统一出口（finally 中强制 Flush）完成。业务不可能"忘记落盘"，也不可能"落盘时机错误"。</text>
+  <text class="d-s" x="34" y="694">· <tspan fill="#fcd34d">⑤ 会话栈是跨事件的唯一载体</tspan>：中间事件（Erased/Appended/Modified）只往栈里塞 O(1) 的 Handle，不做任何判断与计算，因此拖拽风暴下每事件的成本是固定的常数级。</text>
+  <text class="d-s" x="34" y="718">· <tspan fill="#8cc4ff">⑪⑫ 失效与落盘解耦</tspan>：实体变更（用户改图形）只让缓存失效，不动 NOD；业务变更（模块改数据）只置脏，不动磁盘。两条路各自在合适的时机收敛。</text>
+  <text class="d-s" x="34" y="742">· <tspan fill="#f87171">⑬ 撤销是唯一"反方向"的流</tspan>：UNDO 时不但不落盘，还要显式丢弃已置脏的数据——否则撤销后磁盘上会写入"撤销前"的错误状态。</text>
+  <text class="d-s" x="34" y="766">· <tspan fill="#8b98a8">D6 与 D7 是纯基础设施</tspan>：不承载业务数据，只承载"如何安全访问业务数据"的元信息，贯穿全部流程。</text>
+
+  <!-- 图例 -->
+  <text class="d-note" x="960" y="170">图例</text>
+  <line x1="960" y1="186" x2="1000" y2="186" class="d-arrow-a" marker-end="url(#mk11a)"/><text class="d-note" x="1008" y="190">事件流</text>
+  <line x1="960" y1="206" x2="1000" y2="206" class="d-arrow-g" marker-end="url(#mk11g)"/><text class="d-note" x="1008" y="210">数据写入流</text>
+  <line x1="960" y1="226" x2="1000" y2="226" class="d-arrow-y" marker-end="url(#mk11y)"/><text class="d-note" x="1008" y="230">失效流</text>
+  <line x1="960" y1="246" x2="1000" y2="246" class="d-arrow-r" marker-end="url(#mk11r)"/><text class="d-note" x="1008" y="250">撤销回滚流</text>
+  <line x1="960" y1="266" x2="1000" y2="266" class="d-arrow" marker-end="url(#mk11)"/><text class="d-note" x="1008" y="270">读取流</text>
+</svg>

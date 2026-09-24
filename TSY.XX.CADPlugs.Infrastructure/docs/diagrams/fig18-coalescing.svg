@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="0 0 1180 700" role="img" aria-label="命令边界合并机制图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="700" fill="#0e1116"/>
+<defs>
+    <marker id="mk18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+    <marker id="mk18g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#34d399"/></marker>
+    <marker id="mk18r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 18 · ObjectModified 命令边界合并（P0′）+ 降级守护</text>
+
+  <!-- 时间轴 -->
+  <line x1="60" y1="120" x2="1140" y2="120" stroke="#3a4756" stroke-width="1.4"/>
+  <text class="d-s" x="60" y="108" style="fill:#8b98a8">命令时间轴</text>
+
+  <line x1="180" y1="96" x2="180" y2="180" stroke="#4c9aff" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text class="d-s" x="130" y="88" style="fill:#8cc4ff">CommandWillStart("MOVE")</text>
+
+  <line x1="940" y1="96" x2="940" y2="180" stroke="#4c9aff" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text class="d-s" x="880" y="88" style="fill:#8cc4ff">CommandEnded("MOVE")</text>
+
+  <!-- 原始事件 -->
+  <g>
+    <circle cx="240" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="270" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="300" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="340" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="360" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="400" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="470" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="520" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="610" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="700" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="790" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="850" cy="120" r="4" fill="#fbbf24"/>
+    <circle cx="900" cy="120" r="4" fill="#fbbf24"/>
+  </g>
+  <text class="d-s" x="240" y="146" style="fill:#fcd34d">↑ 13 次 ObjectModified（夹点拖拽，实际可能数百次）</text>
+
+  <!-- 缓冲桶 -->
+  <rect class="d-box-y" x="180" y="200" width="760" height="150" rx="9"/>
+  <text class="d-t" x="196" y="222" style="fill:#fcd34d">CoalescingBuffer（按 db.UnmanagedObject 分桶）</text>
+  <line x1="180" y1="232" x2="940" y2="232" class="d-sep"/>
+  <text class="d-s" x="196" y="252">Depth : int（命令嵌套深度）　　0 = 命令外；CommandWillStart 时 ++，CommandEnded 时 --</text>
+  <text class="d-s" x="196" y="272">Modified : Dictionary&lt;Handle, DBObject&gt;　　Key = 实体 Handle（天然去重），Value = 最新包装器</text>
+
+  <rect class="d-box-y" x="196" y="288" width="150" height="46" rx="6"/>
+  <text class="d-s" x="208" y="306" style="font-size:10.5px">Handle A</text>
+  <text class="d-s" x="208" y="324" style="font-size:10.5px">被写了 7 次 → 1 条</text>
+  <rect class="d-box-y" x="356" y="288" width="150" height="46" rx="6"/>
+  <text class="d-s" x="368" y="306" style="font-size:10.5px">Handle B</text>
+  <text class="d-s" x="368" y="324" style="font-size:10.5px">被写了 4 次 → 1 条</text>
+  <rect class="d-box-y" x="516" y="288" width="150" height="46" rx="6"/>
+  <text class="d-s" x="528" y="306" style="font-size:10.5px">Handle C</text>
+  <text class="d-s" x="528" y="324" style="font-size:10.5px">被写了 2 次 → 1 条</text>
+  <text class="d-s" x="686" y="306" style="fill:#6ee7b7">13 次事件 → 3 次管道投递（削峰率 77%）</text>
+  <text class="d-s" x="686" y="326" style="fill:#8b98a8">前提：这 3 个实体都在同一命令内、且都是 Entity</text>
+
+  <!-- 冲刷 -->
+  <line x1="900" y1="352" x2="900" y2="392" class="d-arrow-g" marker-end="url(#mk18g)"/>
+  <text class="d-s" x="908" y="380" style="fill:#6ee7b7">冲刷（严格先于 CommandEnded 分发）</text>
+
+  <rect class="d-box-g" x="620" y="396" width="520" height="82" rx="9"/>
+  <text class="d-t" x="636" y="418" style="fill:#6ee7b7">FlushCoalescingBuffer(db, buf)</text>
+  <text class="d-s" x="636" y="438">foreach (kv in buf.Modified) → Publish(ObjectModifiedArgs{obj})</text>
+  <text class="d-s" x="636" y="456" style="font-size:10px">防御校验：ObjectId == Null 或访问异常则跳过（<tspan fill="#fff">不</tspan>校验 IsErased——其 Handle 仍可安全访问）</text>
+  <text class="d-s" x="636" y="472" style="font-size:10px">冲刷后 buf.Modified.Clear()，Depth 归零</text>
+
+  <!-- 时序说明 -->
+  <rect class="d-box-n" x="16" y="200" width="148" height="278" rx="9"/>
+  <text class="d-s" x="28" y="222" style="fill:#8cc4ff;font-size:10.5px">纪律①②</text>
+  <text class="d-s" x="28" y="240" style="font-size:10.5px">IntPtr 分桶：</text>
+  <text class="d-s" x="28" y="256" style="font-size:10.5px">不跨文档合并</text>
+  <text class="d-s" x="28" y="280" style="font-size:10.5px">缓冲时过滤非实体</text>
+  <text class="d-s" x="28" y="300" style="fill:#8cc4ff;font-size:10.5px">纪律③</text>
+  <text class="d-s" x="28" y="318" style="font-size:10.5px">冲刷先于该 db 的</text>
+  <text class="d-s" x="28" y="334" style="font-size:10.5px">CommandEnded 分发</text>
+  <text class="d-s" x="28" y="354" style="fill:#8cc4ff;font-size:10.5px">纪律④</text>
+  <text class="d-s" x="28" y="372" style="font-size:10.5px">孤儿自愈：</text>
+  <text class="d-s" x="28" y="388" style="font-size:10.5px">CommandWillStart 清残留</text>
+  <text class="d-s" x="28" y="404" style="font-size:10.5px">文档销毁 / Terminate 清桶</text>
+  <text class="d-s" x="28" y="424" style="fill:#8cc4ff;font-size:10.5px">纪律⑤</text>
+  <text class="d-s" x="28" y="442" style="font-size:10.5px">降级守护（见右）</text>
+
+  <!-- 降级守护 -->
+  <rect class="d-box-n" x="16" y="494" width="1148" height="190" rx="9"/>
+  <text class="d-l" x="34" y="518" style="fill:#f87171">纪律 ⑤ 降级守护：优化绝不能改变语义</text>
+  <line x1="16" y1="528" x2="1164" y2="528" class="d-sep"/>
+
+  <text class="d-s" x="34" y="552">EventPipeline.RebuildDispatchTable 时，用反射检查每个模块是否覆写了"逐事件对象扩展点"：</text>
+  <text class="d-s" x="34" y="574" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">OnObjectModified / OnObjectModifiedEvent　·　OnObjectErased / OnObjectErasedEvent　·　OnObjectAppended / OnObjectAppendedEvent</text>
+  <text class="d-s" x="34" y="596">判定方法：method.DeclaringType 既不是 ModuleEventBase 也不是 SimpleModuleEventBase → 说明是子类覆写。</text>
+
+  <rect class="d-box-g" x="34" y="612" width="540" height="56" rx="8"/>
+  <text class="d-s" x="46" y="632" style="fill:#6ee7b7">无逐事件消费者 → CanOptimizeObjectEvents = true</text>
+  <text class="d-s" x="46" y="652">命令边界合并 + 非实体源头过滤 全部生效（默认路径）</text>
+
+  <rect class="d-box-r" x="594" y="612" width="554" height="56" rx="8"/>
+  <text class="d-s" x="606" y="632" style="fill:#fca5a5">存在逐事件消费者 → CanOptimizeObjectEvents = false</text>
+  <text class="d-s" x="606" y="652">全局退回逐事件投递（开关仍为 true 但实际不生效）—— 保护既有模块语义不被改变</text>
+
+  <text class="d-s" x="34" y="686" style="fill:#8b98a8">值得学习的工程手法：在"性能优化"与"向后兼容"冲突时，用"自动检测 + 全局降级"而不是"要求使用者改代码"。这使优化可以在不通知任何业务方的前提下安全上线。</text>
+</svg>

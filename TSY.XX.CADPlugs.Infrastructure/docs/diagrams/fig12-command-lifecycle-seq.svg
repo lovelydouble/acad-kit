@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1330" viewBox="0 0 1180 1330" role="img" aria-label="命令生命周期时序图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="1330" fill="#0e1116"/>
+<defs>
+    <marker id="mk12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#6b7d90"/></marker>
+    <marker id="mk12b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#4c9aff"/></marker>
+    <marker id="mk12g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#34d399"/></marker>
+    <marker id="mk12r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 12 · 命令生命周期时序图（以 ERASE 删除多个实体为例）</text>
+
+  <!-- 参与者 -->
+  <rect class="d-box-n" x="16" y="40" width="96" height="44" rx="7"/>
+  <text class="d-l" x="30" y="60" style="font-size:12px">用户</text>
+  <text class="d-s" x="30" y="76" style="font-size:10px">操作者</text>
+
+  <rect class="d-box" x="132" y="40" width="128" height="44" rx="7" fill="#0b0e12" stroke="#3a4756"/>
+  <text class="d-l" x="146" y="60" style="font-size:12px">AutoCAD 宿主</text>
+  <text class="d-s" x="146" y="76" style="font-size:10px">命令系统 / Editor</text>
+
+  <rect class="d-box-a" x="280" y="40" width="128" height="44" rx="7"/>
+  <text class="d-l" x="294" y="60" style="font-size:12px;fill:#8cc4ff">EventHub</text>
+  <text class="d-s" x="294" y="76" style="font-size:10px">事件接入</text>
+
+  <rect class="d-box-b" x="428" y="40" width="128" height="44" rx="7"/>
+  <text class="d-l" x="442" y="60" style="font-size:12px;fill:#c4b5fd">EventPipeline</text>
+  <text class="d-s" x="442" y="76" style="font-size:10px">中间件 + 路由</text>
+
+  <rect class="d-box-b" x="576" y="40" width="128" height="44" rx="7"/>
+  <text class="d-l" x="590" y="60" style="font-size:12px;fill:#c4b5fd">业务模块</text>
+  <text class="d-s" x="590" y="76" style="font-size:10px">SimpleModuleEventBase</text>
+
+  <rect class="d-box-y" x="724" y="40" width="128" height="44" rx="7"/>
+  <text class="d-l" x="738" y="60" style="font-size:12px;fill:#fcd34d">会话管理器</text>
+  <text class="d-s" x="738" y="76" style="font-size:10px">OperationSessionManager</text>
+
+  <rect class="d-box-g" x="872" y="40" width="140" height="44" rx="7"/>
+  <text class="d-l" x="886" y="60" style="font-size:12px;fill:#6ee7b7">缓存门面 / 缓存</text>
+  <text class="d-s" x="886" y="76" style="font-size:10px">Facade + CacheManager&lt;T&gt;</text>
+
+  <rect class="d-box-g" x="1032" y="40" width="132" height="44" rx="7"/>
+  <text class="d-l" x="1046" y="60" style="font-size:12px;fill:#6ee7b7">DWG · NOD</text>
+  <text class="d-s" x="1046" y="76" style="font-size:10px">DBDictionary/Xrecord</text>
+
+  <!-- 生命线 -->
+  <line x1="64" y1="84" x2="64" y2="1240" class="d-dash"/>
+  <line x1="196" y1="84" x2="196" y2="1240" class="d-dash"/>
+  <line x1="344" y1="84" x2="344" y2="1240" class="d-dash"/>
+  <line x1="492" y1="84" x2="492" y2="1240" class="d-dash"/>
+  <line x1="640" y1="84" x2="640" y2="1240" class="d-dash"/>
+  <line x1="788" y1="84" x2="788" y2="1240" class="d-dash"/>
+  <line x1="942" y1="84" x2="942" y2="1240" class="d-dash"/>
+  <line x1="1098" y1="84" x2="1098" y2="1240" class="d-dash"/>
+
+  <!-- 阶段分隔 -->
+  <rect x="16" y="98" width="1148" height="26" rx="5" fill="#14243a"/>
+  <text class="d-s" x="30" y="116" style="fill:#8cc4ff">阶段 A　命令开始（CommandWillStart）</text>
+
+  <line x1="64" y1="150" x2="194" y2="150" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="70" y="144">① 输入 ERASE / 选中对象 / 回车</text>
+
+  <line x1="196" y1="182" x2="342" y2="182" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="200" y="176" style="fill:#8cc4ff">② 触发 CommandWillStart(GlobalCommandName="ERASE")</text>
+
+  <rect x="340" y="190" width="8" height="26" fill="#4c9aff" opacity="0.35"/>
+  <line x1="348" y1="200" x2="490" y2="200" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="352" y="194" style="fill:#8cc4ff">③ Publish → HasInterest 预检 → ExecuteInMainThread(Process)</text>
+
+  <line x1="492" y1="232" x2="638" y2="232" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="496" y="226" style="fill:#8cc4ff">④ 中间件链（洋葱）：OpScope → Perf → CacheInval → Audit</text>
+
+  <rect x="600" y="240" width="80" height="34" rx="5" fill="#1d1836" stroke="#4b3a95"/>
+  <text class="d-s" x="608" y="256" style="font-size:10px">OpScope:</text>
+  <text class="d-s" x="608" y="270" style="font-size:10px">Reset + Enter</text>
+  <text class="d-note" x="686" y="262">孤儿作用域先重置再进入（命令被取消残留自愈）</text>
+
+  <line x1="492" y1="300" x2="638" y2="300" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="496" y="294" style="fill:#8cc4ff">⑤ RouteToModule：查分发表，按 Order 升序多播匹配模块</text>
+
+  <line x1="640" y1="338" x2="786" y2="338" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="644" y="332">⑥ StartSession(db, "LayoutModule", ctx{CommandName="ERASE"})</text>
+  <line x1="788" y1="356" x2="788" y2="382" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="796" y="374">压栈（深度 1）</text>
+
+  <line x1="640" y1="404" x2="640" y2="428" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="648" y="422" style="font-size:10px">OnCommandWillStartEvent（可选预热）</text>
+
+  <!-- 阶段 B -->
+  <rect x="16" y="446" width="1148" height="26" rx="5" fill="#2a2210"/>
+  <text class="d-s" x="30" y="464" style="fill:#fcd34d">阶段 B　命令执行中（用户交互 + 中间事件采集）</text>
+
+  <line x1="196" y1="500" x2="344" y2="500" class="d-arrow-y" marker-end="url(#mk12)" stroke-dasharray="0"/>
+  <text class="d-note" x="216" y="494">⑦ ObjectErased × N（每个实体一条，可能同时触发 ObjectModified）</text>
+  <line x1="196" y1="494" x2="342" y2="494" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="700" y="494">宿主 → EventHub</text>
+
+  <line x1="344" y1="536" x2="490" y2="536" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="348" y="530" style="fill:#8cc4ff">⑧ 源头过滤（非实体跳过）→ Publish（立即直投，不延迟）</text>
+
+  <rect x="588" y="550" width="100" height="34" rx="5" fill="#1d1836" stroke="#4b3a95"/>
+  <text class="d-s" x="596" y="566" style="font-size:10px">CacheInval:</text>
+  <text class="d-s" x="596" y="580" style="font-size:10px">标记 pending</text>
+  <line x1="492" y1="562" x2="638" y2="562" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="496" y="556" style="fill:#8cc4ff">⑨ 中间件：is Entity 门控 → context.Items["CacheInvalidationPending"]=true</text>
+
+  <line x1="492" y1="620" x2="638" y2="620" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="496" y="614" style="fill:#8cc4ff">⑩ 路由 → module.Matcher.IsMatch → module.Handle</text>
+
+  <line x1="640" y1="652" x2="786" y2="652" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="644" y="646">⑪ GetSession&lt;OperationContext&gt;（只读栈顶；IsSuppressed / IsUndoRedo 过滤）</text>
+  <line x1="788" y1="676" x2="640" y2="676" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="644" y="670">ctx（若为空则本事件直接丢弃）</text>
+
+  <line x1="640" y1="706" x2="640" y2="730" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="648" y="724" style="font-size:10px">TryMatchTargetEntity → ctx.AddEntity(Handle, "BlockReference")  ← O(1) 采集</text>
+
+  <!-- 阶段 C -->
+  <rect x="16" y="752" width="1148" height="26" rx="5" fill="#0f2a22"/>
+  <text class="d-s" x="30" y="770" style="fill:#6ee7b7">阶段 C　命令结束（CommandEnded）—— 唯一允许写库的时点</text>
+
+  <line x1="196" y1="806" x2="344" y2="806" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="200" y="800" style="fill:#8cc4ff">⑫ 触发 CommandEnded</text>
+
+  <rect x="280" y="816" width="128" height="34" rx="5" fill="#14243a" stroke="#2f5d8f"/>
+  <text class="d-s" x="288" y="832" style="font-size:10px">FlushCoalescingBuffer</text>
+  <text class="d-s" x="288" y="846" style="font-size:10px">（先于 CommandEnded 分发）</text>
+  <text class="d-note" x="416" y="838" style="fill:#8cc4ff">P0′：把缓冲的 ObjectModified 按 Handle 合成一条条发布</text>
+
+  <line x1="344" y1="870" x2="490" y2="870" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="348" y="864" style="fill:#8cc4ff">⑬ Publish(CommandEnded)</text>
+
+  <line x1="492" y1="902" x2="638" y2="902" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="496" y="896" style="fill:#8cc4ff">⑭ OpScope 包裹 next(ctx)，finally 中 Exit（作用域覆盖业务处理）</text>
+
+  <line x1="640" y1="936" x2="786" y2="936" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="644" y="930">⑮ PopSession → IsUndoRedo? → HasSession?（判根）</text>
+  <line x1="788" y1="958" x2="640" y2="958" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="644" y="952">OperationContext（using 包裹，退出即 Dispose）</text>
+
+  <rect x="520" y="972" width="240" height="34" rx="5" fill="#0f2a22" stroke="#217a5a"/>
+  <text class="d-s" x="528" y="988" style="font-size:10px">EventSuppressor.Suppress(db) 包裹</text>
+  <text class="d-s" x="528" y="1002" style="font-size:10px">OnCommandEndedEvent(db, ctx)</text>
+
+  <line x1="640" y1="1026" x2="640" y2="1052" class="d-arrow" marker-end="url(#mk12)"/>
+  <text class="d-note" x="648" y="1046" style="font-size:10px">业务计算 → NodCache.UpdateData(db, list, "DBLayoutDesign")</text>
+  <line x1="640" y1="1074" x2="940" y2="1074" class="d-arrow-g" marker-end="url(#mk12g)"/>
+  <text class="d-note" x="644" y="1068" style="fill:#6ee7b7">⑯ 仅更新内存缓存并置 IsDirty = true（不落盘）</text>
+
+  <line x1="640" y1="1104" x2="940" y2="1104" class="d-arrow-g" marker-end="url(#mk12g)"/>
+  <text class="d-note" x="644" y="1098" style="fill:#6ee7b7">⑰ finally 中强制 CacheInvalidatorFacade.Flush(db) ← 结构级保证</text>
+
+  <line x1="942" y1="1136" x2="942" y2="1160" class="d-arrow-g" marker-end="url(#mk12g)"/>
+  <text class="d-note" x="950" y="1154">遍历所有 NOD Key 容器 → SaveToNod（主线程校验 → Transaction）</text>
+  <line x1="942" y1="1182" x2="1096" y2="1182" class="d-arrow-g" marker-end="url(#mk12g)"/>
+  <text class="d-note" x="946" y="1176" style="fill:#6ee7b7">⑱ Xrecord.Data = JsonSerializer.Serialize(data) → tr.Commit()</text>
+
+  <line x1="492" y1="1212" x2="940" y2="1212" class="d-arrow-b" marker-end="url(#mk12b)"/>
+  <text class="d-note" x="496" y="1206" style="fill:#8cc4ff">⑲ CacheInvalidationMiddleware：根命令 → FlushPendingInvalidation → Invalidate（IsStale = true）</text>
+
+  <!-- UNDO 片段 -->
+  <rect x="16" y="1248" width="1148" height="70" rx="7" fill="#2a1414" stroke="#7a3030" stroke-dasharray="6 4"/>
+  <text class="d-l" x="30" y="1272" style="fill:#fca5a5">alt　【撤销路径】用户按 Ctrl+Z（CommandEnded 收到 "UNDO"）</text>
+  <text class="d-s" x="30" y="1294" style="fill:#fca5a5">CacheInvalidationMiddleware 不再依赖命令嵌套深度，<tspan fill="#fff">无条件</tspan>执行三步：① CacheInvalidatorFacade.DiscardPendingChanges(db) 丢弃全部待写入脏数据（关键：防止旧值被写回）</text>
+  <text class="d-s" x="30" y="1312" style="fill:#fca5a5">② CacheInvalidatorFacade.Invalidate(db) 让所有 CacheEntry.IsStale = true（下次读取从已回滚的 NOD 重载）　③ RuntimeCacheManager.CleanupDocument(db) 清空运行时 Model（其内含 Entity 强引用）</text>
+</svg>

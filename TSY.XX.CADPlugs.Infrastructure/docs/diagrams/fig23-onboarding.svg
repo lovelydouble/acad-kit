@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="0 0 1180 700" role="img" aria-label="五步接入指南">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="700" fill="#0e1116"/>
+<defs>
+    <marker id="mk23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#4c9aff"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 23 · 五步接入：从零到可运行的业务模块</text>
+
+  <!-- Step 1 -->
+  <rect class="d-box-a" x="16" y="40" width="226" height="230" rx="10"/>
+  <circle cx="46" cy="70" r="14" fill="#1b3358" stroke="#2f5d8f"/>
+  <text class="d-l" x="40" y="75" style="fill:#8cc4ff">1</text>
+  <text class="d-t" x="66" y="75" style="fill:#8cc4ff">定义数据模型</text>
+  <line x1="16" y1="92" x2="242" y2="92" class="d-sep"/>
+  <text class="d-s" x="30" y="114">标记 [AutoRegisterDataModel]</text>
+  <text class="d-s" x="30" y="134">必须有无参构造 + 可序列化</text>
+  <text class="d-s" x="30" y="160" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">[AutoRegisterDataModel]</text>
+  <text class="d-s" x="30" y="178" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">public class LayoutDto {</text>
+  <text class="d-s" x="30" y="194" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">  public List&lt;Item&gt; Items {get;set;}</text>
+  <text class="d-s" x="30" y="210" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">}</text>
+  <text class="d-s" x="30" y="236" style="fill:#6ee7b7;font-size:10.5px">→ 自动纳入撤销/保存/失效的统一管理</text>
+  <text class="d-s" x="30" y="256" style="fill:#8b98a8;font-size:10.5px">若无法加特性，也可首次访问时自动注册</text>
+
+  <line x1="242" y1="155" x2="266" y2="155" class="d-arrow-a" marker-end="url(#mk23)"/>
+
+  <!-- Step 2 -->
+  <rect class="d-box-b" x="270" y="40" width="226" height="230" rx="10"/>
+  <circle cx="300" cy="70" r="14" fill="#2b2154" stroke="#6d54c8"/>
+  <text class="d-l" x="294" y="75" style="fill:#c4b5fd">2</text>
+  <text class="d-t" x="320" y="75" style="fill:#c4b5fd">继承模块基类</text>
+  <line x1="270" y1="92" x2="496" y2="92" class="d-sep"/>
+  <text class="d-s" x="284" y="114">优先选 SimpleModuleEventBase</text>
+  <text class="d-s" x="284" y="134">实现 TargetCommands +</text>
+  <text class="d-s" x="284" y="150">OnCommandEndedEvent</text>
+  <text class="d-s" x="284" y="176" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">[AutoRegisterModule(Order = 0)]</text>
+  <text class="d-s" x="284" y="194" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">class LayoutModule :</text>
+  <text class="d-s" x="284" y="210" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">  SimpleModuleEventBase { ... }</text>
+  <text class="d-s" x="284" y="236" style="fill:#6ee7b7;font-size:10.5px">→ 会话管理 / 判根 / 撤销过滤 /</text>
+  <text class="d-s" x="284" y="252" style="fill:#6ee7b7;font-size:10.5px">  强制落盘 全部由基类负责</text>
+
+  <line x1="496" y1="155" x2="520" y2="155" class="d-arrow-a" marker-end="url(#mk23)"/>
+
+  <!-- Step 3 -->
+  <rect class="d-box-b" x="524" y="40" width="226" height="230" rx="10"/>
+  <circle cx="554" cy="70" r="14" fill="#2b2154" stroke="#6d54c8"/>
+  <text class="d-l" x="548" y="75" style="fill:#c4b5fd">3</text>
+  <text class="d-t" x="574" y="75" style="fill:#c4b5fd">声明采集范围</text>
+  <line x1="524" y1="92" x2="750" y2="92" class="d-sep"/>
+  <text class="d-s" x="538" y="114">按命令对应的事件声明实体类型</text>
+  <text class="d-s" x="538" y="134" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">TargetCommands</text>
+  <text class="d-s" x="538" y="152" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">  = new[]{ "ERASE","PASTECLIP" }</text>
+  <text class="d-s" x="538" y="172" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">TargetEntitiesOnObjectErased</text>
+  <text class="d-s" x="538" y="190" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">  = new[]{ typeof(BlockReference),</text>
+  <text class="d-s" x="538" y="206" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">           typeof(Polyline) }</text>
+  <text class="d-s" x="538" y="232" style="fill:#6ee7b7;font-size:10.5px">→ 非空才订阅该事件 → 少订阅即少路由</text>
+  <text class="d-s" x="538" y="252" style="fill:#f87171;font-size:10.5px">⚠ 图层过滤不要放这里（删除事件读不到 Layer）</text>
+
+  <line x1="750" y1="155" x2="774" y2="155" class="d-arrow-a" marker-end="url(#mk23)"/>
+
+  <!-- Step 4 -->
+  <rect class="d-box-g" x="778" y="40" width="386" height="230" rx="10"/>
+  <circle cx="808" cy="70" r="14" fill="#123c2d" stroke="#217a5a"/>
+  <text class="d-l" x="802" y="75" style="fill:#6ee7b7">4</text>
+  <text class="d-t" x="828" y="75" style="fill:#6ee7b7">实现命令结束业务</text>
+  <line x1="778" y1="92" x2="1164" y2="92" class="d-sep"/>
+  <text class="d-s" x="792" y="114">OnCommandEndedEvent(db, ctx)　—— 唯一允许写库的点</text>
+  <text class="d-s" x="792" y="138" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">// 1. 按 ctx.CommandName 分发不同业务</text>
+  <text class="d-s" x="792" y="156" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">// 2. 用 ctx.Entities 里的 Handle 做业务计算</text>
+  <text class="d-s" x="792" y="174" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">var data = NodCache.GetData&lt;LayoutDto&gt;(db);</text>
+  <text class="d-s" x="792" y="192" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">data.Items = Compute(ctx.Entities, db);</text>
+  <text class="d-s" x="792" y="210" style="font-family:Consolas,'Courier New',monospace;font-size:10.5px;fill:#8b98a8">NodCache.UpdateData(db, data);   // 只置脏，不落盘</text>
+  <text class="d-s" x="792" y="236" style="fill:#6ee7b7;font-size:10.5px">→ 基类 finally 会强制 Flush，你不必（也不能）自己写落盘代码</text>
+  <text class="d-s" x="792" y="258" style="fill:#f87171;font-size:10.5px">✘ 绝对不要在这里 SendStringToExecute（会破坏抑制与撤销步）</text>
+
+  <line x1="971" y1="270" x2="971" y2="294" class="d-arrow-a" marker-end="url(#mk23)"/>
+
+  <!-- Step 5 -->
+  <rect class="d-box-y" x="524" y="298" width="640" height="166" rx="10"/>
+  <circle cx="554" cy="328" r="14" fill="#4a3a10" stroke="#7a5f22"/>
+  <text class="d-l" x="548" y="333" style="fill:#fcd34d">5</text>
+  <text class="d-t" x="574" y="333" style="fill:#fcd34d">启动：配前缀 + Init</text>
+  <line x1="524" y1="350" x2="1164" y2="350" class="d-sep"/>
+  <text class="d-s" x="538" y="374">在插件的 IExtensionApplication.Initialize 中：</text>
+  <text class="d-s" x="538" y="398" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">InfrastructureConfiguration.CustomCacheKeyPrefix = "MyPlugin";   // ★ 必填！</text>
+  <text class="d-s" x="538" y="418" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">InfrastructureConfiguration.GlobalCacheSize = 5;                 // 按机器内存调整</text>
+  <text class="d-s" x="538" y="438" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">InfrastructureBootstrapper.Init(typeof(LayoutModule).Assembly);</text>
+  <text class="d-s" x="538" y="458" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8b98a8">// 卸载 / 热重载时：InfrastructureBootstrapper.Terminate();</text>
+
+  <!-- 命令内外两条路 -->
+  <rect class="d-box-n" x="16" y="298" width="492" height="366" rx="10"/>
+  <text class="d-l" x="34" y="322">补充：命令「外」业务的写法</text>
+  <line x1="16" y1="332" x2="508" y2="332" class="d-sep"/>
+  <text class="d-s" x="34" y="356" style="fill:#fcd34d">非模态窗体回调 / Timer 回调（无命令上下文）必须用：</text>
+  <text class="d-s" x="34" y="380" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">NonCommandScope.Execute(capturedDb, () =&gt; {</text>
+  <text class="d-s" x="34" y="398" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">    CadTools.MoveEntity(db, id, p1, p2);</text>
+  <text class="d-s" x="34" y="416" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">    NodCache.UpdateData(db, data);</text>
+  <text class="d-s" x="34" y="434" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">});   // 自动：抑制 + 撤销标记 + 文档锁 + 条件落盘</text>
+  <text class="d-s" x="34" y="462" style="fill:#f87171">要点：必须传"窗体打开时捕获的 db"，不能在回调里取 MdiActiveDocument</text>
+  <text class="d-s" x="34" y="480" style="fill:#f87171">（否则用户在窗体打开期间切换图纸会导致操作错图）</text>
+
+  <text class="d-s" x="34" y="512" style="fill:#fcd34d">多轮循环交互 / 逐条撤销：</text>
+  <text class="d-s" x="34" y="536" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">MultipleStepsScope.RunCycle(db, interact, modify);</text>
+  <text class="d-s" x="34" y="556" style="font-family:Consolas,'Courier New',monospace;font-size:11px;fill:#8cc4ff">MultipleStepsScope.Execute(db, op);</text>
+  <text class="d-s" x="34" y="580" style="fill:#8b98a8">这两条路都不需要你写任何撤销代码，但需要理解各自的</text>
+  <text class="d-s" x="34" y="598" style="fill:#8b98a8">能力边界（REDO 是否可靠，见 §5.4）。</text>
+  <text class="d-s" x="34" y="626" style="fill:#8b98a8">另：只在事件处理器内做轻量工作；若必须写实体，用</text>
+  <text class="d-s" x="34" y="644" style="fill:#8b98a8">using (SuppressEvents(db)) { ... } 包裹。</text>
+</svg>

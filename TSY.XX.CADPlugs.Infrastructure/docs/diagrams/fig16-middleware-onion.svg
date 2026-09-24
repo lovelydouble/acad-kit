@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-label="中间件洋葱模型">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="620" fill="#0e1116"/>
+<defs>
+    <marker id="mk16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#4c9aff"/></marker>
+    <marker id="mk16r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 16 · 中间件管道（洋葱模型）与执行/返回两段式</text>
+
+  <!-- 洋葱层 -->
+  <rect class="d-box-b" x="16" y="44" width="700" height="290" rx="14" fill="#1d1836" stroke="#4b3a95"/>
+  <text class="d-s" x="34" y="66" style="fill:#c4b5fd">① OperationScopeMiddleware　（最外层：作用域覆盖全部后续处理）</text>
+
+  <rect class="d-box-b" x="60" y="80" width="612" height="238" rx="12" fill="#1c1a33" stroke="#4b3a95"/>
+  <text class="d-s" x="78" y="102" style="fill:#c4b5fd">② PerformanceMonitorMiddleware　（默认关闭）</text>
+
+  <rect class="d-box-b" x="104" y="116" width="524" height="186" rx="12" fill="#1b1a30" stroke="#4b3a95"/>
+  <text class="d-s" x="122" y="138" style="fill:#c4b5fd">③ CacheInvalidationMiddleware</text>
+
+  <rect class="d-box-b" x="148" y="152" width="436" height="134" rx="12" fill="#1a192d" stroke="#4b3a95"/>
+  <text class="d-s" x="166" y="174" style="fill:#c4b5fd">④ AuditLogMiddleware　（默认关闭）</text>
+
+  <rect class="d-box-n" x="192" y="188" width="348" height="82" rx="10" fill="#12161c" stroke="#3a4756" stroke-dasharray="6 4"/>
+  <text class="d-l" x="212" y="214">RouteToModule（管道尾部）</text>
+  <text class="d-s" x="212" y="234">按 Order 升序多播匹配模块</text>
+  <text class="d-s" x="212" y="254" style="fill:#8b98a8">Matcher.IsMatch → module.Handle(ctx)</text>
+
+  <!-- 请求箭头（左侧下行） -->
+  <path d="M 348 30 L 348 186" class="d-arrow-a" marker-end="url(#mk16)"/>
+  <text class="d-note" x="356" y="46" style="fill:#8cc4ff">请求：m1 → m2 → m3 → m4 → 路由</text>
+
+  <!-- 返回箭头（右侧上行） -->
+  <path d="M 552 268 L 552 30" class="d-arrow-r" marker-end="url(#mk16r)"/>
+  <text class="d-note" x="470" y="46" style="fill:#f87171">返回：路由 → m4 → m3 → m2 → m1</text>
+
+  <!-- 右侧说明 -->
+  <rect class="d-box-n" x="740" y="44" width="424" height="290" rx="9"/>
+  <text class="d-l" x="756" y="68">管道构建原理（从尾到头）</text>
+  <text class="d-s" x="756" y="94">1. 先定义尾部节点：</text>
+  <text class="d-s" x="756" y="112">   Action&lt;EventContext&gt; pipeline = ctx =&gt; RouteToModule(ctx);</text>
+  <text class="d-s" x="756" y="136">2. 从最后一个中间件开始倒序包装：</text>
+  <text class="d-s" x="756" y="154">   for (i = n-1; i &gt;= 0; i--)</text>
+  <text class="d-s" x="756" y="170">     pipeline = ctx =&gt; mw[i].Invoke(ctx, pipeline);</text>
+  <text class="d-s" x="756" y="194">3. 最终形成 M1 → M2 → M3 → M4 → Route</text>
+  <text class="d-s" x="756" y="218" style="fill:#8bccff">为什么必须倒序构建：</text>
+  <text class="d-s" x="756" y="236">委托闭包捕获的是"下一个"的位置。</text>
+  <text class="d-s" x="756" y="254">正序构建会让最外层变成最后注册的中间件。</text>
+  <text class="d-s" x="756" y="280" style="fill:#f87171">运行时校验：middleware.Enabled 每次调用都读</text>
+  <text class="d-s" x="756" y="298">（配置可热变，不能烘焙进分发表——所以只预计算</text>
+  <text class="d-s" x="756" y="316">"哪些中间件关心该事件类型"，不预计算 Enabled）。</text>
+
+  <!-- 底部：执行顺序表 -->
+  <rect class="d-box-n" x="16" y="352" width="1148" height="252" rx="9"/>
+  <text class="d-l" x="34" y="376">四个中间件的职责与"为什么要放在这个位置"</text>
+  <line x1="16" y1="386" x2="1164" y2="386" class="d-sep"/>
+
+  <text class="d-s" x="34" y="410" style="fill:#c4b5fd">① OperationScopeMiddleware　恒启用</text>
+  <text class="d-s" x="34" y="430">职责：CommandWillStart 时 Reset + Enter（孤儿自愈）；CommandEnded 时"先 next 再 Exit"（作用域必须覆盖业务处理）；DocumentToBeDestroyed 时 Reset。</text>
+  <text class="d-s" x="34" y="450" style="fill:#6ee7b7">为什么最外层：CacheManager 的 UpdateData/Flush 会校验 OperationScope.IsActive；若作用域没覆盖业务处理，正常的业务写入会被误判为"裸写 NOD"。</text>
+  <text class="d-s" x="34" y="470" style="fill:#8b98a8">副作用：无。它只改一个 ConcurrentDictionary 的计数器，因此可安全全局注册（对 ZOOM 这类无关命令也无害）。</text>
+  <line x1="34" y1="484" x2="1148" y2="484" class="d-sep" stroke-dasharray="3 3"/>
+
+  <text class="d-s" x="34" y="506" style="fill:#c4b5fd">② / ④ PerformanceMonitor / AuditLog（观测型，默认关闭）</text>
+  <text class="d-s" x="34" y="526">Enabled 直接读 InfrastructureConfiguration 开关；HandledEventTypes 返回 null（关注全部事件），因此一旦启用会阻塞管道快速路径。</text>
+  <text class="d-s" x="34" y="546" style="fill:#fbbf24">设计取舍：默认关闭 + 前置 bool 判断（FrameworkLogger.VerboseEnabled）避免日志关闭时仍做字符串插值分配。</text>
+  <line x1="34" y1="560" x2="1148" y2="560" class="d-sep" stroke-dasharray="3 3"/>
+
+  <text class="d-s" x="34" y="582" style="fill:#c4b5fd">③ CacheInvalidationMiddleware　恒启用</text>
+  <text class="d-s" x="34" y="598">职责：实体变更 → 标记 pending（不立即失效）；根命令结束 / Application.Idle → 批量 Invalidate；UNDO/REDO → 无条件 Discard + Invalidate + 清 RuntimeCache。</text>
+</svg>

@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="900" viewBox="0 0 1180 900" role="img" aria-label="模块继承体系类图">
+<style>
+text{font-family:Consolas,'Courier New',monospace}
+.d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
+.d-box-a{fill:#14243a; stroke:#2f5d8f; stroke-width:1.2}
+.d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
+.d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
+.d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
+.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
+.d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
+.d-t{fill:#e6ebf2; font-size:13px; font-weight:600; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-s{fill:#93a1b0; font-size:11px; font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace}
+.d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
+.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-lane{fill:#ffffff; font-size:12px; font-weight:700; letter-spacing:.06em}
+.d-sep{stroke:#2b3541; stroke-width:1}
+.d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
+.d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
+.d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
+.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
+.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
+.d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
+.d-note{fill:#7d8b9b; font-size:10.5px}
+</style>
+<rect x="0" y="0" width="1180" height="900" fill="#0e1116"/>
+<defs>
+    <marker id="mk7gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13"><path d="M0,0 L12,6 L0,12 z" fill="none" stroke="#a78bfa" stroke-width="1.5"/></marker>
+  </defs>
+  <text class="d-lane" x="16" y="18" fill="#8b98a8">图 7 · 业务模块继承体系（自由度递减、约束递增）</text>
+
+  <!-- ModuleEventBase -->
+  <rect class="d-box-b" x="16" y="40" width="380" height="290" rx="8"/>
+  <text class="d-t" x="28" y="62" style="fill:#c4b5fd">«abstract» ModuleEventBase</text>
+  <text class="d-s" x="28" y="78">起点：全部虚方法可自由覆写，靠"约定"保证正确性</text>
+  <line x1="16" y1="88" x2="396" y2="88" class="d-sep"/>
+  <text class="d-s" x="28" y="108" style="fill:#a78bfa">契约（子类必须/可选实现）</text>
+  <text class="d-s" x="28" y="128">+Name : string            «abstract»  模块名（日志用）</text>
+  <text class="d-s" x="28" y="146">+Matcher : IModuleMatcher «virtual»   默认 AlwaysMatch</text>
+  <text class="d-s" x="28" y="164">+Order : int              «virtual»   读 [AutoRegisterModule] 缓存</text>
+  <text class="d-s" x="28" y="182">+SubscribedEvents         «virtual»   反射检测覆写了哪些处理器</text>
+  <line x1="16" y1="194" x2="396" y2="194" class="d-sep"/>
+  <text class="d-s" x="28" y="214" style="fill:#a78bfa">生命周期虚方法（10 个，全 protected virtual）</text>
+  <text class="d-s" x="28" y="234">文档级 3：Created / Activated / ToBeDestroyed</text>
+  <text class="d-s" x="28" y="252">命令级 2：OnCommandWillStart / OnCommandEnded</text>
+  <text class="d-s" x="28" y="270">数据库级 5：OpenedForModify / Erased / Appended</text>
+  <text class="d-s" x="28" y="288">            / Modified / BeginSave</text>
+  <line x1="16" y1="298" x2="396" y2="298" class="d-sep"/>
+  <text class="d-s" x="28" y="316">+Handle(ctx) : 唯一入口，switch 分发 + 异常隔离</text>
+
+  <!-- 自由度说明 -->
+  <rect class="d-box-n" x="16" y="346" width="380" height="120" rx="8"/>
+  <text class="d-l" x="28" y="370">使用注意（源码注释中的硬性约束）</text>
+  <text class="d-s" x="28" y="392" style="fill:#f87171">✘ 事件处理器内禁止 SendStringToExecute</text>
+  <text class="d-s" x="28" y="410">（新命令异步排队 → 落在抑制与撤销步之外 + 可能无限递归）</text>
+  <text class="d-s" x="28" y="432" style="fill:#f87171">✘ 中间事件只采集，禁止写库 / 写 NOD</text>
+  <text class="d-s" x="28" y="450">（业务统一放到 OnCommandEnded，保证撤销一致性）</text>
+
+  <!-- SimpleModuleEventBase -->
+  <rect class="d-box-b" x="428" y="40" width="380" height="426" rx="8"/>
+  <text class="d-t" x="440" y="62" style="fill:#c4b5fd">«abstract» SimpleModuleEventBase</text>
+  <text class="d-s" x="440" y="78">把"约定"变成"结构强制"：sealed override 接管全部生命周期</text>
+  <line x1="428" y1="88" x2="808" y2="88" class="d-sep"/>
+  <text class="d-s" x="440" y="108" style="fill:#a78bfa">新增必须实现</text>
+  <text class="d-s" x="440" y="128">+TargetCommands : IReadOnlyCollection&lt;string&gt;   «abstract»</text>
+  <text class="d-s" x="440" y="148"># OnCommandEndedEvent(db, ctx)                    «abstract»</text>
+  <line x1="428" y1="160" x2="808" y2="160" class="d-sep"/>
+  <text class="d-s" x="440" y="180" style="fill:#a78bfa">新增可选声明（声明式实体过滤）</text>
+  <text class="d-s" x="440" y="200"># TargetEntities（四事件的共同默认值）</text>
+  <text class="d-s" x="440" y="220"># TargetEntitiesOnObjectOpenedForModify</text>
+  <text class="d-s" x="440" y="238"># TargetEntitiesOnObjectErased</text>
+  <text class="d-s" x="440" y="256"># TargetEntitiesOnObjectAppended</text>
+  <text class="d-s" x="440" y="274"># TargetEntitiesOnObjectModified</text>
+  <line x1="428" y1="286" x2="808" y2="286" class="d-sep"/>
+  <text class="d-s" x="440" y="306" style="fill:#a78bfa">新增可选扩展点（采集钩子，禁止写库）</text>
+  <text class="d-s" x="440" y="326"># OnCommandWillStartEvent(db, args)     ← 会话启动后回调</text>
+  <text class="d-s" x="440" y="346"># OnObject{OpenedForModify,Erased,}</text>
+  <text class="d-s" x="440" y="364">  {Appended,Modified}Event(ctx, entity, identity)</text>
+  <line x1="428" y1="376" x2="808" y2="376" class="d-sep"/>
+  <text class="d-s" x="440" y="396" style="fill:#6ee7b7">sealed override 接管（子类不可绕过）</text>
+  <text class="d-s" x="440" y="416">OnCommandWillStart : 命中命令 → 孤儿自愈 → 开会话</text>
+  <text class="d-s" x="440" y="434">OnCommandEnded : Pop → 判根 → 业务 → <tspan fill="#6ee7b7">强制同步 Flush</tspan></text>
+  <text class="d-s" x="440" y="452">OnObject* : 取会话 → 实体类型过滤 → AddEntity → 钩子</text>
+
+  <!-- 自由度递减指示 -->
+  <rect class="d-box-g" x="840" y="40" width="324" height="426" rx="8"/>
+  <text class="d-t" x="852" y="62" style="fill:#6ee7b7">自由度 vs 安全性的权衡</text>
+  <line x1="840" y1="72" x2="1164" y2="72" class="d-sep"/>
+  <text class="d-s" x="852" y="94" style="fill:#c4b5fd">ModuleEventBase：最灵活</text>
+  <text class="d-s" x="852" y="114">可自由决定在哪个事件里做多少事。</text>
+  <text class="d-s" x="852" y="132">适合：需要精细控制流程、跨模块协同、</text>
+  <text class="d-s" x="852" y="150">或事件语义与"命令周期"不同的模块。</text>
+  <text class="d-s" x="852" y="168" style="fill:#f87171">风险：忘记在命令结束落盘 → 数据丢失；</text>
+  <text class="d-s" x="852" y="186" style="fill:#f87171">在中间事件写库 → 撤销不一致。</text>
+  <line x1="840" y1="200" x2="1164" y2="200" class="d-sep"/>
+  <text class="d-s" x="852" y="222" style="fill:#c4b5fd">SimpleModuleEventBase：最安全</text>
+  <text class="d-s" x="852" y="242">子类不可能写错流程：</text>
+  <text class="d-s" x="852" y="262">· 会话 ID 自动按类型全名生成</text>
+  <text class="d-s" x="852" y="280">· 孤儿会话命令开始时自动清理</text>
+  <text class="d-s" x="852" y="298">· IsUndoRedo / 根命令判定自动完成</text>
+  <text class="d-s" x="852" y="316">· 采集类型声明式过滤（精确→基类回退）</text>
+  <text class="d-s" x="852" y="334">· <tspan fill="#6ee7b7">finally 中强制 CacheInvalidatorFacade.Flush</tspan></text>
+  <text class="d-s" x="852" y="352">  → NOD 写入必然落在命令撤销步内</text>
+  <text class="d-s" x="852" y="374" style="fill:#8b98a8">代价：模型被限定为"命令驱动"。</text>
+  <text class="d-s" x="852" y="392" style="fill:#8b98a8">不适合纯事件驱动、无命令上下文的模块。</text>
+  <line x1="840" y1="406" x2="1164" y2="406" class="d-sep"/>
+  <text class="d-s" x="852" y="428" style="fill:#8cc4ff">SubscribedEvents 的"精确订阅"</text>
+  <text class="d-s" x="852" y="446">命令生命周期恒订阅；对象事件仅在对应</text>
+  <text class="d-s" x="852" y="462">TargetEntitiesOnXxx 非空时订阅 → 少订阅即少路由。</text>
+
+  <!-- 派生示例 -->
+  <rect class="d-box" x="16" y="500" width="1148" height="176" rx="8"/>
+  <text class="d-t" x="28" y="524">「业务层派生示例（框架外）」</text>
+  <line x1="16" y1="534" x2="1164" y2="534" class="d-sep"/>
+
+  <rect class="d-box-b" x="34" y="550" width="356" height="110" rx="7"/>
+  <text class="d-t" x="46" y="572" style="font-size:12px">[AutoRegisterModule(Order = 0)]</text>
+  <text class="d-t" x="46" y="590" style="font-size:12px">LayoutModule : SimpleModuleEventBase</text>
+  <line x1="34" y1="600" x2="390" y2="600" class="d-sep"/>
+  <text class="d-s" x="46" y="618">TargetCommands = { ERASE, PASTECLIP, MOVE, COPY }</text>
+  <text class="d-s" x="46" y="634">TargetEntitiesOnObjectErased = { BlockReference, Polyline }</text>
+  <text class="d-s" x="46" y="650">OnCommandEndedEvent → LayoutService.Process(ctx.Entities, db)</text>
+
+  <rect class="d-box-b" x="404" y="550" width="356" height="110" rx="7"/>
+  <text class="d-t" x="416" y="572" style="font-size:12px">[AutoRegisterModule(Order = -100)]</text>
+  <text class="d-t" x="416" y="590" style="font-size:12px">AuditModule : ModuleEventBase</text>
+  <line x1="404" y1="600" x2="760" y2="600" class="d-sep"/>
+  <text class="d-s" x="416" y="618">Matcher = ModuleMatcherBuilder.Any(new CustomMatcher())</text>
+  <text class="d-s" x="416" y="634">覆写 OnCommandEnded + OnDocumentToBeDestroyed</text>
+  <text class="d-s" x="416" y="650">Order=-100 → 在业务模块之前执行（公共模块定位）</text>
+
+  <rect class="d-box-b" x="774" y="550" width="372" height="110" rx="7"/>
+  <text class="d-t" x="786" y="572" style="font-size:12px">[AutoRegisterModule(Order = 100)]</text>
+  <text class="d-t" x="786" y="590" style="font-size:12px">PermissionModule : ModuleEventBase</text>
+  <line x1="774" y1="600" x2="1146" y2="600" class="d-sep"/>
+  <text class="d-s" x="786" y="618">Matcher 判定当前图纸/图层的操作权限</text>
+  <text class="d-s" x="786" y="634">无权限时 <tspan fill="#fcd34d">context.Handled = true</tspan> → 短路后续模块</text>
+  <text class="d-s" x="786" y="650">这是 Handled 短路机制的设计用途</text>
+
+  <!-- 继承箭头 -->
+  <path d="M 210 346 L 210 332 L 600 332 L 600 88" class="d-arrow" stroke="none"/>
+  <line x1="210" y1="346" x2="210" y2="336" class="d-arrow" stroke="none"/>
+  <path d="M 600 88 L 600 470 L 210 470 L 210 356" class="d-arrow" stroke="none" opacity="0"/>
+  <line x1="600" y1="470" x2="600" y2="466" class="d-arrow" stroke="none"/>
+  <!-- 实际继承线：ModuleEventBase → SimpleModuleEventBase -->
+  <path d="M 396 180 C 412 180, 412 130, 426 130" class="d-arrow" stroke="none"/>
+  <line x1="396" y1="150" x2="424" y2="150" class="d-arrow" marker-end="url(#mk7gen)"/>
+  <text class="d-note" x="336" y="146" style="fill:#a78bfa">«extends»</text>
+
+  <!-- 说明 -->
+  <rect class="d-box-n" x="16" y="700" width="1148" height="184" rx="9"/>
+  <text class="d-l" x="34" y="724">图 7 要点解读</text>
+  <text class="d-s" x="34" y="752">1. <tspan fill="#c4b5fd">两种基类 = 两种工程哲学</tspan>：ModuleEventBase 相信开发者（约定）；SimpleModuleEventBase 不信任开发者（结构强制）。框架同时提供两者，让"简单业务用安全版、复杂业务用灵活版"。</text>
+  <text class="d-s" x="34" y="776">2. <tspan fill="#6ee7b7">强制同步 Flush 是本框架最重要的安全设计</tspan>：在 OnCommandEnded 的 finally 中无条件刷写。这意味着哪怕业务代码抛异常，已标记为脏的数据仍会被写入——且写入发生在命令撤销步闭合之前，因此 UNDO 能一起回滚。</text>
+  <text class="d-s" x="34" y="800">3. <tspan fill="#8cc4ff">SubscribedEvents 的反射检测</tspan>：通过 GetMethod(...).DeclaringType != typeof(ModuleEventBase) 判断"有没有覆写"，从而精确知道模块关心哪些事件。这使"少订阅 = 少路由 = 少开销"成为自动行为，而非需要人工声明的易错项。</text>
+  <text class="d-s" x="34" y="824">4. <tspan fill="#fcd34d">Order 的推荐区间</tspan>：公共模块 -200~-100、业务模块 0~100、收尾模块 101~200。Order 只在同一次事件的多模块之间起作用（升序执行），不影响中间件顺序。</text>
+  <text class="d-s" x="34" y="848">5. <tspan fill="#f87171">图层过滤为什么不放在 Matcher 里</tspan>：模块级 Matcher 对全部事件都会调用（含命令/文档事件），且删除事件中对象已 Erased 读不到 Layer。因此图层过滤必须在业务处理阶段做——这是源码注释中明确的"坑位提示"。</text>
+  <text class="d-s" x="34" y="872">6. <tspan fill="#a78bfa">孤儿会话自愈</tspan>：AutoCAD 命令被 ESC 取消时可能不触发 CommandEnded。若不清理，下次命令的 OnCommandEnded 会因栈非空而被判为"嵌套"从而静默跳过业务——这是极易漏掉的一致性陷阱，两种基类都做了处理。</text>
+</svg>

@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{1FD69926-5906-43B2-A17E-41CFEBBC04C5}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>TSY.XX.CADPlugs.Infrastructure</RootNamespace>
+    <AssemblyName>TSY.XX.CADPlugs.Infrastructure</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="accoremgd">
+      <HintPath>..\DLL\accoremgd.dll</HintPath>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>..\DLL\acdbmgd.dll</HintPath>
+    </Reference>
+    <Reference Include="acdbmgdbrep">
+      <HintPath>..\DLL\acdbmgdbrep.dll</HintPath>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>..\DLL\acmgd.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Attributes\AutoRegisterDataModelAttribute.cs" />
+    <Compile Include="Attributes\AutoRegisterModuleAttribute.cs" />
+    <Compile Include="Bootstrapper\InfrastructureBootstrapper.cs" />
+    <Compile Include="Bootstrapper\InfrastructureConfiguration.cs" />
+    <Compile Include="Core\Caching\CacheEntry.cs" />
+    <Compile Include="Core\Caching\CacheKeyHelper.cs" />
+    <Compile Include="Core\Context\BusinessScope.cs" />
+    <Compile Include="Core\Context\MultipleStepsScope.cs" />
+    <Compile Include="Core\Context\EventSuppressor.cs" />
+    <Compile Include="Core\Context\NonCommandScope.cs" />
+    <Compile Include="Core\Context\OperationScope.cs" />
+    <Compile Include="Core\Caching\EntityCache.cs" />
+    <Compile Include="Core\Caching\EntityIdentity.cs" />
+    <Compile Include="Core\Diagnostics\FrameworkLogger.cs" />
+    <Compile Include="Core\Caching\NodCache.cs" />
+    <Compile Include="Core\Caching\CacheInvalidatorFacade.cs" />
+    <Compile Include="Core\Caching\CacheManager.cs" />
+    <Compile Include="Core\Registry\DatabaseRegistry.cs" />
+    <Compile Include="Core\Registry\DocumentContextRegistry.cs" />
+    <Compile Include="Core\Serialization\IDataSerializer.cs" />
+    <Compile Include="Core\Serialization\JsonSerializer.cs" />
+    <Compile Include="Core\Context\MainThreadContext.cs" />
+    <Compile Include="Core\Session\OperationContext.cs" />
+    <Compile Include="Core\Session\OperationSessionManager.cs" />
+    <Compile Include="Core\Caching\RuntimeCache.cs" />
+    <Compile Include="Core\Caching\RuntimeCacheManager.cs" />
+    <Compile Include="Events\CadEventArgs.cs" />
+    <Compile Include="Events\CadEventType.cs" />
+    <Compile Include="Events\EventHub.cs" />
+    <Compile Include="Events\SubscriptionConfig.cs" />
+    <Compile Include="Middlewares\AuditLogMiddleware.cs" />
+    <Compile Include="Middlewares\CacheInvalidationMiddleware.cs" />
+    <Compile Include="Middlewares\OperationScopeMiddleware.cs" />
+    <Compile Include="Middlewares\PerformanceMonitorMiddleware.cs" />
+    <Compile Include="ModuleMatcherBuilder.cs" />
+    <Compile Include="Pipeline\EventContext.cs" />
+    <Compile Include="Pipeline\EventPipeline.cs" />
+    <Compile Include="Pipeline\IEventMiddleware.cs" />
+    <Compile Include="Pipeline\IModuleMatcher.cs" />
+    <Compile Include="Pipeline\Matchers\AlwaysMatchMatcher.cs" />
+    <Compile Include="Pipeline\Matchers\AndMatcher.cs" />
+    <Compile Include="Pipeline\Matchers\OrMatcher.cs" />
+    <Compile Include="Pipeline\ModuleEventBase.cs" />
+    <Compile Include="Pipeline\SimpleModuleEventBase.cs" />
+    <Compile Include="Pipeline\ModuleMatcherBase.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="CAD\CadTools.cs" />
+    <Compile Include="CAD\CadTransaction.cs" />
+    <Compile Include="CAD\CadTools.Entity.cs" />
+    <Compile Include="CAD\CadTools.Geometry.cs" />
+    <Compile Include="CAD\CadTools.Block.cs" />
+    <Compile Include="CAD\CadTools.Layer.cs" />
+    <Compile Include="CAD\CadTools.Text.cs" />
+    <Compile Include="CAD\CadTools.Utility.cs" />
+    <Compile Include="CAD\CadTools.XRecord.cs" />
+    <Compile Include="CAD\CadTools.Interaction.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json">
+      <Version>13.0.1</Version>
+    </PackageReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
