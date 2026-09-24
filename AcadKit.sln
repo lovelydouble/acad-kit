@@ -16,7 +16,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AcadKit.Samples.Model", "sa
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AcadKit.Samples.Service", "samples\AcadKit.Samples.Service\AcadKit.Samples.Service.csproj", "{3C6D4F57-8C9A-4E0F-D01B-7C8D9E0F1A07}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AcadKit.Samples.UI", "samples\AcadKit.Samples.UI\AcadKit.Samples.UI.csproj", "{4D7E5A68-9DAB-4F1A-E12C-8D9E0F1A2B08}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AcadKit.Samples.Modules", "samples\AcadKit.Samples.Modules\AcadKit.Samples.Modules.csproj", "{4D7E5A68-9DAB-4F1A-E12C-8D9E0F1A2B08}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

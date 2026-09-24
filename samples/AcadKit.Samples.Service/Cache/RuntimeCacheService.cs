@@ -1,12 +1,12 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
-using Crfsdi.Cabling.Model;
+using XX.CADPlugs.Model;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using AcadKit.Core;
 
-namespace Crfsdi.Cabling.Service.Service.Cache
+namespace XX.CADPlugs.Service.Service.Cache
 {
     /// <summary>
     /// 运行时缓存服务（统一处理 NodCache 和 EntityCache）

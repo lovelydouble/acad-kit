@@ -1,12 +1,11 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.GraphicsInterface;
 using AutoMapper;
-using Crfsdi.Cabling.Common.CAD.Tools;
-using Crfsdi.Cabling.Model.AutoMapper.Profiles;
-using Crfsdi.Cabling.Model.AutoMapper.TypeConverters;
-using Crfsdi.Cabling.Model.Dto;
-using Crfsdi.Cabling.Model.Models;
-using EasyElasticLogger.NETFramework.ES.Logging;
+using XX.CADPlugs.Common.CAD.Tools;
+using XX.CADPlugs.Model.AutoMapper.Profiles;
+using XX.CADPlugs.Model.AutoMapper.TypeConverters;
+using XX.CADPlugs.Model.Dtos;
+using XX.CADPlugs.Model.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +15,7 @@ using static Autodesk.AutoCAD.DatabaseServices.RenderGlobal;
 using Mapper = AutoMapper.Mapper;
 using Polyline = Autodesk.AutoCAD.DatabaseServices.Polyline;
 
-namespace Crfsdi.Cabling.Model
+namespace XX.CADPlugs.Model
 {
     /// <summary>
     /// AutoMapper扩展帮助类
@@ -84,7 +83,6 @@ namespace Crfsdi.Cabling.Model
             }
             catch (AutoMapperMappingException ex)
             {
-                ElasticLogger.ErrorAsync(ex.Message, ex);
                 throw ex;
             }
 
@@ -94,15 +92,7 @@ namespace Crfsdi.Cabling.Model
 
         private static void AddProfiles(IMapperConfigurationExpression cfg)
         {
-            cfg.AddProfile<ShortRouteBRProfile>();
-            cfg.AddProfile<ShortRouteProfile>();
-            cfg.AddProfile<FloorHoleShortRouteProfile>();
-            cfg.AddProfile<FloorHoleProfile>();
-            cfg.AddProfile<GrooveProfile>();
-            cfg.AddProfile<DistributionFrameProfile>();
-            cfg.AddProfile<FloorDrawingProfile>();
-            cfg.AddProfile<LayoutDesignProfile>();
-            cfg.AddProfile<PlatformDrawSettingProfile>();
+            cfg.AddProfile<AutoMapperProfile>();
         }
 
         private static void CreateMaps(IMapperConfigurationExpression cfg)

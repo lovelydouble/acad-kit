@@ -13,6 +13,9 @@ artifacts/
 # Migration leftovers
 MigrationBackup/
 
+# Autodesk proprietary DLLs (license forbids redistribution; keep local only)
+thirdparty/
+
 # OS
 Thumbs.db
 Desktop.ini

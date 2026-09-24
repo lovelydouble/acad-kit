@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 示例项目：启动配置（IExtensionApplication 入口）与事件模块两范式演示，不打包、不发布 -->
+  <!-- 示例项目：启动配置（IExtensionApplication 入口）、事件模块两范式与示例命令演示，不打包、不发布 -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <RootNamespace>AcadKit.Samples.UI</RootNamespace>
-    <AssemblyName>AcadKit.Samples.UI</AssemblyName>
+    <RootNamespace>AcadKit.Samples.Modules</RootNamespace>
+    <AssemblyName>AcadKit.Samples.Modules</AssemblyName>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

@@ -9,11 +9,11 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using AcadKit.Bootstrapper;
-using TSY.XX.CADPlugs.Main.Interceptor.Management;
-using TSY.XX.CADPlugs.Main.XXCADPlugsHandlers.Public;
-using TSY.XX.CADPlugs.Main.XXCADPlugsUI.RibbonMenu;
+using XX.CADPlugs.Interceptor.Management;
+using XX.CADPlugs.XXCADPlugsHandlers.Public;
+using XX.CADPlugs.XXCADPlugsUI.RibbonMenu;
 
-namespace TSY.XX.CADPlugs.Main
+namespace XX.CADPlugs
 {
     /// <summary>
     /// 插件启动入口

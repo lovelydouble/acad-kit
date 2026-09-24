@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- 示例项目：演示框架用法，不打包、不发布。
-       注意：示例引用的业务类型（Crfsdi.Cabling 的 Dto/Models 等）不在本仓库内，
-       编译前需替换为自己的业务模型，详见 samples/README.md。 -->
+       注意：示例引用的部分历史业务组件（XX.CADPlugs.Common.CAD.Tools.BaseTool 等）
+       不在本仓库内，编译前需替换，详见 samples/README.md。 -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <RootNamespace>AcadKit.Samples.Model</RootNamespace>

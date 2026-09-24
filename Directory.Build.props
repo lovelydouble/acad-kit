@@ -15,10 +15,11 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
-    <!-- AutoCAD 安装目录：优先环境变量 ACAD_INSTALL_DIR，其次默认安装路径。
-         ac*.dll 为 Autodesk 专有二进制，引用一律 Private=false，绝不进包、不进 git。 -->
+    <!-- AutoCAD 引用目录：优先环境变量 ACAD_INSTALL_DIR（如指向本机 AutoCAD 安装目录），
+         默认使用仓库内置 thirdparty\AutoCAD（团队/CI 开箱即编译）。
+         ac*.dll 为 Autodesk 专有二进制，引用一律 Private=false，绝不进 NuGet 包。 -->
     <AcadInstallDir Condition="'$(AcadInstallDir)' == '' AND '$(ACAD_INSTALL_DIR)' != ''">$(ACAD_INSTALL_DIR)</AcadInstallDir>
-    <AcadInstallDir Condition="'$(AcadInstallDir)' == ''">C:\Program Files\Autodesk\AutoCAD 2024</AcadInstallDir>
+    <AcadInstallDir Condition="'$(AcadInstallDir)' == ''">$(MSBuildThisFileDirectory)thirdparty\AutoCAD</AcadInstallDir>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />

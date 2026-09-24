@@ -1,5 +1,4 @@
-﻿using EasyElasticLogger.NETFramework.ES.Logging;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -7,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AcadKit.Bootstrapper;
 
-namespace TSY.XX.CADPlugs.Main.Infrastructure
+namespace XX.CADPlugs.Infrastructure
 {
     /// <summary>
     /// 基础设施层初始化器
@@ -20,18 +19,16 @@ namespace TSY.XX.CADPlugs.Main.Infrastructure
             {
                 InfrastructureConfiguration.EnableDiagnosticLogging = true;
                 //配置自定义缓存 Key 前缀
-                InfrastructureConfiguration.CustomCacheKeyPrefix = "ACADKIT";
+                InfrastructureConfiguration.CustomCacheKeyPrefix = "XX_CADPlugs";
 
                 //自动注册Dto和业务模块
                 var assemblies = new[]
             {
                     // 1. Model 层：包含 [AutoRegisterDataModel] 标记的 DTO
-                    Assembly.Load("Crfsdi.Cabling.Model"),
-                    Assembly.Load("Crfsdi.SAG.Model"),
+                    Assembly.Load("XX.CADPlugs.Model"),
                     
                     // 2. Modules 层：包含 [AutoRegisterModule] 标记的业务模块
-                    Assembly.Load("Crfsdi.Cabling.UI"),
-                    Assembly.Load("Crfsdi.SAG.UI")
+                    Assembly.Load("XX.CADPlugs.Modules")
                 };
 
                 // 启动框架，传入所有需要扫描的程序集
@@ -39,7 +36,6 @@ namespace TSY.XX.CADPlugs.Main.Infrastructure
             }
             catch (Exception ex)
             {
-                ElasticLogger.Error("基础设施层初始化失败", ex);
             }
 
         }

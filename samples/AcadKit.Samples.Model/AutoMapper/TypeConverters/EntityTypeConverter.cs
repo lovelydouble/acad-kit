@@ -1,13 +1,13 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using AutoMapper;
-using Crfsdi.Cabling.Common.CAD.Tools;
+using XX.CADPlugs.Common.CAD.Tools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Crfsdi.Cabling.Model.AutoMapper.TypeConverters
+namespace XX.CADPlugs.Model.AutoMapper.TypeConverters
 {
     public class EntityTypeConverter<T> : ITypeConverter<long, T> where T : Entity
     {
