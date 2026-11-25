@@ -119,35 +119,25 @@ namespace AcadKit.Bootstrapper
                     //   业务采集要求中间事件在命令撤销步内即时投递，这是撤销一致性的前提。
                     //   框架缓存失效只需打 IsStale 标记（廉价），真正的合并失效在 CommandEnded 完成。
                     //   风暴削峰由"命令边界合并（CoalescingBuffer）"承担，而非投递端限流。
-                    //   此处只配置 Priority（决定同类型事件多订阅时的调度顺序）。
+                    //   此处只登记事件类型（幂等）；执行顺序由 EventPipeline 与 ModuleEventBase.Order 决定。
 
                     // ----- 文档级事件 -----
-                    EventHub.Instance.Subscribe(CadEventType.DocumentCreated,
-                        new SubscriptionConfig { Priority = 80 });
-                    EventHub.Instance.Subscribe(CadEventType.DocumentActivated,
-                        new SubscriptionConfig { Priority = 70 });
-                    EventHub.Instance.Subscribe(CadEventType.DocumentToBeDestroyed,
-                        new SubscriptionConfig { Priority = 80 });
+                    EventHub.Instance.Subscribe(CadEventType.DocumentCreated);
+                    EventHub.Instance.Subscribe(CadEventType.DocumentActivated);
+                    EventHub.Instance.Subscribe(CadEventType.DocumentToBeDestroyed);
 
                     // ----- 命令级事件 -----
-                    EventHub.Instance.Subscribe(CadEventType.CommandWillStart,
-                        new SubscriptionConfig { Priority = 85 });
-                    EventHub.Instance.Subscribe(CadEventType.CommandEnded,
-                        new SubscriptionConfig { Priority = 90 });
+                    EventHub.Instance.Subscribe(CadEventType.CommandWillStart);
+                    EventHub.Instance.Subscribe(CadEventType.CommandEnded);
 
                     // ----- 数据库级事件 -----
-                    EventHub.Instance.Subscribe(CadEventType.ObjectOpenedForModify,
-                        new SubscriptionConfig { Priority = 85 });
-                    EventHub.Instance.Subscribe(CadEventType.ObjectErased,
-                        new SubscriptionConfig { Priority = 88 });
-                    EventHub.Instance.Subscribe(CadEventType.ObjectAppended,
-                        new SubscriptionConfig { Priority = 88 });
-                    EventHub.Instance.Subscribe(CadEventType.ObjectModified,
-                        new SubscriptionConfig { Priority = 100 });
+                    EventHub.Instance.Subscribe(CadEventType.ObjectOpenedForModify);
+                    EventHub.Instance.Subscribe(CadEventType.ObjectErased);
+                    EventHub.Instance.Subscribe(CadEventType.ObjectAppended);
+                    EventHub.Instance.Subscribe(CadEventType.ObjectModified);
 
                     // BeginSave：保存前需要立即刷写脏数据
-                    EventHub.Instance.Subscribe(CadEventType.BeginSave,
-                        new SubscriptionConfig { Priority = 80 });
+                    EventHub.Instance.Subscribe(CadEventType.BeginSave);
 
                     // ---- 第4步：注册默认中间件链 ----
                     // 执行顺序：操作作用域 → 性能监控 → 缓存失效（含 Undo/Redo） → 审计日志

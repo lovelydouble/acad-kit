@@ -28,13 +28,10 @@ namespace AcadKit.Events
     /// 
     /// <para><b>使用示例</b></para>
     /// <code>
-    /// // 三个数据库级事件均可直接订阅（投递固定为立即直投，见 SubscriptionConfig 的一致性契约）
-    /// EventHub.Instance.Subscribe(CadEventType.ObjectErased,
-    ///     new SubscriptionConfig { Priority = 88 });
-    /// EventHub.Instance.Subscribe(CadEventType.ObjectAppended,
-    ///     new SubscriptionConfig { Priority = 88 });
-    /// EventHub.Instance.Subscribe(CadEventType.ObjectModified,
-    ///     new SubscriptionConfig { Priority = 100 });
+    /// // 三个数据库级事件均可直接登记（投递固定为立即直投，见 SubscriptionConfig 的一致性契约）
+    /// EventHub.Instance.Subscribe(CadEventType.ObjectErased);
+    /// EventHub.Instance.Subscribe(CadEventType.ObjectAppended);
+    /// EventHub.Instance.Subscribe(CadEventType.ObjectModified);
     /// </code>
     /// </summary>
     public enum CadEventType

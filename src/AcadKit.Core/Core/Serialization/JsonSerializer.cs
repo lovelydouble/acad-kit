@@ -174,11 +174,14 @@ namespace AcadKit.Core
         {
             if (buffer == null) return default(T);
             var items = buffer.AsArray();
+            if (items == null || items.Length == 0) return default(T);
 
             // ---- 步骤1：检查纯文本格式（未压缩） ----
             // 对应 Serialize 中 RAW_TEXT_LIMIT 分支存入的数据。
+            // TypedValue 是结构体，未命中时 FirstOrDefault 返回 default(TypedValue)，
+            // 只能通过 TypeCode 判断是否找到文本节点，不能判 null，也不能用 Value 是否为 null 代替。
             var textItem = items.FirstOrDefault(tv => tv.TypeCode == (int)DxfCode.Text);
-            if (textItem.Value != null)
+            if (textItem.TypeCode == (int)DxfCode.Text)
             {
                 string json = textItem.Value as string;
                 if (!string.IsNullOrEmpty(json))
@@ -204,24 +207,32 @@ namespace AcadKit.Core
 
             if (chunks.Length > 0)
             {
-                // 计算总长度并合并所有分片
-                int totalLen = 0;
-                foreach (var c in chunks) totalLen += c.Length;
-                byte[] fullData = new byte[totalLen];
-                int pos = 0;
-                foreach (var chunk in chunks)
+                try
                 {
-                    Array.Copy(chunk, 0, fullData, pos, chunk.Length);
-                    pos += chunk.Length;
-                }
+                    // 计算总长度并合并所有分片
+                    int totalLen = 0;
+                    foreach (var c in chunks) totalLen += c.Length;
+                    byte[] fullData = new byte[totalLen];
+                    int pos = 0;
+                    foreach (var chunk in chunks)
+                    {
+                        Array.Copy(chunk, 0, fullData, pos, chunk.Length);
+                        pos += chunk.Length;
+                    }
 
-                // GZip 解压
-                using (var ms = new MemoryStream(fullData))
-                using (var gz = new GZipStream(ms, CompressionMode.Decompress))
-                using (var reader = new StreamReader(gz, Encoding.UTF8))
+                    // GZip 解压 + JSON 反序列化
+                    using (var ms = new MemoryStream(fullData))
+                    using (var gz = new GZipStream(ms, CompressionMode.Decompress))
+                    using (var reader = new StreamReader(gz, Encoding.UTF8))
+                    {
+                        string json = reader.ReadToEnd();
+                        return JsonConvert.DeserializeObject<T>(json, _settings);
+                    }
+                }
+                catch
                 {
-                    string json = reader.ReadToEnd();
-                    return JsonConvert.DeserializeObject<T>(json, _settings);
+                    // 分片损坏、GZip 数据无效或 JSON 格式异常时不要向上抛出：
+                    // 与步骤1一致继续尝试旧格式兼容分支，由 DeserializeLegacy 返回默认值。
                 }
             }
 
@@ -240,8 +251,9 @@ namespace AcadKit.Core
         private T DeserializeLegacy(IEnumerable<TypedValue> items)
         {
             // 旧版本将压缩后的数据以 Base64 字符串形式存储在 Text 节点中
+            // TypedValue 是结构体，textItem == null 永为 false，必须按 TypeCode 判定节点是否存在。
             var textItem = items.FirstOrDefault(tv => tv.TypeCode == (int)DxfCode.Text);
-            if (textItem == null) return default(T);
+            if (textItem.TypeCode != (int)DxfCode.Text) return default(T);
 
             string text = textItem.Value as string;
             if (string.IsNullOrEmpty(text)) return default(T);

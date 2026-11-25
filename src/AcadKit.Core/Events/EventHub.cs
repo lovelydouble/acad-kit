@@ -3,7 +3,6 @@ using Autodesk.AutoCAD.DatabaseServices;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using AcadKit.Bootstrapper;
 using AcadKit.Core;
@@ -18,7 +17,7 @@ namespace AcadKit.Events
     /// <list type="bullet">
     ///   <item>唯一订阅所有 AutoCAD 原生事件（文档级、命令级、数据库级）</item>
     ///   <item>将原生事件适配为统一的 <see cref="CadEventArgs"/> 派生类</item>
-    ///   <item>按订阅配置的优先级立即直投到 <see cref="Pipeline.EventPipeline.Process"/></item>
+    ///   <item>按事件类型幂等登记后立即直投到 <see cref="Pipeline.EventPipeline.Process"/>（每个事件只投递一次）</item>
     /// </list>
     ///
     /// <para><b>一致性契约（重要）</b></para>
@@ -32,17 +31,17 @@ namespace AcadKit.Events
     ///   <item><b>单一职责</b>：只做事件适配与立即直投，不包含任何业务逻辑</item>
     ///   <item><b>内存安全</b>：使用 <see cref="ConditionalWeakTable{TKey, TValue}"/> 防止文档关闭未清理导致内存泄漏</item>
     ///   <item><b>可重置</b>：支持 Reset 用于热重载场景</item>
-    ///   <item><b>线程安全</b>：使用 ConcurrentDictionary 保证并发订阅安全</item>
+    ///   <item><b>线程安全</b>：使用 ConcurrentDictionary 保证并发订阅安全且按类型幂等</item>
     /// </list>
     ///
     /// <para><b>使用示例</b></para>
     /// <code>
-    /// // 在启动器中配置事件订阅（由 InfrastructureBootstrapper 统一管理）
-    /// EventHub.Instance.Subscribe(CadEventType.DocumentCreated,
-    ///     new SubscriptionConfig { Priority = 80 });
-    /// EventHub.Instance.Subscribe(CadEventType.ObjectModified,
-    ///     new SubscriptionConfig { Priority = 100 });
+    /// // 在启动器中登记事件类型（由 InfrastructureBootstrapper 统一管理）
+    /// EventHub.Instance.Subscribe(CadEventType.DocumentCreated);
+    /// EventHub.Instance.Subscribe(CadEventType.ObjectModified);
     /// </code>
+    /// <para>“谁执行、什么顺序”统一由 EventPipeline 的中间件链与 ModuleEventBase.Order 决定；
+    /// EventHub 不再按订阅次数重复投递。</para>
     /// </summary>
     public sealed class EventHub : IDisposable
     {
@@ -105,19 +104,11 @@ namespace AcadKit.Events
         // ============================================================
 
         /// <summary>
-        /// 事件类型 → 订阅包装器集合。
-        /// <para>Key 为 <see cref="CadEventType"/> 枚举值，Value 为该事件类型的所有订阅配置。</para>
-        /// <para>使用 <see cref="ConcurrentBag{T}"/> 支持多个订阅者，且线程安全。</para>
+        /// 已登记的事件类型集合（幂等）。
+        /// <para>仅作为发布门禁：登记过的事件类型才会投递到 EventPipeline；重复登记不会导致重复投递。</para>
         /// </summary>
-        private readonly ConcurrentDictionary<CadEventType, ConcurrentBag<SubscriptionWrapper>> _subscriptions =
-            new ConcurrentDictionary<CadEventType, ConcurrentBag<SubscriptionWrapper>>();
-
-        /// <summary>
-        /// 排序缓存：事件类型 → 按 Priority 降序排列的订阅数组。
-        /// <para>首次发布时构建，Subscribe 时失效；避免每次发布都执行 LINQ 排序。</para>
-        /// </summary>
-        private readonly ConcurrentDictionary<CadEventType, SubscriptionWrapper[]> _sortedCache =
-            new ConcurrentDictionary<CadEventType, SubscriptionWrapper[]>();
+        private readonly ConcurrentDictionary<CadEventType, byte> _subscribedTypes =
+            new ConcurrentDictionary<CadEventType, byte>();
 
         /// <summary>是否已释放资源</summary>
         private bool _disposed = false;
@@ -183,44 +174,21 @@ namespace AcadKit.Events
         // ============================================================
 
         /// <summary>
-        /// 订阅事件类型，指定优先级。
-        ///
-        /// <para><b>执行流程</b></para>
-        /// <list type="number">
-        ///   <item>创建 <see cref="SubscriptionWrapper"/> 包装配置</item>
-        ///   <item>将包装器添加到对应事件类型的订阅列表中</item>
-        ///   <item>使排序缓存失效（下次发布时重建）</item>
-        /// </list>
-        ///
-        /// <para><b>职责分离</b></para>
-        /// <list type="bullet">
-        ///   <item><b>本方法</b>：注册事件订阅（含优先级，投递固定为立即直投）</item>
-        ///   <item><b><see cref="SubscribeToAutoCadEvents"/></b>：订阅原生事件（监听什么）</item>
-        ///   <item>两者配合工作，互不干扰</item>
-        /// </list>
+        /// 登记事件类型（幂等）：同名类型重复登记只会保留一份，不会导致管道重复执行。
+        /// <para><b>职责分离</b>：本方法只决定“哪些事件类型允许投递”；
+        /// “谁执行、什么顺序”由 EventPipeline 的中间件链与 ModuleEventBase.Order 决定。</para>
         /// </summary>
-        /// <param name="eventType">要订阅的事件类型</param>
-        /// <param name="config">订阅配置（包含优先级、调试标识等）</param>
-        /// <exception cref="ArgumentNullException">当 config 为 null 时抛出</exception>
-        public void Subscribe(CadEventType eventType, SubscriptionConfig config)
+        /// <param name="eventType">要登记的事件类型</param>
+        public void Subscribe(CadEventType eventType)
         {
-            if (config == null) throw new ArgumentNullException(nameof(config));
-
-            // 创建订阅包装器
-            var wrapper = new SubscriptionWrapper
-            {
-                Config = config,
-                EventType = eventType
-            };
-
-            // 添加到订阅字典（线程安全）
-            _subscriptions.AddOrUpdate(eventType,
-                addValueFactory: _ => new ConcurrentBag<SubscriptionWrapper> { wrapper },
-                updateValueFactory: (_, bag) => { bag.Add(wrapper); return bag; });
-
-            // 使排序缓存失效（下次发布时重建）
-            _sortedCache.TryRemove(eventType, out _);
+            _subscribedTypes.TryAdd(eventType, 0);
         }
+
+        /// <summary>
+        /// 兼容旧签名的重载：<paramref name="config"/> 会被忽略，仅登记事件类型。
+        /// </summary>
+        [Obsolete("优先级不再参与调度，请改用 Subscribe(CadEventType) 单参重载。")]
+        public void Subscribe(CadEventType eventType, SubscriptionConfig config) => Subscribe(eventType);
 
         // ============================================================
         // 订阅 AutoCAD 事件（原生事件监听）
@@ -235,7 +203,7 @@ namespace AcadKit.Events
         /// <para><b>职责分离</b></para>
         /// <list type="bullet">
         ///   <item><b>本方法</b>：订阅 AutoCAD 原生事件（监听什么）</item>
-        ///   <item><b><see cref="Subscribe"/></b>：注册业务订阅（含优先级，投递固定为立即直投）</item>
+        ///   <item><b><see cref="Subscribe(CadEventType)"/></b>：登记允许投递的事件类型（立即直投）</item>
         ///   <item>两者配合工作，互不干扰</item>
         /// </list>
         /// </summary>
@@ -643,19 +611,14 @@ namespace AcadKit.Events
         /// <param name="args">事件参数</param>
         private void Publish(CadEventType eventType, CadEventArgs args)
         {
-            if (!_subscriptions.TryGetValue(eventType, out var bag)) return;
+            // 门禁1：事件类型必须已登记（重复登记仍然只有一份）
+            if (!_subscribedTypes.ContainsKey(eventType)) return;
 
-            // ★ 管道级兴趣预检（P3 延伸）：无任何已启用中间件或订阅模块关注该事件类型 → 不发布。
-            // 避免 ObjectOpenedForModify 等无关注事件进入 Process 入口（此前在 Process 内部短路，但仍有调用开销）。
+            // 门禁2：无任何已启用中间件或模块关注该事件类型 → 不发布，避免无关注事件进入管道。
             if (!Pipeline.EventPipeline.Instance.HasInterest(eventType)) return;
 
-            // ★ 同一事件类型的多个订阅按 Priority 降序执行（高优先级先处理）。
-            // 排序结果缓存于 _sortedCache，仅在 Subscribe 后失效重建，避免每次发布执行 LINQ 排序。
-            var sorted = _sortedCache.GetOrAdd(eventType,
-                _ => bag.OrderByDescending(w => w.Config.Priority).ToArray());
-
-            foreach (var wrapper in sorted)
-                ExecuteInMainThread(() => EventPipeline.Instance.Process(args));
+            // 每个事件只投递一次；模块路由、顺序与多播全部由 EventPipeline 决定。
+            ExecuteInMainThread(() => EventPipeline.Instance.Process(args));
         }
 
         // ============================================================
@@ -773,23 +736,6 @@ namespace AcadKit.Events
         }
 
         // ============================================================
-        // 包装类
-        // ============================================================
-
-        /// <summary>
-        /// 订阅包装器：封装单个事件类型的完整订阅配置。
-        /// <para>投递固定为立即直投（Immediate），不包含任何延迟/限流状态。</para>
-        /// </summary>
-        private class SubscriptionWrapper
-        {
-            /// <summary>订阅配置（优先级、调试标识等）</summary>
-            public SubscriptionConfig Config { get; set; }
-
-            /// <summary>事件类型</summary>
-            public CadEventType EventType { get; set; }
-        }
-
-        // ============================================================
         // 资源释放
         // ============================================================
 
@@ -807,7 +753,7 @@ namespace AcadKit.Events
         ///   <item>取消文档管理器级事件（DocumentCreated、DocumentActivated、DocumentToBeDestroyed）</item>
         ///   <item>取消所有 Database 的数据库级事件</item>
         ///   <item>取消所有 Document 的命令级事件</item>
-        ///   <item>清空订阅字典与排序缓存</item>
+        ///   <item>清空已登记事件类型集合</item>
         ///   <item>清理 ObjectModified 合并缓冲（_coalescing）</item>
         /// </list>
         /// </summary>
@@ -851,9 +797,8 @@ namespace AcadKit.Events
                 }
             }
 
-            // 清空订阅字典与排序缓存
-            _subscriptions.Clear();
-            _sortedCache.Clear();
+            // 清空已登记的事件类型
+            _subscribedTypes.Clear();
 
             // ★ P0′：清理全部合并缓冲（Terminate/热重载）
             _coalescing.Clear();

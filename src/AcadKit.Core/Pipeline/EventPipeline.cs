@@ -279,6 +279,8 @@ namespace AcadKit.Pipeline
                         try
                         {
                             module.Handle(context);
+                            // 审计启用时收集已执行的模块名；禁用时 RoutedModules 为 null，仅一次判空、零分配
+                            context.RoutedModules?.Add(module.Name);
                             // ★ 替换为 FrameworkLogger，受配置控制（前置开关避免日志关闭时仍插值分配）
                             if (FrameworkLogger.VerboseEnabled)
                                 FrameworkLogger.Verbose($"[EventPipeline] 模块 [{module.Name}] (Order={module.Order}) 已处理事件");

@@ -1,3 +1,5 @@
+using System;
+
 namespace AcadKit.Events
 {
     /// <summary>
@@ -12,20 +14,20 @@ namespace AcadKit.Events
     /// 若未来需要处理"非命令上下文的高频通知"，应新增独立于命令一致性模型的专用通道，而非为本枚举恢复延迟策略。
     ///
     /// <para><b>职责</b></para>
-    /// 封装事件订阅的配置信息，包括优先级与调试标识。所有订阅者均为立即直投。
+    /// 仅为兼容旧的两参 <c>Subscribe</c> 签名而保留；不再参与调度。
+    /// 事件顺序由 EventPipeline 的中间件链与 ModuleEventBase.Order 决定。
     ///
     /// <para><b>使用示例</b></para>
     /// <code>
-    /// var config = new SubscriptionConfig { Priority = 100, ModuleName = "CacheInvalidation" };
-    /// EventHub.Instance.Subscribe(CadEventType.ObjectModified, config);
+    /// EventHub.Instance.Subscribe(CadEventType.ObjectModified);
     /// </code>
     /// </summary>
     public class SubscriptionConfig
     {
         /// <summary>
-        /// 优先级，数值越大越先被处理。
-        /// 当同一事件类型有多个订阅者时，优先级高的先被调度。
+        /// 旧版优先级字段；不再参与调度，仅为旧签名兼容保留。
         /// </summary>
+        [Obsolete("优先级不再参与调度，请改用 ModuleEventBase.Order。")]
         public int Priority { get; set; } = 0;
 
         /// <summary>
@@ -36,7 +38,7 @@ namespace AcadKit.Events
 
         /// <summary>
         /// 所属模块名称，仅用于标识和调试。
-        /// <para>当前版本未被框架消费（EventHub 仅读取 <see cref="Priority"/>），预留用于未来扩展。</para>
+        /// <para>当前版本未被框架消费，预留用于未来扩展。</para>
         /// </summary>
         public string ModuleName { get; set; } = "Unspecified";
     }

@@ -1,7 +1,6 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using System;
 using System.Collections.Concurrent;
-using System.Reflection;
 
 namespace AcadKit.Core
 {
@@ -53,6 +52,8 @@ namespace AcadKit.Core
             new ConcurrentDictionary<Type, Action<Database>>();
         private static readonly ConcurrentDictionary<Type, Func<Database, bool>> _hasDirtyActions =
             new ConcurrentDictionary<Type, Func<Database, bool>>();
+        private static readonly ConcurrentDictionary<Type, Action> _resetActions =
+            new ConcurrentDictionary<Type, Action>();
 
         // 注册锁集合（每个类型一个锁对象，避免全局锁竞争）
         private static readonly ConcurrentDictionary<Type, object> _registrationLocks =
@@ -102,6 +103,7 @@ namespace AcadKit.Core
             _flushDbActions[type] = db => CacheManager<T>.Instance.Flush(db);
             _discardActions[type] = db => CacheManager<T>.Instance.DiscardPendingChanges(db);
             _hasDirtyActions[type] = db => CacheManager<T>.Instance.HasDirtyData(db);
+            _resetActions[type] = () => CacheManager<T>.Reset();
         }
 
         // ----- 全局操作（遍历所有已注册类型） -----
@@ -172,13 +174,10 @@ namespace AcadKit.Core
         /// </summary>
         public static void Clear()
         {
-            // 重置所有已注册类型的 CacheManager 单例
-            foreach (var type in _invalidators.Keys)
-            {
-                var method = typeof(CacheManager<>).MakeGenericType(type)
-                    .GetMethod("Reset", BindingFlags.Public | BindingFlags.Static);
-                method?.Invoke(null, null);
-            }
+            // 重置所有已注册类型的 CacheManager 单例（委托调用，不依赖反射）
+            foreach (var action in _resetActions.Values)
+                try { action(); } catch { /* 异常隔离 */ }
+
             // 清空所有字典
             _invalidators.Clear();
             _refreshActions.Clear();
@@ -186,6 +185,7 @@ namespace AcadKit.Core
             _flushDbActions.Clear();
             _discardActions.Clear();
             _hasDirtyActions.Clear();
+            _resetActions.Clear();
             _registrationLocks.Clear();
         }
     }

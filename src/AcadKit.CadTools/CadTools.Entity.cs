@@ -780,7 +780,7 @@ namespace AcadKit.CadTools
         /// <returns>新实体 ObjectId</returns>
         public static ObjectId CopyAndPasteEntity(Database db, ObjectId entId, Point3d sourcePoint, Point3d targetPoint)
         {
-            Entity entity = CopyEntity(db, entId, targetPoint, sourcePoint);
+            Entity entity = CopyEntity(db, entId, sourcePoint, targetPoint);
             if (entity == null)
                 return ObjectId.Null;
             return AddEntityToModelSpace(db, entity);

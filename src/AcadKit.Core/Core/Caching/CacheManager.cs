@@ -57,23 +57,50 @@ namespace AcadKit.Core
         private static CacheManager<T> _instance;
         private static readonly object _instanceLock = new object();
 
+        /// <summary>是否正在重置单例（由 _instanceLock 保护）。</summary>
+        private static bool _isResetting;
+
         /// <summary>
         /// 获取全局单例实例。
-        /// 使用双重检查锁保证线程安全且只创建一次。
+        /// 在实例锁内访问：若正在 Reset 则等待，避免返回即将被 Dispose 的旧实例。
         /// </summary>
         public static CacheManager<T> Instance
         {
             get
             {
-                if (_instance == null)
+                lock (_instanceLock)
                 {
-                    lock (_instanceLock)
-                    {
-                        if (_instance == null)
-                            _instance = new CacheManager<T>();
-                    }
+                    while (_isResetting)
+                        Monitor.Wait(_instanceLock);
+
+                    if (_instance == null)
+                        _instance = new CacheManager<T>();
+                    return _instance;
                 }
-                return _instance;
+            }
+        }
+
+        /// <summary>
+        /// 销毁单例：释放所有容器并置空实例，下次访问 Instance 时按当前配置重建。
+        /// <para>与 <see cref="Shutdown"/>（清数据但保留实例）、<see cref="RemoveDataContainer"/>（删单个 Key）
+        /// 不同，Reset 是静态生命周期操作，专供框架卸载/热重载使用。</para>
+        /// <para>建议在 AutoCAD 主线程、卸载时机调用。</para>
+        /// </summary>
+        public static void Reset()
+        {
+            lock (_instanceLock)
+            {
+                _isResetting = true;
+                try
+                {
+                    _instance?.Dispose();
+                    _instance = null;
+                }
+                finally
+                {
+                    _isResetting = false;
+                    Monitor.PulseAll(_instanceLock);
+                }
             }
         }
 
@@ -454,12 +481,18 @@ namespace AcadKit.Core
             if (!MainThreadContext.IsMainThread) { MainThreadContext.Invoke(FlushAll); return; }
             foreach (Document doc in Application.DocumentManager)
             {
+                var db = doc.Database;
+                if (!TryGetSafePointer(db, out IntPtr ptr)) continue;
+
                 // 启动时的框架级刷写进入作用域，通过撤销作用域校验
-                using (OperationScope.Enter(doc.Database))
+                using (OperationScope.Enter(db))
                 {
                     foreach (var kv in _containers)
                     {
-                        try { Flush(doc.Database, kv.Key); }
+                        // kv.Key 是完整 NOD Key（含前缀），不能传给 Flush(db, userKey)——
+                        // 那会再次拼接前缀，生成一个空容器，导致脏数据永远刷不出去。
+                        // 这里直接把已有容器交给 FlushContainer，按当前文档指针刷写。
+                        try { FlushContainer(kv.Value, db, ptr); }
                         catch (Exception ex) { FrameworkLogger.Log($"[CacheManager<{typeof(T).Name}>] FlushAll 错误: {ex.Message}"); }
                     }
                 }

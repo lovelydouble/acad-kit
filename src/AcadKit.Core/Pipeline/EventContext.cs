@@ -55,6 +55,12 @@ namespace AcadKit.Pipeline
         public string CurrentModule { get; set; }
 
         /// <summary>
+        /// 实际路由到的全部模块名称。默认 <see langword="null"/>，仅在审计日志启用时
+        /// 由 AuditLogMiddleware 惰性创建；禁用时路由只做一次空判断，不产生任何分配。
+        /// </summary>
+        public List<string> RoutedModules { get; set; }
+
+        /// <summary>
         /// 上下文数据字典，用于中间件之间传递数据。
         /// </summary>
         public Dictionary<string, object> Items { get; } = new Dictionary<string, object>();

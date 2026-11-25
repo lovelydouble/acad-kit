@@ -17,7 +17,7 @@ namespace AcadKit.Middlewares
     /// <list type="bullet">
     ///   <item>记录每个事件的类型、触发时间、图纸文件名</item>
     ///   <item>对于命令结束事件，额外记录命令名称（便于追踪 Undo/Redo）</item>
-    ///   <item>记录最终路由到的模块名称</item>
+    ///   <item>记录实际路由到的全部模块名称（仅审计启用时惰性收集）</item>
     ///   <item>记录缓存失效标记状态</item>
     /// </list>
     /// 
@@ -56,7 +56,7 @@ namespace AcadKit.Middlewares
         ///   <item>事件类型（如 ObjectModifiedArgs、CommandEndedArgs）</item>
         ///   <item>图纸文件名（安全获取，处理已释放的数据库）</item>
         ///   <item>命令名称（CommandEnded 事件）</item>
-        ///   <item>路由到的模块名称</item>
+        ///   <item>实际路由到的全部模块名称（执行完 next 后输出）</item>
         ///   <item>缓存失效标记状态</item>
         /// </list>
         /// </summary>
@@ -105,12 +105,6 @@ namespace AcadKit.Middlewares
                 FrameworkLogger.Log($"[Audit]   Command: {cmdArgs.GlobalCommandName}");
             }
 
-            // ---- 如果上下文包含模块信息（由路由设置），也记录下来 ----
-            if (!string.IsNullOrEmpty(context.CurrentModule))
-            {
-                FrameworkLogger.Log($"[Audit]   Module: {context.CurrentModule}");
-            }
-
             // ---- 若有缓存失效标记，也记录下来 ----
             // 注意：实际写入的 key 为 "CacheInvalidationPending"（由 CacheInvalidationMiddleware 设置）
             if (context.Items.ContainsKey("CacheInvalidationPending"))
@@ -118,8 +112,20 @@ namespace AcadKit.Middlewares
                 FrameworkLogger.Log($"[Audit]   CacheInvalidationPending: {context.Items["CacheInvalidationPending"]}");
             }
 
-            // ---- 继续执行下一个中间件 ----
-            next(context);
+            // ---- 惰性创建模块收集器：只有审计启用、执行到本中间件时才会分配 ----
+            context.RoutedModules = new List<string>();
+            try
+            {
+                // 继续执行下一个中间件（路由在此之后执行）
+                next(context);
+            }
+            finally
+            {
+                // 路由完成后输出实际执行过的全部模块（支持多播）
+                if (context.RoutedModules != null && context.RoutedModules.Count > 0)
+                    FrameworkLogger.Log($"[Audit]   Modules: {string.Join(", ", context.RoutedModules)}");
+                context.RoutedModules = null;
+            }
         }
     }
 }
