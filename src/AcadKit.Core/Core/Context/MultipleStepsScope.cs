@@ -153,17 +153,29 @@ namespace AcadKit.Core
             if (!_pendingCycle.TryGetValue(ptr, out var cycle)) return;
             if (!_pendingCycleData.TryRemove(ptr, out var prevData)) return;
 
-            // ① 改动上一段（并入本命令撤销组）
-            using (EventSuppressor.Suppress(db))
-            {
-                cycle.Modify(db, prevData);
-            }
-
-            // ② 交互下一段（可 ESC 退出）
             object nextData;
-            using (EventSuppressor.Suppress(db))
+            try
             {
-                nextData = cycle.Interact(db);
+                // ① 改动上一段（并入本命令撤销组）
+                using (EventSuppressor.Suppress(db))
+                {
+                    cycle.Modify(db, prevData);
+                }
+
+                // ② 交互下一段（可 ESC 退出）
+                using (EventSuppressor.Suppress(db))
+                {
+                    nextData = cycle.Interact(db);
+                }
+            }
+            catch
+            {
+                // 数据已 TryRemove，若 Modify/Interact 抛异常而在此残留 cycle，
+                // 下次调用会在 :154 因取不到 data 静默 return，流程永久卡死。
+                // 异常路径必须成对清理，让本次流程结束（异常继续上抛由路由命令记录）。
+                _pendingCycle.TryRemove(ptr, out _);
+                _pendingCycleData.TryRemove(ptr, out _);
+                throw;
             }
 
             if (nextData == null)

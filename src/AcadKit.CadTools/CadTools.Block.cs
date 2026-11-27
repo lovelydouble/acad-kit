@@ -88,9 +88,11 @@ namespace AcadKit.CadTools
                     {
                         Tag = attr.Key,
                         TextString = attr.Value,
-                        Invisible = true,
+                        // ★ 两个可见性标志必须一致：原 Invisible=true 与 Visible=true 矛盾。
+                        Invisible = !visible,
                         Visible = visible,
-                        Position = br.Position.TransformBy(br.BlockTransform),
+                        // ★ br.Position 已是 WCS 插入点，再 TransformBy(BlockTransform) 会重复叠加平移/旋转。
+                        Position = br.Position,
                         Rotation = br.Rotation
                     };
                     attributeReference.AdjustAlignment(br.Database);
@@ -1042,7 +1044,9 @@ namespace AcadKit.CadTools
             {
                 return Convert.ChangeType(convertibleValue, Nullable.GetUnderlyingType(type));
             }
-            throw new InvalidCastException(string.Format("Invalid cast from type \"{0}\" to type \"{1}\".", convertibleValue.GetType().FullName, type.FullName));
+            // ★ convertibleValue 为 null 时 GetType() 抛 NRE，掩盖真正的 InvalidCastException。
+            throw new InvalidCastException(string.Format("Invalid cast from type \"{0}\" to type \"{1}\".",
+                convertibleValue == null ? "null" : convertibleValue.GetType().FullName, type.FullName));
         }
 
         #endregion
@@ -1820,7 +1824,16 @@ namespace AcadKit.CadTools
         private static ObjectId AddBlockTableRecordCore(Database db, Transaction trans, string name, Point3d origin, List<Entity> ents)
         {
             BlockTable bt = (BlockTable)trans.GetObject(db.BlockTableId, OpenMode.ForRead);
-            BlockTableRecord btr = new BlockTableRecord { Name = name, Origin = origin };
+
+            // ★ 文本直接作块名且未查重：AutoCAD 块名禁止 < > / \ " : ; ? * | = ` 等字符，
+            // MText.Text 常含 \P / \fSimSun|b0 等控制码 → 必然非法；重名也会抛异常。
+            name = System.Text.RegularExpressions.Regex.Replace(name ?? string.Empty, "[<>/\\\\\":;?*|=`]", "_");
+            if (string.IsNullOrWhiteSpace(name)) name = "TextBlock";
+            string uniqueName = name;
+            while (bt.Has(uniqueName))
+                uniqueName = name + "_" + Guid.NewGuid().ToString("N").Substring(0, 6);
+
+            BlockTableRecord btr = new BlockTableRecord { Name = uniqueName, Origin = origin };
             for (int i = 0; i < ents.Count; i++)
             {
                 btr.AppendEntity(ents[i]);
@@ -2158,10 +2171,12 @@ namespace AcadKit.CadTools
                     }
 
                     blockRef.Erase();
-                    db.Purge(new ObjectIdCollection());
+                    // ★ 原代码此处调用 db.Purge(new ObjectIdCollection())：传空集合没有任何清理效果，删除。
                 }
-                catch (System.Exception)
+                catch (System.Exception ex)
                 {
+                    // ★ 空 catch 会静默吞掉整段炸开逻辑的失败，至少留下诊断线索。
+                    System.Diagnostics.Debug.WriteLine($"[CadTools] ExplodeBlock 失败: {ex.Message}");
                 }
             });
         }
@@ -2194,7 +2209,9 @@ namespace AcadKit.CadTools
                 ObjectId blockRecordId = bt[blockName];
 
                 Editor editor = CadTransaction.DocumentOf(db)?.Editor;
-                Matrix3d roat = editor != null ? editor.GetWcsToUcsAngle() : Matrix3d.Identity;
+                // 保持历史行为：原 GetWcsToUcsAngle() 实际返回 UCS→WCS 矩阵，
+                // 这里改用语义正确的新方法（返回值完全相同），同时消除 Obsolete 警告。
+                Matrix3d roat = editor != null ? editor.GetUcsToWcsMatrix() : Matrix3d.Identity;
 
                 Point3d origin = new Point3d(0, 0, 0);
                 BlockReference br = new BlockReference(origin, blockRecordId);

@@ -66,6 +66,15 @@ namespace AcadKit.Bootstrapper
         public static string CustomCacheKeyPrefix { get; set; } = null;
 
         /// <summary>
+        /// 旧缓存键前缀（前缀迁移时的只读回退来源，默认 null）。
+        /// <para>当 <see cref="CustomCacheKeyPrefix"/> 由 Old 改为 New 后，旧图纸中仍存有
+        /// "Old_XREC_NOD_K" 等键；设置本属性为 "Old"，读取路径会依次尝试
+        /// 新前缀键 → 裸键 → 旧前缀键。写入永远只用新前缀（读旧写新平滑迁移）。</para>
+        /// <para>未设置时行为与旧版本完全一致。</para>
+        /// </summary>
+        public static string LegacyCacheKeyPrefix { get; set; } = null;
+
+        /// <summary>
         /// ★★★ 全局诊断日志开关（生产环境请设为 false）★★★
         /// 控制所有框架内部日志输出（包括启动信息、批量失效、性能警告等）。
         /// 默认为 false，以提升生产环境运行效率。

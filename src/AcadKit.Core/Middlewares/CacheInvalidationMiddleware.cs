@@ -266,6 +266,44 @@ namespace AcadKit.Middlewares
         }
 
         // ============================================================
+        // 生命周期清理（由 Bootstrapper 在文档销毁 / Terminate 时调用）
+        // ============================================================
+
+        /// <summary>
+        /// 移除指定文档在本中间件静态集合中残留的条目。
+        /// <para>原实现只在 CommandEnded(isRoot) 时移除 commandContexts；若命令被取消导致
+        /// CommandEnded 未触发，Database 会永久滞留在静态集合中无法 GC。文档销毁时必须主动清理。</para>
+        /// </summary>
+        internal static void CleanupDocument(Database db)
+        {
+            if (db == null) return;
+            _commandContexts.TryRemove(db, out _);
+            lock (_pendingLock)
+            {
+                _pendingInvalidation.Remove(db);
+            }
+        }
+
+        /// <summary>
+        /// 退订 Application.Idle 并清空所有静态集合。
+        /// <para>原实现仅在 FlushPendingInvalidation 内部退订 Idle；若 Terminate 时
+        /// _idleHooked=true 但尚未触发 Idle，委托会残留。EventPipeline.Clear 不会退订它。</para>
+        /// </summary>
+        internal static void Shutdown()
+        {
+            lock (_pendingLock)
+            {
+                if (_idleHooked)
+                {
+                    Application.Idle -= OnIdleFlushPending;
+                    _idleHooked = false;
+                }
+                _pendingInvalidation.Clear();
+            }
+            _commandContexts.Clear();
+        }
+
+        // ============================================================
         // 辅助方法（有效性检查）
         // ============================================================
         private bool IsDatabaseValid(Database db)

@@ -349,8 +349,10 @@ namespace AcadKit.Pipeline
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[{Name}] 业务处理异常: {ex.Message}");
-                System.Diagnostics.Debug.WriteLine($"[{Name}] StackTrace: {ex.StackTrace}");
+                // ★ 用统一日志出口：Debug.WriteLine 在 Release 被 [Conditional("DEBUG")] 剔除，
+                // 生产包中模块异常会完全静默。
+                FrameworkLogger.Log($"[{Name}] 业务处理异常: {ex.Message}");
+                FrameworkLogger.Log($"[{Name}] StackTrace: {ex.StackTrace}");
             }
         }
 

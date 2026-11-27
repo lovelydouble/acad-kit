@@ -111,11 +111,10 @@ namespace AcadKit.CadTools
         {
             Vector3d v21 = secondPoint.GetVectorTo(firstPoint);
             Vector3d v23 = secondPoint.GetVectorTo(thirdPoint);
-            if (v21.GetAngleTo(v23) == 0 || v21.GetAngleTo(v23) == Math.PI)
-            {
-                return true;
-            }
-            return false;
+            // ★ 原实现用 double 精确比较 ==0 / ==π，浮点误差下近乎共线的点被误判；
+            // 同时避免重复调用 GetAngleTo。
+            double angle = v21.GetAngleTo(v23);
+            return angle <= 1e-9 || angle >= Math.PI - 1e-9;
         }
 
         /// <summary>
@@ -267,17 +266,26 @@ namespace AcadKit.CadTools
         }
 
         /// <summary>
-        /// 获取 UCS 转 WCS 的变换矩阵。
+        /// 获取 UCS→WCS 的变换矩阵（即 <see cref="Editor.CurrentUserCoordinateSystem"/>）。
+        /// <para>方法名沿用历史遗留（实际返回 UCS→WCS，非 WCS→UCS）；新代码请使用
+        /// <see cref="GetUcsToWcsMatrix"/>，需要反向变换时对其结果取 .Inverse()。</para>
         /// </summary>
         /// <param name="editor">编辑器</param>
-        /// <returns>变换矩阵</returns>
-        public static Matrix3d GetWcsToUcsAngle(this Editor editor)
+        /// <returns>UCS→WCS 变换矩阵</returns>
+        [Obsolete("方法名与实现不符：实际返回 UCS→WCS 矩阵。请使用 GetUcsToWcsMatrix（），或对其结果取 Inverse（）得到 WCS→UCS。")]
+        public static Matrix3d GetWcsToUcsAngle(this Editor editor) => GetUcsToWcsMatrix(editor);
+
+        /// <summary>
+        /// 获取 UCS→WCS 的变换矩阵（Editor.CurrentUserCoordinateSystem 的本义）。
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <returns>UCS→WCS 变换矩阵；editor 为 null 时返回单位矩阵</returns>
+        public static Matrix3d GetUcsToWcsMatrix(this Editor editor)
         {
             if (editor == null)
                 return Matrix3d.Identity;
-            Matrix3d uscMatrix = editor.CurrentUserCoordinateSystem;
-            Matrix3d wcsMatrix = Matrix3d.Identity.Inverse();
-            return uscMatrix * wcsMatrix;
+            // CurrentUserCoordinateSystem 即 UCS→WCS；Identity.Inverse() 是空操作，直接返回即可。
+            return editor.CurrentUserCoordinateSystem;
         }
 
         /// <summary>
@@ -442,12 +450,20 @@ namespace AcadKit.CadTools
             bool result = false;
 
             List<Line> edges = GetPolylineEdges(polyline);
-            foreach (Line edge in edges)
+            try
             {
-                if (IsBetweenTwoPointsAndOnOneLine(edge.StartPoint, point, edge.EndPoint, 0.1))
+                foreach (Line edge in edges)
                 {
-                    return onEdgeAsInside;
+                    if (IsBetweenTwoPointsAndOnOneLine(edge.StartPoint, point, edge.EndPoint, 0.1))
+                    {
+                        return onEdgeAsInside;
+                    }
                 }
+            }
+            finally
+            {
+                // ★ GetPolylineEdges 创建的 Line 持有非托管句柄，调用方必须释放。
+                foreach (Line edge in edges) edge.Dispose();
             }
 
             double degree = 0;
@@ -457,11 +473,13 @@ namespace AcadKit.CadTools
                 double Y = point.Y + 1 * Math.Sin(DegreeToRadius(degree));
                 Point3d endpoint = new Point3d(X, Y, 0);
 
-                Ray ray = new Ray
+                // ★ Ray 是 DBObject，每轮 new 都必须释放，否则句柄泄漏。
+                using (Ray ray = new Ray
                 {
                     BasePoint = point,
                     SecondPoint = endpoint
-                };
+                })
+                {
 
                 Point3dCollection point3Ds = new Point3dCollection();
                 polyline.IntersectWith(ray, Intersect.OnBothOperands, point3Ds, IntPtr.Zero, IntPtr.Zero);
@@ -498,6 +516,7 @@ namespace AcadKit.CadTools
                 {
                     return false;
                 }
+                } // using (Ray)
             }
 
             return result;
@@ -551,10 +570,16 @@ namespace AcadKit.CadTools
             Vector3d v2 = p3 - p1;
             Vector3d v3 = p4 - p1;
 
-            double crossProduct1 = v1.CrossProduct(v2).Length;
-            double crossProduct2 = v1.CrossProduct(v3).Length;
+            // ★ 叉乘模长 = |v1||v2|sinθ，量纲是长度平方：长线段会被放大、短线段被缩小，
+            // 固定阈值 1e-9 对尺度敏感。除以模长归一化后比较 sinθ，与线段长度无关。
+            double len1 = v1.Length;
+            if (len1 <= tolerance) return false;
+            double len2 = v2.Length;
+            double len3 = v3.Length;
+            double cross1 = len2 <= tolerance ? 0 : v1.CrossProduct(v2).Length / (len1 * len2);
+            double cross2 = len3 <= tolerance ? 0 : v1.CrossProduct(v3).Length / (len1 * len3);
 
-            return crossProduct1 < tolerance && crossProduct2 < tolerance;
+            return cross1 < tolerance && cross2 < tolerance;
         }
 
         /// <summary>判断两条共线直线的线段区间是否有交集。</summary>
@@ -626,9 +651,14 @@ namespace AcadKit.CadTools
         {
             if (line == null || targetLine == null)
                 return double.MaxValue;
-            double disStart = targetLine.GetClosestPointTo(line.StartPoint, true).DistanceTo(line.StartPoint);
-            double disEnd = targetLine.GetClosestPointTo(line.EndPoint, true).DistanceTo(line.EndPoint);
-            return disStart < disEnd ? disStart : disEnd;
+            // ★ 原实现用 GetClosestPointTo(point, extend:true)：把目标线无限延长取最近点，
+            // 平行错位线段会返回到延长线的垂距（偏小，如 9 单位间隔返回 1）。
+            // 改为两条线段双向取端点最近点（extend:false）的最小值，得到真实线段间距。
+            double d1 = targetLine.GetClosestPointTo(line.StartPoint, false).DistanceTo(line.StartPoint);
+            double d2 = targetLine.GetClosestPointTo(line.EndPoint, false).DistanceTo(line.EndPoint);
+            double d3 = line.GetClosestPointTo(targetLine.StartPoint, false).DistanceTo(targetLine.StartPoint);
+            double d4 = line.GetClosestPointTo(targetLine.EndPoint, false).DistanceTo(targetLine.EndPoint);
+            return Math.Min(Math.Min(d1, d2), Math.Min(d3, d4));
         }
 
         /// <summary>判断两条平行线是否同向（仅适用于平行线）。</summary>
@@ -641,7 +671,9 @@ namespace AcadKit.CadTools
                 return false;
             Vector2d direction1 = new Vector2d(line1.EndPoint.X - line1.StartPoint.X, line1.EndPoint.Y - line1.StartPoint.Y);
             Vector2d direction2 = new Vector2d(line2.EndPoint.X - line2.StartPoint.X, line2.EndPoint.Y - line2.StartPoint.Y);
-            return direction1.X * direction2.X > 0 && direction1.Y * direction2.Y > 0;
+            // ★ 原实现要求 X/Y 分量同时同号：水平线（Y=0）或竖直线（X=0）恒返回 false。
+            // 点积对任意方向的同向平行线均正确。
+            return direction1.X * direction2.X + direction1.Y * direction2.Y > 0;
         }
 
         /// <summary>判断二维点是否在多段线顶点包围盒内部（严格小于边界）。</summary>
@@ -1003,13 +1035,14 @@ namespace AcadKit.CadTools
             return returnPoint;
         }
 
-        /// <summary>获取点列表的中心点（按前四点均值计算）。</summary>
+        /// <summary>获取点列表的中心点（按全部顶点均值计算）。</summary>
         /// <param name="pyList">点位列表</param>
-        /// <returns>中心点；数量不足 4 时返回 (0,0,0)</returns>
+        /// <returns>中心点；列表为 null 或空时返回 (0,0,0)</returns>
         public static Point3d GetPolyLinePointCenter(List<Point3d> pyList)
         {
             Point3d returnPoint = new Point3d();
-            if (pyList != null && pyList.Count == 4)
+            // ★ 原判断 Count == 4 会让 5 点及以上的多段线返回原点，与"全部顶点均值"注释不符。
+            if (pyList != null && pyList.Count > 0)
             {
                 returnPoint = GetPolyLineCenter(pyList);
             }
@@ -1036,12 +1069,15 @@ namespace AcadKit.CadTools
             });
         }
 
-        /// <summary>计算四个点的中心点坐标。</summary>
+        /// <summary>按全部顶点计算中心点坐标（保留 Z 均值）。</summary>
         private static Point3d GetPolyLineCenter(List<Point3d> pyList)
         {
-            double centerX = (pyList[0].X + pyList[1].X + pyList[2].X + pyList[3].X) / 4.0;
-            double centerY = (pyList[0].Y + pyList[1].Y + pyList[2].Y + pyList[3].Y) / 4.0;
-            return new Point3d(centerX, centerY, 0);
+            // ★ 原实现固定取前 4 点且 Z 归零：<4 抛 IndexOutOfRange，>4 忽略其余顶点。
+            if (pyList == null || pyList.Count == 0) return new Point3d();
+            double centerX = pyList.Average(p => p.X);
+            double centerY = pyList.Average(p => p.Y);
+            double centerZ = pyList.Average(p => p.Z);
+            return new Point3d(centerX, centerY, centerZ);
         }
 
         /// <summary>获取点集中距离指定点最近的点。</summary>

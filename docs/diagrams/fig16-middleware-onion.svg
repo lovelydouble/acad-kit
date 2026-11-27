@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-label="中间件洋葱模型">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="938" viewBox="0 0 1180 938" role="img" aria-label="中间件洋葱模型">
 <style>
 text{font-family:Consolas,'Courier New',monospace}
 .d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
@@ -22,7 +22,7 @@ text{font-family:Consolas,'Courier New',monospace}
 .d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
 .d-note{fill:#7d8b9b; font-size:10.5px}
 </style>
-<rect x="0" y="0" width="1180" height="620" fill="#0e1116"/>
+<rect x="0" y="0" width="1180" height="938" fill="#0e1116"/>
 <defs>
     <marker id="mk16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#4c9aff"/></marker>
     <marker id="mk16r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="#f87171"/></marker>
@@ -49,11 +49,11 @@ text{font-family:Consolas,'Courier New',monospace}
 
   <!-- 请求箭头（左侧下行） -->
   <path d="M 348 30 L 348 186" class="d-arrow-a" marker-end="url(#mk16)"/>
-  <text class="d-note" x="356" y="46" style="fill:#8cc4ff">请求：m1 → m2 → m3 → m4 → 路由</text>
+  <text class="d-note" x="360" y="34" style="fill:#8cc4ff">请求下行：m1 → m2 → m3 → m4 → 路由</text>
 
   <!-- 返回箭头（右侧上行） -->
   <path d="M 552 268 L 552 30" class="d-arrow-r" marker-end="url(#mk16r)"/>
-  <text class="d-note" x="470" y="46" style="fill:#f87171">返回：路由 → m4 → m3 → m2 → m1</text>
+  <text class="d-note" x="560" y="48" style="fill:#f87171;font-size:9.5px">返回上行：路由 → m4 → m3 → m2 → m1</text>
 
   <!-- 右侧说明 -->
   <rect class="d-box-n" x="740" y="44" width="424" height="290" rx="9"/>
@@ -89,4 +89,27 @@ text{font-family:Consolas,'Courier New',monospace}
 
   <text class="d-s" x="34" y="582" style="fill:#c4b5fd">③ CacheInvalidationMiddleware　恒启用</text>
   <text class="d-s" x="34" y="598">职责：实体变更 → 标记 pending（不立即失效）；根命令结束 / Application.Idle → 批量 Invalidate；UNDO/REDO → 无条件 Discard + Invalidate + 清 RuntimeCache。</text>
+<!-- ===== fig16-middleware-onion 怎么读 + 图例（图11风格统一） ===== -->
+<rect class="d-box-n" x="24" y="636" width="1132" height="188" rx="9"/>
+<text class="d-l" x="40" y="662">图 16 怎么读：洋葱从外到内是请求，从内到外是返回——四个中间件各管一段</text>
+<line x1="590" y1="648" x2="590" y2="812" class="d-sep"/>
+<text class="d-s" x="40" y="688" style="font-size:11.5px">① OperationScope：Reset + Enter，作用域覆盖全部后续处理</text>
+<text class="d-s" x="40" y="714" style="font-size:11.5px">② PerformanceMonitor：默认关闭，计时本层耗时</text>
+<text class="d-s" x="40" y="740" style="font-size:11.5px">③ CacheInvalidation：实体变更只标记 pending</text>
+<text class="d-s" x="40" y="766" style="font-size:11.5px">④ AuditLog：默认关闭，记录上下文</text>
+<text class="d-s" x="40" y="792" style="font-size:11.5px">尾部 RouteToModule：按 Order 升序多播匹配模块</text>
+<text class="d-s" x="606" y="688" style="font-size:11.5px">返回顺序严格反转：路由 → M4 → M3 → M2 → M1</text>
+<text class="d-s" x="606" y="714" style="font-size:11.5px">铁律① 作用域最外：否则业务写 NOD 被误判「裸写」</text>
+<text class="d-s" x="606" y="740" style="font-size:11.5px">铁律② 倒序构建委托：正序会让最外层变成末位注册者</text>
+<text class="d-s" x="606" y="766" style="font-size:11.5px">铁律③ Enabled 每次调用都读：支持热切换，不烘焙进表</text>
+<rect class="d-box-n" x="24" y="836" width="1132" height="86" rx="9"/>
+<text class="d-l" x="40" y="858">图例 · 执行方向</text>
+<line x1="40" y1="868" x2="66" y2="868" stroke="#4c9aff" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="872" style="font-size:11px">蓝 = 请求下行（外层→内层）</text>
+<line x1="406" y1="868" x2="432" y2="868" stroke="#f87171" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="440" y="872" style="font-size:11px">红 = 返回上行（内层→外层）</text>
+<line x1="772" y1="868" x2="798" y2="868" stroke="#c4b5fd" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="806" y="872" style="font-size:11px">紫 = 中间件层 / 管道尾部</text>
+<line x1="40" y1="894" x2="66" y2="894" stroke="#6ee7b7" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="898" style="font-size:11px">绿 = 业务模块处理</text>
 </svg>

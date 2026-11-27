@@ -48,25 +48,27 @@ namespace AcadKit.Core
         {
             if (db == null || db.IsDisposed) return DisposableAction.Empty;
 
-            var dict = _suppressed.Value;
-            if (dict == null)
-            {
-                dict = new Dictionary<IntPtr, int>();
-                _suppressed.Value = dict;
-            }
+            // ★ 写时复制：AsyncLocal 只传递引用，子 Task 会共享同一 Dictionary 实例。
+            // 每次 Suppress/Dispose 都克隆后再写回，使上下文间互不串改，同时保留
+            // "随 ExecutionContext 流动"的语义（AsyncLocal 赋值仅作用于当前上下文）。
+            var current = _suppressed.Value;
+            var dict = current == null
+                ? new Dictionary<IntPtr, int>()
+                : new Dictionary<IntPtr, int>(current);
 
             var ptr = db.UnmanagedObject;
             dict.TryGetValue(ptr, out var depth);
             dict[ptr] = depth + 1;
+            _suppressed.Value = dict;
 
             return new DisposableAction(() =>
             {
                 var d = _suppressed.Value;
-                if (d != null && d.TryGetValue(ptr, out var cur))
-                {
-                    if (cur <= 1) d.Remove(ptr);
-                    else d[ptr] = cur - 1;
-                }
+                if (d == null || !d.TryGetValue(ptr, out var cur)) return;
+                var copy = new Dictionary<IntPtr, int>(d);
+                if (cur <= 1) copy.Remove(ptr);
+                else copy[ptr] = cur - 1;
+                _suppressed.Value = copy;
             });
         }
 
@@ -74,8 +76,16 @@ namespace AcadKit.Core
         {
             public static readonly IDisposable Empty = new DisposableAction(null);
             private readonly Action _action;
+            private bool _disposed;
             public DisposableAction(Action action) => _action = action;
-            public void Dispose() => _action?.Invoke();
+
+            public void Dispose()
+            {
+                // ★ 幂等：重复 Dispose 不得多减一次深度，避免提前解除外层抑制。
+                if (_disposed) return;
+                _disposed = true;
+                _action?.Invoke();
+            }
         }
     }
 }

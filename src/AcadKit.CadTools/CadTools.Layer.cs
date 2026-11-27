@@ -616,6 +616,9 @@ namespace AcadKit.CadTools
                     {
                         LayerTableRecord ltr = (LayerTableRecord)trans.GetObject(lt[layerName], OpenMode.ForWrite);
                         ltr.IsOff = !visible;
+                        // ★ 与单图层路径 ShowHideLayer(string) 保持一致：同步实体 Visible，
+                        // 否则批量隐藏后图层 IsOff=true 但块参照实体仍 Visible=true。
+                        ShowHideBlockByLayerCore(db, trans, layerName, visible);
                     }
                 }
             });
@@ -974,6 +977,8 @@ namespace AcadKit.CadTools
                     if (ent != null && ent.Layer == layerName)
                     {
                         result = objId;
+                        // ★ 注释承诺返回"第一个"实体，找到后立即退出（原实现无 break，返回最后一个）。
+                        break;
                     }
                 }
                 return result;

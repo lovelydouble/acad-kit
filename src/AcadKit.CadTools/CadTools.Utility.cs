@@ -35,10 +35,10 @@ namespace AcadKit.CadTools
 
             Database db = HostApplicationServices.WorkingDatabase;
             Handle hand = new Handle(id);
-            if (db.TryGetObjectId(hand, out ent))
-            {
-                ent = db.GetObjectId(false, hand, 0);
-            }
+            // ★ TryGetObjectId 的结果就是目标 ObjectId，原实现随即用 GetObjectId 覆盖，
+            // 后者在句柄不存在时会创建"悬空"ObjectId。直接返回 TryGetObjectId 的结果。
+            if (!db.TryGetObjectId(hand, out ent))
+                return ObjectId.Null;
             return ent;
         }
 

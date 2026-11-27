@@ -53,7 +53,10 @@ namespace AcadKit.Core
                         var db = doc.Database;
                         var ptr = db.UnmanagedObject;
                         _ptrToDbMap[ptr] = db;
-                        _generations[ptr] = 1; // 初始世代号为 1
+                        // 世代号必须单调递增：若 Shutdown→Init 热重载后把世代重置为 1，
+                        // 旧 CacheEntry(gen=1) 会重新通过三重校验，ABA 防护被击穿。
+                        // 新建文档为 1；若指针已存在（重载场景）则在原世代上递增。
+                        _generations.AddOrUpdate(ptr, 1, (_, old) => old + 1);
                     }
                 }
 

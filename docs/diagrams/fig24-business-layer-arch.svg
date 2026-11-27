@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="0 0 1180 700" role="img" aria-label="业务层三目录在总体架构中的定位">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="992" viewBox="0 0 1180 992" role="img" aria-label="示例业务层在总体架构中的定位">
 <style>
 text{font-family:Consolas,'Courier New',monospace}
 .d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
@@ -6,107 +6,124 @@ text{font-family:Consolas,'Courier New',monospace}
 .d-box-b{fill:#1d1836; stroke:#4b3a95; stroke-width:1.2}
 .d-box-g{fill:#0f2a22; stroke:#217a5a; stroke-width:1.2}
 .d-box-y{fill:#2a2210; stroke:#7a5f22; stroke-width:1.2}
-.d-box-r{fill:#2a1414; stroke:#7a3030; stroke-width:1.2}
 .d-box-n{fill:#1a2029; stroke:#2b3541; stroke-width:1.2; stroke-dasharray:5 4}
 .d-t{fill:#e6ebf2; font-size:13px; font-weight:600}
 .d-s{fill:#93a1b0; font-size:11px}
 .d-l{fill:#e6ebf2; font-size:12.5px; font-weight:600}
-.d-ls{fill:#8b98a8; font-size:10.5px}
+.d-note{fill:#7d8b9b; font-size:10.5px}
 .d-sep{stroke:#2b3541; stroke-width:1}
 .d-arrow{stroke:#6b7d90; stroke-width:1.4; fill:none}
 .d-arrow-a{stroke:#4c9aff; stroke-width:1.6; fill:none}
 .d-arrow-g{stroke:#34d399; stroke-width:1.6; fill:none}
-.d-arrow-y{stroke:#fbbf24; stroke-width:1.6; fill:none}
-.d-arrow-r{stroke:#f87171; stroke-width:1.6; fill:none}
-.d-note{fill:#7d8b9b; font-size:10.5px}
 </style>
-<rect x="0" y="0" width="1180" height="700" fill="#0e1116"/>
-<text class="d-l" x="40" y="36" style="fill:#4c9aff">业务层三目录在总体架构中的定位（L7 内部标准分层）</text>
-<text class="d-s" x="40" y="54">UI（事件模块）→ Service（缓存编排门面）→ Model（DTO↔Model 映射）→ 框架 L5/L6/L2</text>
+<rect x="0" y="0" width="1180" height="992" fill="#0e1116"/>
+<text class="d-l" x="40" y="36" style="fill:#4c9aff">示例业务层在总体架构中的定位（L7 内部标准分层 · 2026-11-26 核校）</text>
+<text class="d-s" x="40" y="54">Modules（事件/命令）→ Service（缓存编排）→ Model（DTO↔Model）→ 框架 L5/L6/L2</text>
 
-<!-- UI -->
+<!-- Modules -->
 <rect class="d-box-b" x="40" y="80" width="340" height="180" rx="8"/>
-<text class="d-t" x="54" y="104" style="fill:#a78bfa">UI\Events\Demo</text>
-<text class="d-s" x="54" y="122">业务事件模块（448 行）</text>
+<text class="d-t" x="54" y="104" style="fill:#a78bfa">Samples.Modules（707 行）</text>
+<text class="d-s" x="54" y="122">Startup + InfrastructureInitializer（86 行）</text>
 <line x1="40" y1="132" x2="380" y2="132" class="d-sep"/>
 <text class="d-s" x="54" y="152">DemoEvent : ModuleEventBase</text>
-<text class="d-s" x="54" y="168">  约定式·全事件·手写会话/撤销判定</text>
+<text class="d-s" x="54" y="170">  约定式 · 覆写 10 个事件 · 手写会话</text>
 <text class="d-s" x="54" y="190">SimpleDemoEvent : SimpleModuleEventBase</text>
-<text class="d-s" x="54" y="206">  声明式·TargetCommands/TargetEntities</text>
-<text class="d-note" x="54" y="228">纪律：中间事件只采集 · CommandEnded 唯一写库</text>
+<text class="d-s" x="54" y="208">  声明式 · TargetCommands / TargetEntities</text>
+<text class="d-note" x="54" y="232">Commands.cs：6 个 AKDEMO_* 命令（259 行）</text>
+<text class="d-note" x="54" y="250" style="fill:#fbbf24">[AutoRegisterModule] 当前被注释，需手动启用</text>
 
 <!-- Service -->
 <rect class="d-box-g" x="420" y="80" width="340" height="180" rx="8"/>
-<text class="d-t" x="434" y="104" style="fill:#34d399">Service\Cache</text>
-<text class="d-s" x="434" y="122">RuntimeCacheService&lt;TDto,TModel&gt;（1,349 行）</text>
+<text class="d-t" x="434" y="104" style="fill:#34d399">Samples.Service\Cache（1,292 行）</text>
+<text class="d-s" x="434" y="122">RuntimeCacheService&lt;TDto,TModel&gt;</text>
 <line x1="420" y1="132" x2="760" y2="132" class="d-sep"/>
-<text class="d-s" x="434" y="152">三级缓存编排门面（业务层核心）</text>
-<text class="d-s" x="434" y="168">Get*：三级瀑布（内存→DTO缓存→存储）</text>
-<text class="d-s" x="434" y="184">Save*：更新 + 同步 Flush（撤销步内落盘）</text>
-<text class="d-s" x="434" y="200">GetOrCreate*：判空收敛，业务零样板</text>
-<text class="d-note" x="434" y="228">NOD（图纸级）+ EntityCache（实体级）+ RuntimeCache</text>
+<text class="d-s" x="434" y="152">Get*：内存 → DTO 缓存 → 图纸存储</text>
+<text class="d-s" x="434" y="172">Save*：更新 + 同步 Flush（撤销步内）</text>
+<text class="d-s" x="434" y="192">GetOrCreate*：判空收敛，业务零样板</text>
+<text class="d-note" x="434" y="216">纪律：泛型与存储类型一致；一个 key 一种形态</text>
+<text class="d-note" x="434" y="240">NOD（图纸级）+ EntityCache（实体级）+ RuntimeCache</text>
 
 <!-- Model -->
 <rect class="d-box-a" x="800" y="80" width="340" height="180" rx="8"/>
-<text class="d-t" x="814" y="104" style="fill:#4c9aff">Model\AutoMapper</text>
-<text class="d-s" x="814" y="122">DTO ↔ Model 映射层（838 行）</text>
+<text class="d-t" x="814" y="104" style="fill:#4c9aff">Samples.Model（239 行）</text>
+<text class="d-s" x="814" y="122">AutoMapper 10.1.1（唯一示例第三方包）</text>
 <line x1="800" y1="132" x2="1140" y2="132" class="d-sep"/>
-<text class="d-s" x="814" y="152">AutoMapperHelper.MapTo / MapToList</text>
-<text class="d-s" x="814" y="168">9 个业务 Profile（楼层/钢槽/短线/平台…）</text>
-<text class="d-s" x="814" y="184">EntityTypeConverter&lt;long,T&gt;：Handle→实体</text>
-<text class="d-note" x="814" y="206">内存计算实体（无 Handle）→ 几何坐标序列化</text>
-<text class="d-note" x="814" y="228">双形态：Model=强引用(会话) / DTO=Handle(持久)</text>
+<text class="d-s" x="814" y="152">AutoMapperHelper：静态 MapperConfiguration</text>
+<text class="d-s" x="814" y="172">AutoMapperProfile：DemoModel ↔ DemoDto</text>
+<text class="d-s" x="814" y="192">EntityTypeConverter&lt;long,T&gt;：事务内 Handle→实体</text>
+<text class="d-note" x="814" y="216">Dto 存 BlockRefHandle；Model 持 BlockReference</text>
+<text class="d-note" x="814" y="240" style="fill:#fbbf24">BlockTypeConverter 已定义但未注册</text>
 
-<!-- 箭头 UI->Service, Service->Model -->
+<!-- 箭头 -->
 <path class="d-arrow" d="M380,170 L420,170"/>
 <polygon points="420,170 412,166 412,174" fill="#6b7d90"/>
 <path class="d-arrow" d="M760,170 L800,170"/>
 <polygon points="800,170 792,166 792,174" fill="#6b7d90"/>
 
-<!-- UI -> 框架 L2/L3 -->
 <path class="d-arrow-a" d="M210,260 L210,320"/>
 <polygon points="210,320 206,312 214,312" fill="#4c9aff"/>
 <text class="d-note" x="220" y="296">继承基类 / 事件接入</text>
-
-<!-- Service -> 框架 L5 -->
 <path class="d-arrow-g" d="M590,260 L590,320"/>
 <polygon points="590,320 586,312 594,312" fill="#34d399"/>
-<text class="d-note" x="600" y="296">NodCache / EntityCache / RuntimeCache</text>
+<text class="d-note" x="600" y="290">NodCache / EntityCache /</text>
+<text class="d-note" x="600" y="304">RuntimeCache</text>
 
-<!-- 外部依赖 -->
+<!-- 依赖 -->
 <rect class="d-box-n" x="810" y="260" width="330" height="60" rx="8"/>
-<text class="d-s" x="824" y="282" style="fill:#8b98a8">外部依赖（不在本仓库编译体系中）：</text>
-<text class="d-s" x="824" y="298" style="fill:#8b98a8">Dto/Models · BaseTool · EasyElasticLogger · AutoMapper</text>
+<text class="d-s" x="824" y="282" style="fill:#8b98a8">本仓库依赖：</text>
+<text class="d-s" x="824" y="300" style="fill:#8b98a8">项目引用：Core/CadTools · AutoCAD dll(Private=false)</text>
 
 <!-- 框架 L2/L3 -->
 <rect class="d-box" x="40" y="320" width="340" height="110" rx="8"/>
 <text class="d-t" x="54" y="344">框架 L2–L3（事件与管道）</text>
 <line x1="40" y1="354" x2="380" y2="354" class="d-sep"/>
-<text class="d-s" x="54" y="374">EventHub：命令边界合并 + 源头过滤</text>
-<text class="d-s" x="54" y="390">EventPipeline：O(1) 路由 + 中间件洋葱</text>
-<text class="d-s" x="54" y="406">SimpleModuleEventBase：声明式采集/会话</text>
+<text class="d-s" x="54" y="374">EventHub：源头过滤 + 命令边界合并 + 去重单次投递</text>
+<text class="d-s" x="54" y="394">EventPipeline：O(1) 路由 + 中间件洋葱</text>
+<text class="d-s" x="54" y="414">SimpleModuleEventBase：sealed 接管 + finally Flush</text>
 
 <!-- 框架 L5/L6 -->
 <rect class="d-box" x="420" y="320" width="340" height="110" rx="8"/>
 <text class="d-t" x="434" y="344">框架 L5–L6（核心能力与工具）</text>
 <line x1="420" y1="354" x2="760" y2="354" class="d-sep"/>
-<text class="d-s" x="434" y="374">CacheManager：世代号 + LRU + 刷写</text>
-<text class="d-s" x="434" y="390">键隔离：_NOD_DATA_ / _EXTENSION_DATA_</text>
-<text class="d-s" x="434" y="406">CadTools / BusinessScope（撤销一致性）</text>
+<text class="d-s" x="434" y="374">CacheManager：世代号 + LRU + IsDirty/Stale</text>
+<text class="d-s" x="434" y="394">键隔离：_NOD_DATA_ / _EXTENSION_DATA_ / _XREC_*</text>
+<text class="d-s" x="434" y="414">CadTransaction / Scope：事务、文档锁、撤销一致性</text>
 
-<!-- 底部宿主 -->
+<!-- 宿主 -->
 <rect class="d-box-y" x="40" y="470" width="1100" height="60" rx="8"/>
 <text class="d-t" x="54" y="494" style="fill:#fbbf24">L0 宿主 AutoCAD（单进程单 AppDomain）</text>
-<text class="d-s" x="54" y="512">Application / Document / Database / NOD / 实体扩展字典 —— 三目录均未进 csproj，随 Crfsdi.Cabling 业务解决方案编译</text>
+<text class="d-s" x="54" y="512">Application / Document / Database / NOD / 实体扩展字典 —— 三工程已纳入 AcadKit.sln，IsPackable=false，随解决方案编译</text>
 
 <path class="d-arrow" d="M210,430 L210,470"/>
 <polygon points="210,470 206,462 214,462" fill="#6b7d90"/>
 <path class="d-arrow" d="M590,430 L590,470"/>
 <polygon points="590,470 586,462 594,462" fill="#6b7d90"/>
 
-<text class="d-note" x="40" y="570" style="fill:#fbbf24">⚠ 已发现待修复：</text>
-<text class="d-s" x="40" y="590" style="fill:#b9c4d1">① AutoMapperHelper 每次 MapTo 重建 MapperConfiguration（9 Profile 反射扫描 × 调用次数，性能陷阱）</text>
-<text class="d-s" x="40" y="608" style="fill:#b9c4d1">② GrooveDto→GrooveModel 在 GrooveProfile（含 Explode 炸开）与 FloorDrawingProfile 重复注册，后注册者覆盖前者 —— 炸开逻辑静默丢失</text>
-<text class="d-s" x="40" y="626" style="fill:#b9c4d1">③ EntityTypeConverter 中 if(source==4229){} 调试残留；④ GetList/SaveList 无 db 重载的默认库来源不一致</text>
-<text class="d-note" x="40" y="660">分析详情：docs/business-layer-analysis.md · 2026-09-24</text>
+<text class="d-note" x="40" y="570" style="fill:#6ee7b7">已修复：</text>
+<text class="d-s" x="40" y="590" style="fill:#b9c4d1">① MapperConfiguration 静态化；② 重复映射与 4229 残留删除；③ 外部业务依赖清空；④ 三工程入 sln 并可编译</text>
+<text class="d-note" x="40" y="620" style="fill:#fbbf24">仍需注意：</text>
+<text class="d-s" x="40" y="640" style="fill:#b9c4d1">① 无 db 重载的默认库来源不一致；② 单/列表共用 NOD key；③ 示例模块未启用自动注册；④ 未做 AutoCAD 实机回归</text>
+<text class="d-note" x="40" y="672">分析详情：docs/business-layer-analysis.md · 2026-11-26</text>
+<!-- ===== fig24-business-layer-arch 怎么读 + 图例（图11风格统一） ===== -->
+<rect class="d-box-n" x="24" y="716" width="1132" height="162" rx="9"/>
+<text class="d-l" x="40" y="742">图 24 怎么读：示例业务层在 L7 内部按「事件→服务→模型」分层，向下只用框架 L5/L6/L2</text>
+<line x1="590" y1="728" x2="590" y2="866" class="d-sep"/>
+<text class="d-s" x="40" y="768" style="font-size:11.5px">Modules：约定式 / 声明式事件模块，只做采集与编排</text>
+<text class="d-s" x="40" y="794" style="font-size:11.5px">Service：RuntimeCacheService 编排三级缓存读写</text>
+<text class="d-s" x="40" y="820" style="font-size:11.5px">Model：DTO ↔ Model 映射（AutoMapper 静态单例）</text>
+<text class="d-s" x="40" y="846" style="font-size:11.5px">框架 L5/L6/L2：缓存、事务、作用域，由 Service 调用</text>
+<text class="d-s" x="606" y="768" style="font-size:11.5px">已修：映射静态化、重复映射残留、外部业务依赖清空</text>
+<text class="d-s" x="606" y="794" style="font-size:11.5px">已修：三工程入 sln 且 Debug/Release 均 0 错误</text>
+<text class="d-s" x="606" y="820" style="font-size:11.5px">仍注意：无 db 重载的默认库来源不一致</text>
+<text class="d-s" x="606" y="846" style="font-size:11.5px">仍注意：单/列表共用 NOD key；示例模块未启用自动注册</text>
+<rect class="d-box-n" x="24" y="890" width="1132" height="86" rx="9"/>
+<text class="d-l" x="40" y="912">图例 · 层级与状态</text>
+<line x1="40" y1="922" x2="66" y2="922" stroke="#4c9aff" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="926" style="font-size:11px">蓝 = 框架能力层（L5/L6/L2）</text>
+<line x1="406" y1="922" x2="432" y2="922" stroke="#c4b5fd" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="440" y="926" style="font-size:11px">紫 = 事件 / 服务 / 模型层</text>
+<line x1="772" y1="922" x2="798" y2="922" stroke="#6ee7b7" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="806" y="926" style="font-size:11px">绿 = 已修复项</text>
+<line x1="40" y1="948" x2="66" y2="948" stroke="#fbbf24" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="952" style="font-size:11px">黄 = 仍需注意项</text>
 </svg>

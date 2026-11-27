@@ -90,7 +90,7 @@ namespace AcadKit.Core
         /// </summary>
         /// <param name="db">当前数据库</param>
         /// <param name="sessionId">会话标识（建议使用模块名常量）</param>
-        /// <param name="session">会话对象（必须实现 <see cref="IDisposable"/>）</param>
+        /// <param name="session">会话对象（建议实现 <see cref="IDisposable"/>，释放时由 EndSession/ClearAll 自动 Dispose；非 IDisposable 会话会被静默跳过释放）</param>
         /// <exception cref="ArgumentNullException">当 db、sessionId 或 session 为 null 时抛出</exception>
         public static void StartSession(Database db, string sessionId, object session)
         {
@@ -100,9 +100,14 @@ namespace AcadKit.Core
 
             var key = (db.UnmanagedObject, sessionId);
             var stack = _stacks.GetOrAdd(key, _ => new Stack<object>());
-            stack.Push(session);
+            int depth;
+            lock (stack)
+            {
+                stack.Push(session);
+                depth = stack.Count;
+            }
 
-            FrameworkLogger.Verbose($"[OperationSessionManager] Push: {sessionId} (深度={stack.Count})");
+            FrameworkLogger.Verbose($"[OperationSessionManager] Push: {sessionId} (深度={depth})");
         }
 
         /// <summary>
@@ -121,9 +126,12 @@ namespace AcadKit.Core
             if (string.IsNullOrEmpty(sessionId)) return null;
 
             var key = (db.UnmanagedObject, sessionId);
-            if (_stacks.TryGetValue(key, out var stack) && stack.Count > 0)
+            if (_stacks.TryGetValue(key, out var stack))
             {
-                return stack.Peek() as T;
+                lock (stack)
+                {
+                    if (stack.Count > 0) return stack.Peek() as T;
+                }
             }
             return null;
         }
@@ -158,15 +166,22 @@ namespace AcadKit.Core
             if (string.IsNullOrEmpty(sessionId)) return null;
 
             var key = (db.UnmanagedObject, sessionId);
-            if (_stacks.TryGetValue(key, out var stack) && stack.Count > 0)
+            if (_stacks.TryGetValue(key, out var stack))
             {
-                var session = stack.Pop();
+                object session;
+                int remaining;
+                lock (stack)
+                {
+                    if (stack.Count == 0) return null;
+                    session = stack.Pop();
+                    remaining = stack.Count;
+                }
                 // ★ 不在此处 Dispose，由调用者负责释放
-                if (stack.Count == 0)
+                if (remaining == 0)
                 {
                     _stacks.TryRemove(key, out _);
                 }
-                FrameworkLogger.Verbose($"[OperationSessionManager] Pop: {sessionId} (剩余深度={stack.Count})");
+                FrameworkLogger.Verbose($"[OperationSessionManager] Pop: {sessionId} (剩余深度={remaining})");
                 return session;
             }
             return null;
@@ -190,7 +205,8 @@ namespace AcadKit.Core
             if (string.IsNullOrEmpty(sessionId)) return false;
 
             var key = (db.UnmanagedObject, sessionId);
-            return _stacks.TryGetValue(key, out var stack) && stack.Count > 0;
+            if (!_stacks.TryGetValue(key, out var stack)) return false;
+            lock (stack) { return stack.Count > 0; }
         }
 
         /// <summary>
@@ -219,10 +235,13 @@ namespace AcadKit.Core
             {
                 if (_stacks.TryRemove(key, out var stack))
                 {
-                    while (stack.Count > 0)
+                    lock (stack)
                     {
-                        var session = stack.Pop();
-                        (session as IDisposable)?.Dispose();
+                        while (stack.Count > 0)
+                        {
+                            var session = stack.Pop();
+                            (session as IDisposable)?.Dispose();
+                        }
                     }
                     FrameworkLogger.Verbose($"[OperationSessionManager] EndSession: 清理 {key.SessionId}");
                 }
@@ -239,10 +258,13 @@ namespace AcadKit.Core
             foreach (var kv in _stacks)
             {
                 var stack = kv.Value;
-                while (stack.Count > 0)
+                lock (stack)
                 {
-                    var session = stack.Pop();
-                    (session as IDisposable)?.Dispose();
+                    while (stack.Count > 0)
+                    {
+                        var session = stack.Pop();
+                        (session as IDisposable)?.Dispose();
+                    }
                 }
             }
             _stacks.Clear();

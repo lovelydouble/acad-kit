@@ -109,8 +109,8 @@ namespace AcadKit.Core
         // ----- 全局操作（遍历所有已注册类型） -----
 
         /// <summary>
-        /// 使所有已注册类型的当前图纸缓存失效。
-        /// 此操作仅标记 IsStale = true，不触发任何 I/O。
+        /// 使所有已注册类型的当前图纸缓存失效（注册时映射到 <c>CacheManager&lt;T&gt;.InvalidateAll</c>）。
+        /// 对干净条目仅标记 IsStale = true；若条目 IsDirty，会先 Flush 落盘再置 Stale，因此该操作可能触发 I/O。
         /// </summary>
         public static void Invalidate(Database db)
         {
@@ -125,6 +125,16 @@ namespace AcadKit.Core
         {
             foreach (var kv in _refreshActions)
                 try { kv.Value(); } catch { }
+        }
+
+        /// <summary>
+        /// 按类型刷新单个已注册类型的缓存（供 [AutoRegisterDataModel(Prewarm=true)] 预热使用）。
+        /// <para>类型未注册时静默返回，不抛异常。</para>
+        /// </summary>
+        public static void RefreshFor<T>() where T : class, new()
+        {
+            if (_refreshActions.TryGetValue(typeof(T), out var action))
+                try { action(); } catch { }
         }
 
         /// <summary>

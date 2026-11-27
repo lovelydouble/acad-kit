@@ -599,13 +599,13 @@ namespace AcadKit.Events
         /// 发布事件到管道（立即直投）。
         /// <para><b>执行流程</b></para>
         /// <list type="number">
-        ///   <item>查找该事件类型的所有订阅配置</item>
-        ///   <item>按 Priority 降序（排序数组在首次发布时构建并缓存，避免每次 LINQ 排序）</item>
-        ///   <item>每个订阅立即在主线程执行 <see cref="Pipeline.EventPipeline.Process"/></item>
+        ///   <item>门禁 1：该事件类型是否已通过 <see cref="Subscribe(CadEventType)"/> 登记（去重后只有一份）</item>
+        ///   <item>门禁 2：<see cref="Pipeline.EventPipeline.HasInterest"/> 预检是否有已启用中间件或订阅模块</item>
+        ///   <item>在主线程执行一次 <see cref="Pipeline.EventPipeline.Process"/>（不按订阅者重复投递）</item>
         /// </list>
         /// </summary>
         /// <remarks>
-        /// 一致性契约：投递固定为立即直投，不提供延迟策略（详见 <see cref="SubscriptionConfig"/>）。
+        /// 一致性契约：投递固定为立即直投，不提供延迟策略；<see cref="SubscriptionConfig.Priority"/> 已废弃且不参与调度。
         /// </remarks>
         /// <param name="eventType">事件类型</param>
         /// <param name="args">事件参数</param>

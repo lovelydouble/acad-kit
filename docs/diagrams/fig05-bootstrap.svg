@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="660" viewBox="0 0 1120 660" role="img" aria-label="启动装配流程图">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1004" viewBox="0 0 1120 1004" role="img" aria-label="启动装配流程图">
 <style>
 text{font-family:Consolas,'Courier New',monospace}
 .d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
@@ -22,7 +22,7 @@ text{font-family:Consolas,'Courier New',monospace}
 .d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
 .d-note{fill:#7d8b9b; font-size:10.5px}
 </style>
-<rect x="0" y="0" width="1120" height="660" fill="#0e1116"/>
+<rect x="0" y="0" width="1120" height="1004" fill="#0e1116"/>
 <defs>
     <marker id="mk5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7d90"/></marker>
     <marker id="mk5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4c9aff"/></marker>
@@ -46,40 +46,41 @@ text{font-family:Consolas,'Courier New',monospace}
   <!-- 步骤块 -->
   <rect class="d-box-g" x="16" y="178" width="330" height="46" rx="8"/>
   <text class="d-t" x="30" y="199" style="font-size:12px">① DatabaseRegistry.Initialize()</text>
-  <text class="d-s" x="30" y="216">预填充已打开文档 → 指针映射 + 世代号=1；订阅 DocumentCreated/Destroyed</text>
-  <text class="d-note" x="356" y="200" style="fill:#fcd34d">必须先于任何 CacheManager 使用</text>
+  <text class="d-s" x="30" y="216" style="font-size:9px">预填充文档→指针+世代号=1；订阅 Created/Destroyed</text>
+  <text class="d-note" x="356" y="200" style="fill:#fcd34d;font-size:9px">先于 CacheManager</text>
 
   <rect class="d-box-g" x="16" y="236" width="330" height="46" rx="8"/>
   <text class="d-t" x="30" y="257" style="font-size:12px">② MainThreadContext.Capture()</text>
-  <text class="d-s" x="30" y="274">记录 ManagedThreadId；Control.FromHandle(MainWindow.Handle) 优先，SC 兜底</text>
-  <text class="d-note" x="356" y="258">两者都失败则抛异常（必须在主线程 Init）</text>
+  <text class="d-s" x="30" y="274" style="font-size:9px">记录 ManagedThreadId；FromHandle 优先，SC 兜底</text>
+  <text class="d-note" x="356" y="258" style="font-size:9px">须主线程，否则抛异常</text>
 
   <rect class="d-box-a" x="16" y="294" width="330" height="46" rx="8"/>
   <text class="d-t" x="30" y="315" style="font-size:12px">③ EventHub.Subscribe(...) × 10</text>
-  <text class="d-s" x="30" y="332">只配 Priority（80~100）；投递固定"立即直投"，不可延迟</text>
-  <text class="d-note" x="356" y="316" style="fill:#f87171">一致性契约：延迟投递会破坏撤销一致性</text>
+  <text class="d-s" x="30" y="332" style="font-size:9px">仅登记事件类型（去重）；Priority 已废除，固定「立即直投」</text>
+  <text class="d-note" x="356" y="316" style="fill:#f87171;font-size:9px">延迟投递破坏撤销一致性</text>
 
   <rect class="d-box-b" x="16" y="352" width="330" height="46" rx="8"/>
   <text class="d-t" x="30" y="373" style="font-size:12px">④ UseMiddleware × 4（顺序敏感）</text>
-  <text class="d-s" x="30" y="390">OperationScope → PerformanceMonitor → CacheInvalidation → AuditLog</text>
-  <text class="d-note" x="356" y="374">OperationScope 必须最外层</text>
+  <text class="d-s" x="30" y="390" style="font-size:9px">OperationScope→PerfMonitor→CacheInvalid→AuditLog</text>
+  <text class="d-note" x="356" y="374" style="font-size:9px">OperationScope 最外层</text>
 
   <rect class="d-box-b" x="16" y="410" width="330" height="80" rx="8"/>
   <text class="d-t" x="30" y="431" style="font-size:12px">⑤ AutoRegisterComponents(assemblies)</text>
-  <text class="d-s" x="30" y="449">扫描 [AutoRegisterDataModel] → 反射 MakeGenericMethod 调 Facade.Register&lt;T&gt;()</text>
-  <text class="d-s" x="30" y="466">扫描 [AutoRegisterModule] → Activator.CreateInstance → Pipeline.RegisterModule</text>
-  <text class="d-s" x="30" y="483">每个类型独立 try-catch；每次注册触发 RebuildDispatchTable()</text>
+  <text class="d-s" x="30" y="449" style="font-size:9px">[AutoRegisterDataModel]→Register&lt;T&gt;()</text>
+  <text class="d-s" x="30" y="466" style="font-size:9px">[AutoRegisterModule]→实例化→RegisterModule</text>
+  <text class="d-s" x="30" y="483" style="font-size:9px">每类型独立 try-catch；注册后 RebuildDispatchTable()</text>
 
   <rect class="d-box-y" x="16" y="502" width="330" height="46" rx="8"/>
   <text class="d-t" x="30" y="523" style="font-size:12px">⑥ Application.BeginQuit += OnBeginQuit</text>
-  <text class="d-s" x="30" y="540">退出不强制刷写数据（尊重用户意图：未保存就该丢）</text>
+  <text class="d-s" x="30" y="540" style="font-size:9px">退出不强制刷写数据（尊重用户意图：未保存就该丢）</text>
 
   <rect class="d-box-y" x="16" y="560" width="330" height="46" rx="8"/>
   <text class="d-t" x="30" y="581" style="font-size:12px">⑦ 挂载文档生命周期</text>
-  <text class="d-s" x="30" y="598">DocumentCreated / ToBeDestroyed + 为现有文档挂 BeginSave</text>
+  <text class="d-s" x="30" y="598" style="font-size:9px">Created / ToBeDestroyed + 现有文档挂 BeginSave</text>
 
-  <rect class="d-box-y" x="16" y="618" width="330" height="40" rx="8"/>
-  <text class="d-t" x="30" y="638" style="font-size:12px">⑧ CacheInvalidatorFacade.RefreshAll() + FlushAll()</text>
+  <rect class="d-box-y" x="16" y="612" width="330" height="46" rx="8"/>
+  <text class="d-t" x="30" y="630" style="font-size:12px">⑧ CacheInvalidatorFacade</text>
+  <text class="d-s" x="30" y="648" style="font-size:9px">RefreshAll() + FlushAll()</text>
 
   <!-- 右侧说明列 -->
   <rect class="d-box-n" x="470" y="178" width="634" height="228" rx="10"/>
@@ -88,7 +89,7 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="486" y="250">② 先于事件 —— 否则后台线程触发的刷写无法编组回主线程</text>
   <text class="d-s" x="486" y="272">③ 先于管道 —— 订阅只是声明；真正处理在 Publish 时查表</text>
   <text class="d-s" x="486" y="294">④ 中间件顺序 —— OperationScope 最外层才能覆盖所有模块处理</text>
-  <text class="d-s" x="486" y="316">⑤ 最后注册模块 —— 让分发表在全部模块就位后一次成型</text>
+  <text class="d-s" x="486" y="316">⑤ 最后注册模块 —— 反射实例化让分发表在全部模块就位后一次成型</text>
   <text class="d-s" x="486" y="338">⑥⑦ 事件挂载在注册之后 —— 避免注册期间的文档事件被漏接</text>
   <text class="d-s" x="486" y="360">⑧ 启动同步在最后 —— 此时所有已注册类型才可被门面遍历</text>
   <text class="d-s" x="486" y="390" style="fill:#8cc4ff">幂等：Init 可被多次调用；Terminate 逆序释放 9 类资源并可再次 Init。</text>
@@ -105,4 +106,28 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="486" y="612">8. RuntimeCacheManager.ClearAll()</text>
   <text class="d-s" x="486" y="632">9. OperationSessionManager.ClearAll()  （逐栈 Pop + Dispose）</text>
   <text class="d-note" x="486" y="652">整体包在 try-catch-finally 中，finally 一定把 _isInitialized 置回 false。</text>
+<!-- ===== fig05-bootstrap 怎么读 + 图例（图11风格统一） ===== -->
+<rect class="d-box-n" x="24" y="676" width="1072" height="214" rx="9"/>
+<text class="d-l" x="40" y="702">图 5 怎么读：Init 的严格装配顺序 + Terminate 的逆序释放</text>
+<line x1="560" y1="688" x2="560" y2="878" class="d-sep"/>
+<text class="d-s" x="40" y="728" style="font-size:11.5px">① DatabaseRegistry：先建指针→世代号映射，早于缓存</text>
+<text class="d-s" x="40" y="754" style="font-size:11.5px">② MainThreadContext：捕获主 UI 线程句柄</text>
+<text class="d-s" x="40" y="780" style="font-size:11.5px">③ EventHub.Subscribe：一次性登记全部原生事件</text>
+<text class="d-s" x="40" y="806" style="font-size:11.5px">④ 注册中间件：OperationScope 最外、AuditLog 最内</text>
+<text class="d-s" x="40" y="832" style="font-size:11.5px">⑤ AutoRegisterComponents：反射扫描 + 自动实例化</text>
+<text class="d-s" x="40" y="858" style="font-size:11.5px">⑥ BeginQuit 挂载退出清理与文档生命周期</text>
+<text class="d-s" x="576" y="728" style="font-size:11.5px">顺序错即出错：缓存未建世代号表则 ABA 防护失效</text>
+<text class="d-s" x="576" y="754" style="font-size:11.5px">事件晚订阅：DocumentCreated 历史消息收不到</text>
+<text class="d-s" x="576" y="780" style="font-size:11.5px">中间件顺序 = 执行顺序：作用域须覆盖全部处理</text>
+<text class="d-s" x="576" y="806" style="font-size:11.5px">Terminate 逆序释放 9 类资源，finally 必置回未初始化</text>
+<rect class="d-box-n" x="24" y="902" width="1072" height="86" rx="9"/>
+<text class="d-l" x="40" y="924">图例 · 步骤性质</text>
+<line x1="40" y1="934" x2="66" y2="934" stroke="#6ee7b7" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="938" style="font-size:11px">绿 = 必须先行的基础设施</text>
+<line x1="386" y1="934" x2="412" y2="934" stroke="#4c9aff" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="420" y="938" style="font-size:11px">蓝 = 事件 / 中间件装配</text>
+<line x1="732" y1="934" x2="758" y2="934" stroke="#c4b5fd" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="766" y="938" style="font-size:11px">紫 = 反射扫描与自动注册</text>
+<line x1="40" y1="960" x2="66" y2="960" stroke="#fbbf24" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="964" style="font-size:11px">黄 = 顺序契约（错序后果）</text>
 </svg>

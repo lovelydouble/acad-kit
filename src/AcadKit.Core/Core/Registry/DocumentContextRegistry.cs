@@ -37,8 +37,8 @@ namespace AcadKit.Core
             if (db == null || db.IsDisposed) return;
             var ptr = db.UnmanagedObject;
 
-            // 获取或创建该文档的上下文字典
-            var dict = _contexts.GetOrAdd(ptr, new ConcurrentDictionary<string, object>());
+            // 获取或创建该文档的上下文字典（工厂重载：避免每次 SetValue 都分配一个临时字典）
+            var dict = _contexts.GetOrAdd(ptr, _ => new ConcurrentDictionary<string, object>());
             dict[key] = value;
 
             FrameworkLogger.Verbose($"[DocumentContext] Set {key} = {value} for DB {ptr}");

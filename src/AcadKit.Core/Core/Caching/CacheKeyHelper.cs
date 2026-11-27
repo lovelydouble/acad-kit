@@ -171,5 +171,29 @@ namespace AcadKit.Core
             string identifier = GetIdentifier(key);
             return $"{prefix}{XRECORD_EXT_SUFFIX}{identifier}";
         }
+
+        /// <summary>
+        /// 用旧前缀构建 XRecord NOD 键（仅供前缀迁移时的读取回退使用，不用于写入）。
+        /// </summary>
+        /// <param name="key">调用方传入的原始键</param>
+        /// <returns>旧前缀键；未配置旧前缀时返回 null</returns>
+        public static string BuildLegacyXRecordNodKey(string key)
+        {
+            string legacy = InfrastructureConfiguration.LegacyCacheKeyPrefix;
+            if (string.IsNullOrEmpty(legacy)) return null;
+            return $"{legacy}{XRECORD_NOD_SUFFIX}{GetIdentifier(key)}";
+        }
+
+        /// <summary>
+        /// 用旧前缀构建 XRecord 扩展字典键（仅供前缀迁移时的读取回退使用，不用于写入）。
+        /// </summary>
+        /// <param name="key">调用方传入的原始键</param>
+        /// <returns>旧前缀键；未配置旧前缀时返回 null</returns>
+        public static string BuildLegacyXRecordExtensionKey(string key)
+        {
+            string legacy = InfrastructureConfiguration.LegacyCacheKeyPrefix;
+            if (string.IsNullOrEmpty(legacy)) return null;
+            return $"{legacy}{XRECORD_EXT_SUFFIX}{GetIdentifier(key)}";
+        }
     }
 }

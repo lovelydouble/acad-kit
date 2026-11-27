@@ -38,7 +38,11 @@ namespace AcadKit.Events
         /// <summary>事件触发时间戳，精确到毫秒，用于审计和性能分析</summary>
         public DateTime Timestamp { get; set; } = DateTime.Now;
 
-        /// <summary>原始 AutoCAD 事件源引用，用于调试或扩展</summary>
+        /// <summary>
+        /// 原始 AutoCAD 事件源引用（预留扩展点，当前版本未赋值，恒为 null）。
+        /// <para>框架适配器目前只填充统一上下文（Database/Document/对象引用）；
+        /// 若业务需要原生事件参数，请从各派生 Args 的专用属性（如 <see cref="ObjectModifiedArgs.ModifiedObject"/>）获取。</para>
+        /// </summary>
         public object OriginalSource { get; set; }
 
         /// <summary>
@@ -62,8 +66,19 @@ namespace AcadKit.Events
         /// <summary>
         /// 当前事件参数对应的事件类型（用于按模块过滤与管道快速路径）。
         /// </summary>
-        public CadEventType EventType =>
-            _eventTypeMap.TryGetValue(GetType(), out var eventType) ? eventType : default;
+        public CadEventType EventType
+        {
+            get
+            {
+                // 沿继承链向上查找：派生事件参数（业务扩展点）归到最近的已注册基类，
+                // 避免精确 GetType() 未命中时返回 default(DocumentCreated) 造成错路由。
+                for (var t = GetType(); t != null && t != typeof(CadEventArgs); t = t.BaseType)
+                {
+                    if (_eventTypeMap.TryGetValue(t, out var eventType)) return eventType;
+                }
+                return default;
+            }
+        }
     }
 
     // ============================================================

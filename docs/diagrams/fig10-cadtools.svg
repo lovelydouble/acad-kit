@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-label="CAD 工具层结构图">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="912" viewBox="0 0 1180 912" role="img" aria-label="CAD 工具层结构图">
 <style>
 text{font-family:Consolas,'Courier New',monospace}
 .d-box{fill:#1b222b; stroke:#3a4756; stroke-width:1.2}
@@ -22,7 +22,7 @@ text{font-family:Consolas,'Courier New',monospace}
 .d-dash{stroke:#6b7d90; stroke-width:1.2; fill:none; stroke-dasharray:4 4}
 .d-note{fill:#7d8b9b; font-size:10.5px}
 </style>
-<rect x="0" y="0" width="1180" height="620" fill="#0e1116"/>
+<rect x="0" y="0" width="1180" height="912" fill="#0e1116"/>
 <defs>
     <marker id="mk10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#6b7d90" stroke-width="1.3"/></marker>
   </defs>
@@ -35,22 +35,22 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="30" y="120">CadTools.GetBlockIDByName(...)</text>
   <text class="d-s" x="30" y="142" style="fill:#8b98a8;font-size:10px">文件组织对调用方完全透明</text>
 
-  <text class="d-s" x="46" y="186" style="fill:#8b98a8">8 个领域分部（共约 8,160 行）</text>
+  <text class="d-s" x="46" y="186" style="fill:#8b98a8">8 个领域分部（共约 9,500 行，2026-11-26）</text>
 
   <rect class="d-box" x="16" y="200" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
-  <text class="d-t" x="30" y="222" style="font-size:12px">CadTools.Entity.cs　1634 行</text>
+  <text class="d-t" x="30" y="222" style="font-size:12px">CadTools.Entity.cs　1640 行</text>
   <text class="d-s" x="30" y="240">实体增删改查 / 变换 / 几何范围 / 相交</text>
 
   <rect class="d-box" x="16" y="262" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
-  <text class="d-t" x="30" y="284" style="font-size:12px">CadTools.Block.cs　2337 行</text>
+  <text class="d-t" x="30" y="284" style="font-size:12px">CadTools.Block.cs　2354 行</text>
   <text class="d-s" x="30" y="302">块表记录 / 块参照 / 属性 / 动态块 / 炸开</text>
 
   <rect class="d-box" x="16" y="324" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
-  <text class="d-t" x="30" y="346" style="font-size:12px">CadTools.Layer.cs　1237 行</text>
+  <text class="d-t" x="30" y="346" style="font-size:12px">CadTools.Layer.cs　1242 行</text>
   <text class="d-s" x="30" y="364">图层 / 线型 / 按图层筛选与清理</text>
 
   <rect class="d-box" x="16" y="386" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
-  <text class="d-t" x="30" y="408" style="font-size:12px">CadTools.Geometry.cs　1153 行</text>
+  <text class="d-t" x="30" y="408" style="font-size:12px">CadTools.Geometry.cs　1189 行</text>
   <text class="d-s" x="30" y="426">纯计算：角度 / UCS↔WCS / 包含 / 重叠</text>
 
   <rect class="d-box" x="16" y="448" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
@@ -58,12 +58,12 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="30" y="488">句柄转换 / 有效性校验 / 编组</text>
 
   <rect class="d-box" x="16" y="510" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
-  <text class="d-t" x="30" y="532" style="font-size:12px">CadTools.XRecord.cs　719 行</text>
+  <text class="d-t" x="30" y="532" style="font-size:12px">CadTools.XRecord.cs　901 行</text>
   <text class="d-s" x="30" y="550">扩展数据 / 自定义数据 / DataTable</text>
 
   <rect class="d-box" x="16" y="572" width="136" height="40" rx="7" fill="#2a1622" stroke="#9d4d70"/>
-  <text class="d-s" x="26" y="590" style="font-size:11px">CadTools.Interaction.cs</text>
-  <text class="d-s" x="26" y="606" style="font-size:11px">722 行 · 选择/缩放</text>
+  <text class="d-s" x="20" y="590" style="font-size:9px">CadTools.Interaction.cs</text>
+  <text class="d-s" x="26" y="606" style="font-size:11px">726 行 · 选择/缩放</text>
   <rect class="d-box" x="160" y="572" width="136" height="40" rx="7" fill="#2a1622" stroke="#9d4d70"/>
   <text class="d-s" x="170" y="590" style="font-size:11px">CadTools.Text.cs</text>
   <text class="d-s" x="170" y="606" style="font-size:11px">550 行 · 文字/标注</text>
@@ -71,12 +71,12 @@ text{font-family:Consolas,'Courier New',monospace}
   <!-- 事务模板 -->
   <rect class="d-box" x="330" y="200" width="330" height="230" rx="9"/>
   <text class="d-t" x="344" y="224">CadTransaction（事务与文档锁模板）</text>
-  <text class="d-s" x="344" y="242">共享层所有操作统一经此执行</text>
+  <text class="d-s" x="344" y="242">可选模板：业务可显式复用事务/文档锁（工具方法未必走它）</text>
   <line x1="330" y1="252" x2="660" y2="252" class="d-sep"/>
   <text class="d-s" x="344" y="272">+AutoLock(doc) : DocumentLock</text>
   <text class="d-s" x="344" y="290" style="font-size:10px">  doc 为 null（侧数据库）时不加锁</text>
   <text class="d-s" x="344" y="310">+DocumentOf(db) : Document</text>
-  <text class="d-s" x="344" y="330">+Run&lt;T&gt;(db, doc, action)      写模板：加锁 + 事务 + Commit</text>
+  <text class="d-s" x="344" y="330">+Run&lt;T&gt;(db, doc, action)  加锁 + 事务 + Commit</text>
   <text class="d-s" x="344" y="350">+Read&lt;T&gt;(db, action)          读模板：复用 TopTransaction</text>
   <text class="d-s" x="344" y="368" style="font-size:10px">  无顶层事务时才开 OpenCloseTransaction，只读不提交</text>
   <text class="d-s" x="344" y="388">+RunInteractive&lt;T&gt;(doc, action)  交互模板：强制加锁</text>
@@ -91,12 +91,12 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="710" y="120">· 业务开发者几乎不需要写 Transaction / LockDocument 样板代码</text>
   <text class="d-s" x="710" y="140">· 大量重载（ObjectId / Entity / Handle / 字符串句柄）降低调用摩擦</text>
   <text class="d-s" x="710" y="160">· 混入扩展方法（this Point3d / this Polyline / this Database），链式可读性好</text>
-  <text class="d-s" x="710" y="180">· 纯几何计算（Geometry.cs）与状态操作（Entity/Layer）分离，后者难以测试、前者可以</text>
+  <text class="d-s" x="710" y="180">· 纯计算（Geometry.cs）与状态操作（Entity/Layer）分离，可测试性不同</text>
 
   <text class="d-s" x="710" y="212" style="fill:#f87171">✘ 代价</text>
-  <text class="d-s" x="710" y="234">· 1000+ 个静态方法挤在 1 个类型上，没有接口、无法依赖注入 / 无法 Mock</text>
-  <text class="d-s" x="710" y="254">· 大部分方法直接 new Transaction，与框架的撤销作用域模型是两套并存的写库路径</text>
-  <text class="d-s" x="710" y="274">· 命名与职责有交叠（如 CadTools.Utility.ConvertTo 与 Block 分部的 Sequence 逻辑）</text>
+  <text class="d-s" x="710" y="234">· 约 340 处静态声明 / 247 个方法名挤在 1 个类型上，无接口、难以 Mock</text>
+  <text class="d-s" x="710" y="254">· 多数方法自行 StartTransaction，与框架的撤销作用域模型是两套并存的写库路径</text>
+  <text class="d-s" x="710" y="274">· 历史拼写残留（Propmpt / FoucsDevices / Vallidate…）</text>
   <text class="d-s" x="710" y="294">· 无命名空间细分 → 业务侧 IntelliSense 列表极长</text>
 
   <text class="d-s" x="710" y="326" style="fill:#8cc4ff">与框架其他部分的边界</text>
@@ -111,6 +111,28 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="710" y="502">模块可能重复采集）。正确做法是用框架提供的封装：</text>
   <text class="d-s" x="710" y="524" style="fill:#6ee7b7">· 命令内：SimpleModuleEventBase 的 OnCommandEndedEvent（已自动抑制）</text>
   <text class="d-s" x="710" y="544" style="fill:#6ee7b7">· 命令外：NonCommandScope.Execute（抑制 + 撤销分组 + 条件落盘）</text>
-  <text class="d-s" x="710" y="564" style="fill:#6ee7b7">· 其他场合：using (SuppressEvents(db)) { ... }</text>
+  <text class="d-s" x="710" y="564" style="fill:#6ee7b7">· 其他场合：using (EventSuppressor.Suppress(db)) { ... }</text>
   <text class="d-s" x="710" y="588" style="fill:#f87171">这是最容易踩的一致性陷阱：工具层"能跑通"不等于"语义正确"。</text>
+<!-- ===== fig10-cadtools 怎么读 + 图例（图11风格统一） ===== -->
+<rect class="d-box-n" x="24" y="636" width="1132" height="162" rx="9"/>
+<text class="d-l" x="40" y="662">图 10 怎么读：一个 partial 门面 + 一个事务模板 + 三条边界</text>
+<line x1="590" y1="648" x2="590" y2="786" class="d-sep"/>
+<text class="d-s" x="40" y="688" style="font-size:11.5px">CadTools：8 个领域分部、约 9,500 行，对调用方透明</text>
+<text class="d-s" x="40" y="714" style="font-size:11.5px">统一入口：AddLineToModelSpace / GetBlockIDByName 等</text>
+<text class="d-s" x="40" y="740" style="font-size:11.5px">CadTransaction.Run：自动文档锁 + 事务 + Commit</text>
+<text class="d-s" x="40" y="766" style="font-size:11.5px">Read / RunInteractive：只读与交互场景的两个变体</text>
+<text class="d-s" x="606" y="688" style="font-size:11.5px">取舍：全静态换「少写 using」，牺牲可测性</text>
+<text class="d-s" x="606" y="714" style="font-size:11.5px">边界①：核心几乎不依赖工具层，与 Core 解耦</text>
+<text class="d-s" x="606" y="740" style="font-size:11.5px">边界②：Caching / EntityCache 的实体写入须自行进事务</text>
+<text class="d-s" x="606" y="766" style="font-size:11.5px">边界③：写实体必须配 EventSuppressor，否则回灌重复采集</text>
+<rect class="d-box-n" x="24" y="810" width="1132" height="86" rx="9"/>
+<text class="d-l" x="40" y="832">图例 · 角色与风险</text>
+<line x1="40" y1="842" x2="66" y2="842" stroke="#4c9aff" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="846" style="font-size:11px">蓝 = 工具方法（静态门面）</text>
+<line x1="406" y1="842" x2="432" y2="842" stroke="#6ee7b7" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="440" y="846" style="font-size:11px">绿 = 事务封装（自动锁/提交）</text>
+<line x1="772" y1="842" x2="798" y2="842" stroke="#fbbf24" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="806" y="846" style="font-size:11px">黄 = 设计取舍（收益与代价）</text>
+<line x1="40" y1="868" x2="66" y2="868" stroke="#f87171" stroke-width="2.2" fill="none"/>
+<text class="d-s" x="74" y="872" style="font-size:11px">红 = 一致性陷阱（须配对使用）</text>
 </svg>

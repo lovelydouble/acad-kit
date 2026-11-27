@@ -29,7 +29,7 @@ namespace AcadKit.Core
         public static void Log(string message)
         {
             if (LogEnabled)
-                Debug.WriteLine(message);
+                Trace.WriteLine(message);
         }
 
         /// <summary>
@@ -39,7 +39,7 @@ namespace AcadKit.Core
         public static void Verbose(string message)
         {
             if (VerboseEnabled)
-                Debug.WriteLine(message);
+                Trace.WriteLine(message);
         }
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace AcadKit.Core
         public static void Log(string format, params object[] args)
         {
             if (LogEnabled)
-                Debug.WriteLine(string.Format(format, args));
+                Trace.WriteLine(string.Format(format, args));
         }
 
         /// <summary>
@@ -57,7 +57,7 @@ namespace AcadKit.Core
         public static void Verbose(string format, params object[] args)
         {
             if (VerboseEnabled)
-                Debug.WriteLine(string.Format(format, args));
+                Trace.WriteLine(string.Format(format, args));
         }
     }
 }

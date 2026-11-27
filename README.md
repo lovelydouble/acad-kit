@@ -70,10 +70,10 @@ public class MyModule : ModuleEventBase
 {
     public override int Order => 10;
 
-    protected override bool OnObjectModified(EventContext ctx)
+    protected override void OnObjectModified(Database db, ObjectModifiedArgs args)
     {
         // 实体修改事件已按文档隔离、按命令边界合并
-        return true;
+        // 中间事件只采集、不写库；写库请用 OnCommandEnded 或 NonCommandScope.Execute
     }
 }
 ```
@@ -88,16 +88,18 @@ public class MyModule : ModuleEventBase
 ## 扩展数据键前缀隔离
 
 框架所有写入图纸的自定义键（NOD / 实体扩展字典 / XRecord）自动携带插件前缀，
-多插件共存不会互相覆盖；默认前缀 `ACADKIT`，可通过配置自定义：
+用于隔离多插件数据。**请务必在调用 Init 之前设置唯一前缀**（用插件名或公司缩写），
+否则使用后备值 `ACADKIT`，多插件共存时仍有键冲突风险：
 
 ```csharp
-InfrastructureBootstrapper.Init(new[] { typeof(Startup).Assembly });
+// ★ 所有配置项必须在 Init 之前设置
 InfrastructureConfiguration.CustomCacheKeyPrefix = "MY_PLUGIN";
+InfrastructureBootstrapper.Init(new[] { typeof(Startup).Assembly });
 ```
 
 ## 文档
 
-- [架构分析报告（23 图）](docs/index.html)
+- [架构分析报告（25 图）](docs/index.html)
 - [三大能力评估](docs/capability-assessment.md)
 - [发版改造清单](docs/nuget-release-plan.md)
 - [示例代码](samples/)

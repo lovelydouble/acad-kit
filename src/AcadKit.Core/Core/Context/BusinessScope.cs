@@ -67,6 +67,11 @@ namespace AcadKit.Core
         {
             if (db == null) throw new ArgumentNullException(nameof(db));
 
+            // ★ 嵌套诊断：BusinessScope 不支持嵌套，Nested 时两个 StartUndoMark 会叠加，
+            // 撤销分组语义不可靠。仅告警不抛异常，避免破坏公开语义。
+            if (OperationScope.IsActive(db))
+                FrameworkLogger.Log("[BusinessScope] 检测到嵌套启动，撤销分组可能不可靠；请串行使用各 BusinessScope。");
+
             // ★ 命令外自动加文档锁（命令内已有命令自带文档锁，无需重复加锁）
             var scope = new BusinessScope(db, TryLockDocument(db));
             OperationScope.Enter(db);
@@ -124,9 +129,11 @@ namespace AcadKit.Core
                     comDoc.StartUndoMark();
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // COM 不可用时静默降级（如非交互式会话）
+                // COM 不可用时降级（如非交互式会话），但必须告警：
+                // 撤销标记未建立意味着本次写入落在撤销步外，UNDO 无法回滚。
+                FrameworkLogger.Log($"[BusinessScope] StartUndoMark 失败，撤销分组失效: {ex.Message}");
             }
         }
 
@@ -141,9 +148,9 @@ namespace AcadKit.Core
                     comDoc.EndUndoMark();
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // COM 不可用时静默降级
+                FrameworkLogger.Log($"[BusinessScope] EndUndoMark 失败，撤销分组可能残留: {ex.Message}");
             }
         }
     }

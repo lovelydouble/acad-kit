@@ -14,7 +14,7 @@
 
 这三个问题彼此纠缠，几乎每个有点规模的插件都要各自造一遍轮子。AcadKit 就是把这三套轮子收敛成的一个统一基础设施框架——可以粗略理解为 **"AutoCAD 插件界的 ASP.NET Core"**：事件总线 + 中间件管线 + 多级缓存 + 生命周期管理 + 约定式装配。
 
-框架已在实际生产项目（电缆敷设设计插件）中打磨验证，代码约 19,000 行，现已按三包结构开源：
+框架已在实际生产项目（电缆敷设设计插件）中打磨验证，当前 `src/` 下 55 个源文件 / 17,916 行，按三包结构组织（源码见仓库；NuGet 发布尚未执行，详见发版清单）：
 
 | NuGet 包            | 内容                                  | 适用场景       |
 | ------------------ | ----------------------------------- | ---------- |
@@ -58,12 +58,12 @@
 
 ```
 文档 A 打开   → 注册 (0x1F3A0000, gen=1)
-文档 A 关闭   → 注销，但保留"墓碑"：0x1F3A0000 → gen=2
-文档 B 打开   → 若指针复用 0x1F3A0000，检测到世代号不符
-              → 识别为"新文档"，建立 (0x1F3A0000, gen=2) 全新上下文
+文档 A 关闭   → 移除指针映射，但保留"墓碑"：0x1F3A0000 → gen=2
+文档 B 打开   → 指针复用 0x1F3A0000，创建事件再 +1 → gen=3
+              → 残留 CacheEntry(gen=1) 三重校验失败，不会命中
 ```
 
-所有内部容器（缓存、合并缓冲、会话）都以 `(IntPtr, Generation)` 复合键分桶。即使指针复用，旧世代的数据也永远不会被新文档读到——ABA 问题从根上被封死。同时 `DocumentToBeDestroyed` 时做完整清理，不会内存泄漏。
+内部容器以 `IntPtr` 为第一维键（`ConcurrentDictionary<IntPtr, CacheEntry<T>>` 等），世代号作为条目校验条件而非复合键的一部分：`entry.Generation == 当前世代 && !entry.IsStale` 才允许命中。即使指针复用，旧世代的数据也永远不会被新文档读到。`DocumentToBeDestroyed` 时还会做对称清理（上下文、合并缓冲、中间件静态集合）。
 
 ## 四、事件风暴治理：合并，而不是限流
 
@@ -142,7 +142,7 @@ DiscardPendingChanges（丢弃挂起变更）→ Invalidate（标脏全部缓存
 {前缀}_XREC_EXT_{key}        XRecord 直存 · 实体级
 ```
 
-默认前缀 `ACADKIT`，可通过 `InfrastructureConfiguration.CustomCacheKeyPrefix` 自定义。读取时带**裸键回退**（先查前缀键、未命中查裸键），老图纸数据无缝兼容；删除时先前缀后裸键。`ClearAllData` 这类清空操作默认只清本前缀的键，不会误伤同图其他插件的数据。
+默认前缀 `ACADKIT`，可通过 `InfrastructureConfiguration.CustomCacheKeyPrefix` 自定义。裸键 / 旧前缀回退**只在 `CadTools.XRecord` 直存读取路径**生效（先查前缀键、未命中再查裸键与 `LegacyCacheKeyPrefix`），写入永远写新前缀；`NodCache`、`EntityCache`、`RuntimeCache` 不提供旧键回退。`ClearAllData` 默认只清本前缀的键，不会误伤同图其他插件的数据。
 
 多插件共存的另一个关键修复是**增量装配**：进程级组件（事件订阅、中间件链）只装配一次，但每个插件各自调用 `Init()` 时，其程序集的模块和数据模型会增量并入——不存在"第二个插件的模块静默丢失"的陷阱。
 
@@ -154,15 +154,25 @@ DiscardPendingChanges（丢弃挂起变更）→ Invalidate（标脏全部缓存
 Install-Package AcadKit
 ```
 
-**2. 一行初始化**（插件入口）：
+**2. 初始化**（先设唯一前缀，再传入包含模型/模块的程序集；仓库示例见 `samples` 的 `InfrastructureInitializer.cs`）：
 
 ```csharp
 public class Startup : IExtensionApplication
 {
-    public void Initialize() => InfrastructureBootstrapper.Init();
-    public void Terminate()  => InfrastructureBootstrapper.Terminate();
+    public void Initialize()
+    {
+        InfrastructureConfiguration.CustomCacheKeyPrefix = "MY_PLUGIN";
+        InfrastructureBootstrapper.Init(new[]
+        {
+            typeof(CableDto).Assembly,     // 示意：数据模型层
+            typeof(CableModule).Assembly   // 示意：业务模块层
+        });
+    }
+    public void Terminate() => InfrastructureBootstrapper.Terminate();
 }
 ```
+
+> 下文 `CableDto` / `CableModule` 是示意类名；仓库示例中对应 `DemoDto` / `DemoEvent`、`SimpleDemoEvent`。
 
 **3. 声明数据模型**（DTO 打特性，自动纳入缓存失效管理）：
 
@@ -183,15 +193,14 @@ public class CableModule : ModuleEventBase
 {
     public override int Order => 10;
 
-    protected override bool OnObjectModified(EventContext ctx)
+    protected override void OnObjectModified(Database db, ObjectModifiedArgs args)
     {
-        // 命令结束时收到合并后的修改通知
-        return true;
+        // 实体修改事件已按文档隔离、按命令边界合并；中间事件只采集、不写库
     }
 }
 ```
 
-**5. 读写业务数据**（三级缓存编排：内存缓存 → 实体扩展字典 → NOD，写路径"更新缓存 + 同步 Flush"）：
+**5. 读写业务数据**（示例门面 `RuntimeCacheService<TDto,TModel>`：内存 Model 缓存 → DTO 缓存（NOD / 实体扩展字典）→ 图纸存储；写路径"更新缓存 + 同步 Flush"）：
 
 ```csharp
 [CommandMethod("SAVE_CABLE")]
@@ -211,7 +220,7 @@ public void SaveCable()
 
 仓库随附一套完整的架构文档（`docs/` 目录）：
 
-- **架构分析报告**：23 张原创架构图（分层图、类图、时序图、数据流图、部署图、状态机等），覆盖每个子系统的设计细节；
+- **架构分析报告**：25 张原创架构图（分层图、类图、时序图、数据流图、部署图、状态机等），覆盖每个子系统的设计细节；
 - **三大能力评估**：逐项源码证据的能力核证（多文档隔离 4.5/5、事件治理 4/5、撤销一致性 3.5/5，失分项也如实列出）；
 - **可运行示例**（`samples/` 目录）：AutoMapper 实体↔DTO（HandleId 解耦）双向映射、RuntimeCacheService 三级缓存读写、四种撤销形态（单步/多步/循环交互/命令外）的完整命令示例。
 
@@ -223,7 +232,7 @@ AcadKit 的设计哲学可以归纳为三句话：
 2. **限制如实写进文档**——COM 撤销标记的 REDO 缺陷、多插件前缀约定，每个坑都标明边界并给出绕行方案，而不是假装不存在；
 3. **业务代码应该只剩业务**——事件治理、文档隔离、撤销一致这些"基础设施焦虑"，应该像 ASP.NET Core 的 Kestrel 一样，装好就在，不用就想不起来它。
 
-如果你也在做 AutoCAD 二次开发，欢迎试用、提 Issue。框架 MIT 协议开源，NuGet 搜索 `AcadKit` 即可。
+如果你也在做 AutoCAD 二次开发，欢迎试用、提 Issue。框架采用 MIT 协议；当前以源码形式提供，NuGet 包发布尚在准备中（发版进度见 `docs/nuget-release-plan.md`）。
 
 ---
 

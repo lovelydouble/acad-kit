@@ -67,6 +67,7 @@ namespace XX.CADPlugs.Modules
 
             // 2. 组装内存模型（运行期强引用实体）
             DemoModel model;
+            long blockRefHandleValue;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 var blockRef = tr.GetObject(per.ObjectId, OpenMode.ForRead) as BlockReference;
@@ -75,6 +76,9 @@ namespace XX.CADPlugs.Modules
                     ed.WriteMessage("\n[Demo] 所选对象不是块参照。");
                     return;
                 }
+                // ★ 在事务内取出 Handle 值：事务 Dispose 后 blockRef 为悬空对象，
+                //   不能在事务外再访问 model.BlockRef.Handle。
+                blockRefHandleValue = blockRef.Handle.Value;
                 model = new DemoModel { Name = "DemoBlock", BlockRef = blockRef };
                 tr.Commit();
             }
@@ -85,7 +89,7 @@ namespace XX.CADPlugs.Modules
                 (m, d) => m.MapTo<DemoModel, DemoDto>());
 
             ed.WriteMessage("\n[Demo] 已保存到 NOD: key={0}, Name={1}, BlockRefHandle={2}",
-                DemoKey, model.Name, model.BlockRef.Handle.Value);
+                DemoKey, model.Name, blockRefHandleValue);
         }
 
         /// <summary>

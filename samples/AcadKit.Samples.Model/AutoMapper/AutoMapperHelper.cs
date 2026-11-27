@@ -13,6 +13,20 @@ namespace XX.CADPlugs.Model
     public static class AutoMapperHelper
     {
         /// <summary>
+        /// 全局唯一映射配置。
+        /// <para>映射由 <see cref="AutoMapperProfile"/> 定义；此前每次调用都新建 MapperConfiguration 并在
+        /// Profile 之后再次 CreateMap&lt;TSource,TDestination&gt;，与 Profile 中已注册的 DemoModel↔DemoDto
+        /// 冲突，抛 DuplicateTypeMapConfigurationException。改为静态单例且移除重复注册。</para>
+        /// </summary>
+        private static readonly MapperConfiguration _config = new MapperConfiguration(cfg =>
+        {
+            cfg.AddProfile<AutoMapperProfile>();
+            CreateMaps(cfg);
+        });
+
+        private static readonly IMapper _mapper = _config.CreateMapper();
+
+        /// <summary>
         ///  类型映射,默认字段名字一一对应
         /// </summary>
         /// <typeparam name="TDestination">转化之后的实体</typeparam>
@@ -27,18 +41,7 @@ namespace XX.CADPlugs.Model
             {
                 return default(TDestination);
             }
-            //创建映射关系
-            //var config = new MapperConfiguration(cfg => cfg.CreateMap<TSource, TDestination>());
-            var config = new MapperConfiguration(cfg =>
-            {
-                AddProfiles(cfg);
-                CreateMaps(cfg);
-                cfg.CreateMap<TSource, TDestination>();
-            });
-            //基于config生成mapper
-            var mapper = config.CreateMapper();
-            //执行转换
-            return mapper.Map<TDestination>(source);
+            return _mapper.Map<TDestination>(source);
         }
 
         /// <summary>
@@ -58,31 +61,12 @@ namespace XX.CADPlugs.Model
             }
             try
             {
-                //var config = new MapperConfiguration(cfg => cfg.CreateMap<TSource, TDestination>());
-                var config = new MapperConfiguration(cfg =>
-                {
-                    AddProfiles(cfg);
-                    CreateMaps(cfg);
-                    cfg.CreateMap<TSource, TDestination>().ValidateMemberList(MemberList.Destination);
-                });
-
-                //基于config生成mapper
-                var mapper = config.CreateMapper();
-                //执行转换
-                return mapper.Map<List<TDestination>>(source);
+                return _mapper.Map<List<TDestination>>(source);
             }
-            catch (AutoMapperMappingException ex)
+            catch (AutoMapperMappingException)
             {
-                throw ex;
+                throw;
             }
-
-
-        }
-
-
-        private static void AddProfiles(IMapperConfigurationExpression cfg)
-        {
-            cfg.AddProfile<AutoMapperProfile>();
         }
 
         private static void CreateMaps(IMapperConfigurationExpression cfg)

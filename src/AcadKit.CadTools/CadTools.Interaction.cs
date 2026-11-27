@@ -311,12 +311,15 @@ namespace AcadKit.CadTools
 
         #region 聚焦与缩放（对应老 BaseTool「聚焦」）
 
+        /// <summary>聚焦缩放的默认比例系数（两个 ZoomEntity 重载共用，避免默认值不一致）</summary>
+        private const decimal DefaultZoomScaleFactor = 30000;
+
         /// <summary>
         /// 聚焦指定位置（异步发送 zoom 命令）。
         /// </summary>
         /// <param name="zoomCenter">聚焦中心点</param>
         /// <param name="scaleFactor">比例系数</param>
-        public static void ZoomEntity(Point3d zoomCenter, decimal scaleFactor = 30000)
+        public static void ZoomEntity(Point3d zoomCenter, decimal scaleFactor = DefaultZoomScaleFactor)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null)
@@ -333,7 +336,7 @@ namespace AcadKit.CadTools
         /// </summary>
         /// <param name="zoomCenterStr">聚焦中心点坐标字符串</param>
         /// <param name="scaleFactor">比例系数</param>
-        public static void ZoomEntity(string zoomCenterStr, decimal scaleFactor = 50000)
+        public static void ZoomEntity(string zoomCenterStr, decimal scaleFactor = DefaultZoomScaleFactor)
         {
             Document doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null)
@@ -418,7 +421,8 @@ namespace AcadKit.CadTools
                 int height = (int)Math.Round(maxPt.Y - minPt.Y) * 2;
                 string sCmd = "._zoom _c " + center.X + "," + center.Y + " " + height / 2;
                 SendStringToExecute(sCmd + "\n");
-                SendStringToExecute(sCmd + "_e\n", false);
+                // ★ sCmd 末尾是数字，必须补空格分隔 "_e"，否则被解析为单一 token。
+                SendStringToExecute(sCmd + " _e\n", false);
             }
         }
 

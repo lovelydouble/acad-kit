@@ -291,18 +291,20 @@ namespace AcadKit.CadTools
             return new Line(startpoint, endpoint);
         }
 
-        /// <summary>判断两条直线是否平行（共面）。</summary>
+        /// <summary>判断两条直线是否平行（含反向平行）。</summary>
         /// <param name="line1">直线 1</param>
         /// <param name="line2">直线 2</param>
-        /// <returns>是否平行</returns>
+        /// <returns>方向向量是否平行</returns>
         public static bool Parallel(Line line1, Line line2)
         {
             if (line1 == null || line2 == null)
                 return false;
-            Plane plane;
-            LineSegment3d l1 = new LineSegment3d(line1.StartPoint, line1.EndPoint);
-            LineSegment3d l2 = new LineSegment3d(line2.StartPoint, line2.EndPoint);
-            return l1.IsCoplanarWith(l2, out plane);
+            // ★ 原实现用 IsCoplanarWith 判断平行：相交但不平行的两条线也共面，会误报。
+            // 平行应比较方向向量（IsParallelTo 兼容反向平行）。
+            Vector3d d1 = line1.EndPoint - line1.StartPoint;
+            Vector3d d2 = line2.EndPoint - line2.StartPoint;
+            if (d1.IsZeroLength() || d2.IsZeroLength()) return false;
+            return d1.IsParallelTo(d2);
         }
 
         /// <summary>绘制圆。</summary>
@@ -1103,7 +1105,11 @@ namespace AcadKit.CadTools
                 }
                 catch (System.Exception)
                 {
-                    validOrError = true;
+                    // ★ 异常=未成功：必须与成功分支取不同值。
+                    // 旧代码在此也置 true，导致 result=false（按注释即"找到有效实体"），
+                    // 但 entity 仍为 null，自相矛盾。
+                    entity = null;
+                    validOrError = false;
                 }
                 return null;
             });

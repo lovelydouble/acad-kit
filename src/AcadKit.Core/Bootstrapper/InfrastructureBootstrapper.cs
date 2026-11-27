@@ -64,6 +64,34 @@ namespace AcadKit.Bootstrapper
         /// <summary>已扫描注册过的程序集（防止重复 Init 时模块被重复注册）</summary>
         private static readonly HashSet<Assembly> _scannedAssemblies = new HashSet<Assembly>();
 
+        /// <summary>
+        /// 活跃客户端计数：按"引入新程序集的 Init 调用"累计。
+        /// 多插件共存时，只有最后一个插件 Terminate 才真正执行全局清理，
+        /// 避免任一插件退出就把其它插件的事件订阅/中间件全部清空。
+        /// 注意：API 不含插件身份，计数按 Init 次数配对；同一插件重复 Init 同一程序集不会重复计数。
+        /// </summary>
+        private static int _activeClients = 0;
+
+        /// <summary>单步初始化容错：任一步失败只记日志，不影响其余步骤装配。</summary>
+        private static void SafeInitStep(string name, Action step)
+        {
+            try { step(); }
+            catch (Exception ex)
+            {
+                FrameworkLogger.Log($"[Infrastructure] 初始化步骤「{name}」失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>单步清理容错：任一步失败只记日志，不阻断后续清理。</summary>
+        private static void SafeTermStep(string name, Action step)
+        {
+            try { step(); }
+            catch (Exception ex)
+            {
+                FrameworkLogger.Log($"[Infrastructure] 清理步骤「{name}」失败: {ex.Message}");
+            }
+        }
+
         /// <summary>使用调用程序集初始化（简化用法）</summary>
         public static void Init() => Init(Assembly.GetCallingAssembly());
 
@@ -106,13 +134,17 @@ namespace AcadKit.Bootstrapper
                 // ============================================================
                 if (!_isInitialized)
                 {
+                    // ★ 进程级装配的每一步独立容错：任一步失败不影响其余步骤。
+                    // 原实现仅第7步有 try/catch，任一步抛错即中断整个 Init，
+                    // 与"任一组件失败不影响整体启动"的注释矛盾。
+
                     // ---- 第1步：初始化 DatabaseRegistry ----
                     // 必须在任何 CacheManager 使用前初始化，建立指针→世代号映射
-                    DatabaseRegistry.Initialize();
+                    SafeInitStep("DatabaseRegistry.Initialize", () => DatabaseRegistry.Initialize());
 
                     // ---- 第2步：捕获主线程上下文 ----
                     // 使用 Control.Invoke 方式，不依赖 SynchronizationContext
-                    MainThreadContext.Capture();
+                    SafeInitStep("MainThreadContext.Capture", () => MainThreadContext.Capture());
 
                     // ---- 第3步：配置 EventHub 事件订阅（按 文档→命令→数据库 顺序） ----
                     // ★ 所有事件均固定为"立即直投"（一致性契约，见 SubscriptionConfig）：
@@ -121,48 +153,57 @@ namespace AcadKit.Bootstrapper
                     //   风暴削峰由"命令边界合并（CoalescingBuffer）"承担，而非投递端限流。
                     //   此处只登记事件类型（幂等）；执行顺序由 EventPipeline 与 ModuleEventBase.Order 决定。
 
-                    // ----- 文档级事件 -----
-                    EventHub.Instance.Subscribe(CadEventType.DocumentCreated);
-                    EventHub.Instance.Subscribe(CadEventType.DocumentActivated);
-                    EventHub.Instance.Subscribe(CadEventType.DocumentToBeDestroyed);
+                    SafeInitStep("EventHub.Subscribe", () =>
+                    {
+                        // ----- 文档级事件 -----
+                        EventHub.Instance.Subscribe(CadEventType.DocumentCreated);
+                        EventHub.Instance.Subscribe(CadEventType.DocumentActivated);
+                        EventHub.Instance.Subscribe(CadEventType.DocumentToBeDestroyed);
 
-                    // ----- 命令级事件 -----
-                    EventHub.Instance.Subscribe(CadEventType.CommandWillStart);
-                    EventHub.Instance.Subscribe(CadEventType.CommandEnded);
+                        // ----- 命令级事件 -----
+                        EventHub.Instance.Subscribe(CadEventType.CommandWillStart);
+                        EventHub.Instance.Subscribe(CadEventType.CommandEnded);
 
-                    // ----- 数据库级事件 -----
-                    EventHub.Instance.Subscribe(CadEventType.ObjectOpenedForModify);
-                    EventHub.Instance.Subscribe(CadEventType.ObjectErased);
-                    EventHub.Instance.Subscribe(CadEventType.ObjectAppended);
-                    EventHub.Instance.Subscribe(CadEventType.ObjectModified);
+                        // ----- 数据库级事件 -----
+                        EventHub.Instance.Subscribe(CadEventType.ObjectOpenedForModify);
+                        EventHub.Instance.Subscribe(CadEventType.ObjectErased);
+                        EventHub.Instance.Subscribe(CadEventType.ObjectAppended);
+                        EventHub.Instance.Subscribe(CadEventType.ObjectModified);
 
-                    // BeginSave：保存前需要立即刷写脏数据
-                    EventHub.Instance.Subscribe(CadEventType.BeginSave);
+                        // BeginSave：保存前需要立即刷写脏数据
+                        EventHub.Instance.Subscribe(CadEventType.BeginSave);
+                    });
 
                     // ---- 第4步：注册默认中间件链 ----
                     // 执行顺序：操作作用域 → 性能监控 → 缓存失效（含 Undo/Redo） → 审计日志
                     // OperationScopeMiddleware 必须最外层，确保作用域覆盖所有模块处理
-                    var pipeline = EventPipeline.Instance;
-                    pipeline
-                        .UseMiddleware(new OperationScopeMiddleware())
-                        .UseMiddleware(new PerformanceMonitorMiddleware())
-                        .UseMiddleware(new CacheInvalidationMiddleware())
-                        .UseMiddleware(new AuditLogMiddleware());
+                    SafeInitStep("EventPipeline 中间件注册", () =>
+                    {
+                        var pipeline = EventPipeline.Instance;
+                        pipeline
+                            .UseMiddleware(new OperationScopeMiddleware())
+                            .UseMiddleware(new PerformanceMonitorMiddleware())
+                            .UseMiddleware(new CacheInvalidationMiddleware())
+                            .UseMiddleware(new AuditLogMiddleware());
+                    });
 
                     // ---- 第5步：订阅应用退出事件 ----
-                    Application.BeginQuit += OnBeginQuit;
+                    SafeInitStep("Application.BeginQuit", () => Application.BeginQuit += OnBeginQuit);
 
                     // ---- 第6步：挂载文档生命周期事件 ----
-                    var dm = Application.DocumentManager;
-                    dm.DocumentCreated += OnDocumentCreated;
-                    dm.DocumentToBeDestroyed += OnDocumentToBeDestroyed;
-
-                    // 为当前已打开的文档挂载 BeginSave 事件
-                    foreach (Document doc in dm)
+                    SafeInitStep("文档生命周期事件", () =>
                     {
-                        if (doc?.Database != null && !doc.Database.IsDisposed)
-                            doc.Database.BeginSave += OnDatabaseBeginSave;
-                    }
+                        var dm = Application.DocumentManager;
+                        dm.DocumentCreated += OnDocumentCreated;
+                        dm.DocumentToBeDestroyed += OnDocumentToBeDestroyed;
+
+                        // 为当前已打开的文档挂载 BeginSave 事件
+                        foreach (Document doc in dm)
+                        {
+                            if (doc?.Database != null && !doc.Database.IsDisposed)
+                                doc.Database.BeginSave += OnDatabaseBeginSave;
+                        }
+                    });
 
                     // ---- 第7步：启动后同步缓存状态 ----
                     try
@@ -196,6 +237,8 @@ namespace AcadKit.Bootstrapper
                 if (newAssemblies.Count > 0)
                 {
                     AutoRegisterComponents(newAssemblies);
+                    // 首次引入新程序集时计为一个活跃客户端（多插件共存时每个插件各计一个）
+                    _activeClients++;
                     FrameworkLogger.Log($"[Infrastructure] 增量注册 {newAssemblies.Count} 个程序集，累计已注册 {_scannedAssemblies.Count} 个。");
                 }
                 else
@@ -227,55 +270,66 @@ namespace AcadKit.Bootstrapper
             lock (_lockObj)
             {
                 if (!_isInitialized) return;
-                try
-                {
-                    // 1. 取消应用级事件
-                    Application.BeginQuit -= OnBeginQuit;
 
-                    // 2. 取消文档管理器级事件
+                // 引用计数：多插件共存时，只有最后一个退出的客户端才执行全局清理。
+                // 任一插件退出就全局清空，会让仍在运行的其它插件失去事件订阅/中间件/缓存。
+                if (_activeClients > 1)
+                {
+                    _activeClients--;
+                    FrameworkLogger.Log($"[Infrastructure] 客户端退出（剩余 {_activeClients} 个），保留进程级组件。");
+                    return;
+                }
+
+                // ★ 9 步各自独立容错：原实现包在一个 try 中，任一步抛错将跳过后续
+                // 全部清理，但 finally 仍复位状态位 → 下次 Init 重复挂载。
+                // 现改为每步单独 try/catch，保证清理动作全部得到执行。
+
+                // 1. 取消应用级事件
+                SafeTermStep("取消 BeginQuit", () => Application.BeginQuit -= OnBeginQuit);
+
+                // 2. 取消文档管理器级事件
+                SafeTermStep("取消文档生命周期事件", () =>
+                {
                     var dm = Application.DocumentManager;
                     dm.DocumentCreated -= OnDocumentCreated;
                     dm.DocumentToBeDestroyed -= OnDocumentToBeDestroyed;
+                });
 
-                    // 3. 移除所有文档的 BeginSave 订阅
-                    foreach (Document doc in dm)
+                // 3. 移除所有文档的 BeginSave 订阅
+                SafeTermStep("移除 BeginSave", () =>
+                {
+                    foreach (Document doc in Application.DocumentManager)
                     {
                         if (doc?.Database != null && !doc.Database.IsDisposed)
-                        {
-                            try { doc.Database.BeginSave -= OnDatabaseBeginSave; } catch { }
-                        }
+                            doc.Database.BeginSave -= OnDatabaseBeginSave;
                     }
+                });
 
-                    // 4. 关闭 DatabaseRegistry
-                    DatabaseRegistry.Shutdown();
+                // 4. 关闭 DatabaseRegistry
+                SafeTermStep("DatabaseRegistry.Shutdown", () => DatabaseRegistry.Shutdown());
 
-                    // 5. 重置 EventHub
-                    EventHub.Reset();
+                // 5. 重置 EventHub
+                SafeTermStep("EventHub.Reset", () => EventHub.Reset());
 
-                    // 6. 清除缓存门面
-                    CacheInvalidatorFacade.Clear();
+                // 6. 清除缓存门面
+                SafeTermStep("CacheInvalidatorFacade.Clear", () => CacheInvalidatorFacade.Clear());
 
-                    // 7. 清除管道
-                    EventPipeline.Instance.Clear();
+                // 7. 清除管道（先退订中间件挂的 Application.Idle，再清管道）
+                SafeTermStep("CacheInvalidationMiddleware.Shutdown", () => CacheInvalidationMiddleware.Shutdown());
+                SafeTermStep("EventPipeline.Clear", () => EventPipeline.Instance.Clear());
 
-                    // 8. 清理运行时缓存
-                    RuntimeCacheManager.ClearAll();
+                // 8. 清理运行时缓存
+                SafeTermStep("RuntimeCacheManager.ClearAll", () => RuntimeCacheManager.ClearAll());
 
-                    // 9. ★★★ 清理所有操作会话 ★★★
-                    OperationSessionManager.ClearAll();
+                // 9. ★★★ 清理所有操作会话 ★★★
+                SafeTermStep("OperationSessionManager.ClearAll", () => OperationSessionManager.ClearAll());
 
-                    FrameworkLogger.Log("[Infrastructure] Bootstrapper terminated.");
-                }
-                catch (Exception ex)
-                {
-                    FrameworkLogger.Log($"[Infrastructure] Terminate error: {ex.Message}");
-                }
-                finally
-                {
-                    // 清空已扫描记录：Terminate 后再 Init 需要重新扫描注册（热重载语义）
-                    _scannedAssemblies.Clear();
-                    _isInitialized = false;
-                }
+                FrameworkLogger.Log("[Infrastructure] Bootstrapper terminated.");
+
+                // 清空已扫描记录：Terminate 后再 Init 需要重新扫描注册（热重载语义）
+                _scannedAssemblies.Clear();
+                _activeClients = 0;
+                _isInitialized = false;
             }
         }
 
@@ -303,6 +357,10 @@ namespace AcadKit.Bootstrapper
 
             // 双重保障：文档销毁时清理操作会话
             try { OperationSessionManager.EndSession(doc.Database); } catch { }
+
+            // 清理缓存失效中间件中按 Database 持有的静态集合，防止命令被取消时残留的
+            // CommandContext / pendingInvalidation 让已销毁文档无法被 GC。
+            try { CacheInvalidationMiddleware.CleanupDocument(doc.Database); } catch { }
         }
 
         /// <summary>应用退出时触发：不强制刷写数据，由用户保存操作驱动持久化</summary>
@@ -361,6 +419,16 @@ namespace AcadKit.Bootstrapper
                             var method = typeof(CacheInvalidatorFacade).GetMethod("Register");
                             var generic = method?.MakeGenericMethod(type);
                             generic?.Invoke(null, null);
+
+                            // ★ 读取特性实例：Prewarm=true 时按类型预热，避免该选项成为死配置。
+                            var attr = type.GetCustomAttribute<AutoRegisterDataModelAttribute>(false);
+                            if (attr != null && attr.Prewarm)
+                            {
+                                var refresh = typeof(CacheInvalidatorFacade).GetMethod("RefreshFor");
+                                refresh?.MakeGenericMethod(type)?.Invoke(null, null);
+                                FrameworkLogger.Log($"[AutoRegister] DataModel 预热: {type.FullName}");
+                            }
+
                             FrameworkLogger.Log($"[AutoRegister] DataModel: {type.FullName}");
                             totalDataModels++;
                         }

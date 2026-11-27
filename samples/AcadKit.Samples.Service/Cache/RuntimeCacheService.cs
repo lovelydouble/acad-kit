@@ -169,25 +169,6 @@ namespace XX.CADPlugs.Service.Cache
         }
 
         /// <summary>
-        /// 安全获取实体（事务只读）
-        /// </summary>
-        private static Entity GetEntitySafe(ObjectId id)
-        {
-            if (id.IsNull || id.IsErased) return null;
-            try
-            {
-                using (var tr = id.Database.TransactionManager.StartOpenCloseTransaction())
-                {
-                    return tr.GetObject(id, OpenMode.ForRead) as Entity;
-                }
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        /// <summary>
         /// 安全获取实体（事务写入）
         /// </summary>
         private static Entity GetEntityForWrite(ObjectId id, out Transaction tr)
@@ -263,16 +244,10 @@ namespace XX.CADPlugs.Service.Cache
             TModel model;
             try
             {
-                if (convertDtoToModel != null)
-                {
-                    // 用户自定义委托，由调用方保证事务
-                    model = convertDtoToModel(dto, db);
-                }
-                else
-                {
-                    // ★ 使用事务包裹 MapTo
-                    model = ConvertInTransaction(db, () => dto.MapTo<TDto, TModel>());
-                }
+                // ★ 统一在事务内执行转换：自定义委托内部同样可能通过 Handle 解析实体
+                // （示例 SaveDemo 传入的委托即调用 MapTo，依赖活动事务），此前只有默认路径被包裹。
+                model = ConvertInTransaction(db, () =>
+                    convertDtoToModel != null ? convertDtoToModel(dto, db) : dto.MapTo<TDto, TModel>());
             }
             catch (Exception ex)
             {
@@ -352,16 +327,9 @@ namespace XX.CADPlugs.Service.Cache
             TDto dto;
             try
             {
-                if (convertModelToDto != null)
-                {
-                    // 用户自定义委托，由调用方保证事务
-                    dto = convertModelToDto(model, db);
-                }
-                else
-                {
-                    // ★ 使用事务包裹 MapTo
-                    dto = ConvertInTransaction(db, () => model.MapTo<TModel, TDto>());
-                }
+                // ★ 统一事务包裹：自定义委托内部可能通过 Handle 解析实体，与默认路径一致
+                dto = ConvertInTransaction(db, () =>
+                    convertModelToDto != null ? convertModelToDto(model, db) : model.MapTo<TModel, TDto>());
             }
             catch (Exception ex)
             {
@@ -463,16 +431,11 @@ namespace XX.CADPlugs.Service.Cache
             List<TModel> models;
             try
             {
-                if (convertDtoToModel != null)
-                {
-                    // 用户自定义委托，由调用方保证事务
-                    models = dtos.Select(d => convertDtoToModel(d, db)).ToList();
-                }
-                else
-                {
-                    // ★ 使用事务包裹 MapToList
-                    models = ConvertInTransaction(db, () => dtos.MapToList<TDto, TModel>().ToList());
-                }
+                // ★ 统一事务包裹：自定义委托内部可能通过 Handle 解析实体
+                models = ConvertInTransaction(db, () =>
+                    convertDtoToModel != null
+                        ? dtos.Select(d => convertDtoToModel(d, db)).ToList()
+                        : dtos.MapToList<TDto, TModel>().ToList());
             }
             catch (Exception ex)
             {
@@ -555,16 +518,11 @@ namespace XX.CADPlugs.Service.Cache
             List<TDto> dtos;
             try
             {
-                if (convertModelToDto != null)
-                {
-                    // 用户自定义委托，由调用方保证事务
-                    dtos = models.Select(m => convertModelToDto(m, db)).ToList();
-                }
-                else
-                {
-                    // ★ 使用事务包裹 MapToList
-                    dtos = ConvertInTransaction(db, () => models.MapToList<TModel, TDto>().ToList());
-                }
+                // ★ 统一事务包裹：自定义委托内部可能通过 Handle 解析实体
+                dtos = ConvertInTransaction(db, () =>
+                    convertModelToDto != null
+                        ? models.Select(m => convertModelToDto(m, db)).ToList()
+                        : models.MapToList<TModel, TDto>().ToList());
             }
             catch (Exception ex)
             {
@@ -624,6 +582,11 @@ namespace XX.CADPlugs.Service.Cache
             // ★ 同步刷写，确保 NOD 实际被清空（不依赖防抖定时器）
             try { NodCache.Flush<List<TDto>>(db, key); }
             catch (Exception ex) { Debug.WriteLine($"[RuntimeCacheService] NodCache 清空同步刷写失败: {ex.Message}"); }
+
+            // ★ 单类型内存缓存也需失效：SaveSingle 写入的是 CacheManager<TDto>，
+            //   上面只处理了 List<TDto>，不清会导致清空后 GetSingle 仍读到旧值。
+            try { NodCache.Invalidate<TDto>(db, key); }
+            catch (Exception ex) { Debug.WriteLine($"[RuntimeCacheService] NodCache 单类型失效失败: {ex.Message}"); }
         }
 
         /// <summary>
@@ -928,25 +891,19 @@ namespace XX.CADPlugs.Service.Cache
                 Debug.WriteLine($"[RuntimeCacheService] RuntimeCache 读取失败: {ex.Message}");
             }
 
-            // 2. 从 EntityCache 加载 DTO（内部事务完成）
+            // 2. 从 EntityCache 加载 DTO
+            // ★ 直接用 ObjectId 重载：它内部开事务取实体，避免 GetEntitySafe 返回
+            //   已随 OpenCloseTransaction Dispose 的悬空 Entity。
             TDto dto;
-            Entity entity = null;
             try
             {
-                entity = GetEntitySafe(id);
-                if (entity == null) return default(TModel);
-
-                dto = EntityCache.GetData<TDto>(entity, key);
+                dto = EntityCache.GetData<TDto>(id, key);
                 //Debug.WriteLine($"[RuntimeCacheService] 从 EntityCache 读取单例: {entityKey}, 结果: {(dto == null ? "null" : "有数据")}");
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[RuntimeCacheService] EntityCache 读取失败: {ex.Message}");
                 return default(TModel);
-            }
-            finally
-            {
-                entity?.Dispose();
             }
 
             if (dto == null) return default(TModel);
@@ -1054,25 +1011,17 @@ namespace XX.CADPlugs.Service.Cache
                 Debug.WriteLine($"[RuntimeCacheService] RuntimeCache 读取失败: {ex.Message}");
             }
 
-            // 2. 从 EntityCache 加载
+            // 2. 从 EntityCache 加载（直接用 ObjectId 重载，避免悬空 Entity）
             List<TDto> dtos;
-            Entity entity = null;
             try
             {
-                entity = GetEntitySafe(id);
-                if (entity == null) return new List<TModel>();
-
-                dtos = EntityCache.GetData<List<TDto>>(entity, key);
+                dtos = EntityCache.GetData<List<TDto>>(id, key);
                 //Debug.WriteLine($"[RuntimeCacheService] 从 EntityCache 读取列表: {entityKey}, Count={dtos?.Count ?? 0}");
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[RuntimeCacheService] EntityCache 读取失败: {ex.Message}");
                 return new List<TModel>();
-            }
-            finally
-            {
-                entity?.Dispose();
             }
 
             if (dtos == null || dtos.Count == 0)
@@ -1209,18 +1158,12 @@ namespace XX.CADPlugs.Service.Cache
             }
             catch { }
 
-            Entity entity = null;
+            // ★ 直接用 ObjectId 重载，避免 GetEntitySafe 返回的悬空 Entity
             try
             {
-                entity = GetEntitySafe(id);
-                if (entity != null)
-                    return EntityCache.HasData(entity, key);
+                return EntityCache.HasData(id, key);
             }
             catch { }
-            finally
-            {
-                entity?.Dispose();
-            }
 
             return false;
         }

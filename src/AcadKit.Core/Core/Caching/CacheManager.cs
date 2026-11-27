@@ -298,25 +298,35 @@ namespace AcadKit.Core
                 return;
             }
 
-            // 原子更新缓存：新增或更新条目
-            container.Cache.AddOrUpdate(ptr,
-                addValueFactory: p =>
+            // 新增或更新条目。
+            // 不使用 AddOrUpdate 工厂：ConcurrentDictionary 在 CAS 竞争下可能多次调用
+            // addValueFactory，而工厂内含 AddLruNode 副作用 → 产生游离 LRU 节点，
+            // 造成链表与字典不一致。拆成 TryGetValue/TryAdd，副作用只在成功写入后执行一次。
+            if (!container.Cache.TryGetValue(ptr, out var existing))
+            {
+                int gen = DatabaseRegistry.GetCurrentGeneration(ptr);
+                var fresh = new CacheEntry<T>(newData, ptr, gen) { IsDirty = true };
+                if (container.Cache.TryAdd(ptr, fresh))
                 {
-                    // 新增条目：获取当前世代号，标记脏
-                    int gen = DatabaseRegistry.GetCurrentGeneration(p);
-                    var entry = new CacheEntry<T>(newData, p, gen) { IsDirty = true };
-                    AddLruNode(container, p, entry);
-                    return entry;
-                },
-                updateValueFactory: (p, old) =>
+                    AddLruNode(container, ptr, fresh);
+                }
+                else if (container.Cache.TryGetValue(ptr, out existing))
                 {
-                    // 更新条目：替换数据，保持脏标记，清除失效标记
-                    old.Data = newData;
-                    old.IsDirty = true;
-                    old.IsStale = false;
-                    UpdateLru(container, p);
-                    return old;
-                });
+                    // 竞争失败：另一线程已新增，转为更新路径
+                    existing.Data = newData;
+                    existing.IsDirty = true;
+                    existing.IsStale = false;
+                    UpdateLru(container, ptr);
+                }
+            }
+            else
+            {
+                // 更新条目：替换数据，保持脏标记，清除失效标记
+                existing.Data = newData;
+                existing.IsDirty = true;
+                existing.IsStale = false;
+                UpdateLru(container, ptr);
+            }
 
             // ★ 撤销作用域校验：发现"裸写 NOD"（无命令/作用域上下文）时记录日志
             if (!OperationScope.IsActive(db))
@@ -340,7 +350,15 @@ namespace AcadKit.Core
             var container = GetOrCreateContainer(userKey);
             if (!TryGetSafePointer(db, out IntPtr ptr)) return;
             if (container.Cache.TryGetValue(ptr, out var entry))
+            {
+                // 先保住未落盘数据：若直接置 IsStale，下次 GetData 验证失败会
+                // TryRemove 该条目并从 NOD 重载，内存中的脏数据被静默丢弃。
+                // Undo/Redo 路径会先调用 DiscardPendingChanges 清掉 IsDirty，
+                // 因此这里落盘不会把撤销中丢弃的数据写回 NOD。
+                if (entry.IsDirty)
+                    FlushContainer(container, db, ptr);
                 entry.IsStale = true;   // 标记失效，下次读取时重新加载
+            }
         }
 
         /// <summary>
@@ -353,7 +371,13 @@ namespace AcadKit.Core
             foreach (var kv in _containers)
             {
                 if (kv.Value.Cache.TryGetValue(ptr, out var entry))
+                {
+                    // 与 Invalidate 一致：先保住脏数据再失效，避免 GetData 静默丢弃。
+                    // Undo/Redo 调用链会先 DiscardPendingChanges，故不会误写回。
+                    if (entry.IsDirty)
+                        FlushContainer(kv.Value, db, ptr);
                     entry.IsStale = true;
+                }
             }
         }
 
@@ -616,17 +640,34 @@ namespace AcadKit.Core
                 int gen = DatabaseRegistry.GetCurrentGeneration(ptr);
                 var entry = new CacheEntry<T>(data, ptr, gen) { IsDirty = false, IsStale = false };
 
-                // 在 LRU 写锁保护下添加到缓存
+                // 在 LRU 写锁保护下添加到缓存。
+                // ★ 淘汰只在锁内摘除链表/字典节点，脏数据的 SaveToNod（AutoCAD 事务 I/O）
+                // 收集到列表后移到锁外执行，避免在写锁内做 I/O 阻塞整个容器、
+                // 以及事务回调重入同一 ReaderWriterLockSlim 造成死锁。
+                List<(IntPtr Ptr, Database Db, T Data)> pendingSaves = null;
                 container.LruLock.EnterWriteLock();
                 try
                 {
                     // 若缓存已满，淘汰最旧条目
-                    EvictIfNeeded(container);
+                    pendingSaves = EvictIfNeeded(container);
                     container.Cache[ptr] = entry;
                     var node = container.LruList.AddLast(ptr);
                     entry.LruNode = node;
                 }
                 finally { container.LruLock.ExitWriteLock(); }
+
+                // 写锁外落盘被淘汰的脏数据
+                if (pendingSaves != null)
+                {
+                    foreach (var item in pendingSaves)
+                    {
+                        try { SaveToNod(container, item.Db, item.Data); }
+                        catch (Exception ex)
+                        {
+                            FrameworkLogger.Log($"[CacheManager<{typeof(T).Name}>] 淘汰保存失败，强制丢弃脏数据: {ex.Message}");
+                        }
+                    }
+                }
 
                 return data;
             }
@@ -634,11 +675,13 @@ namespace AcadKit.Core
         }
 
         /// <summary>
-        /// 淘汰最久未使用的条目（保进程舍数据策略）。
+        /// 淘汰最久未使用的条目（保进程舍数据策略）：在 LRU 写锁内只摘除节点，
+        /// 返回需要落盘的脏数据，由调用方在锁外执行 SaveToNod。
         /// 即使脏数据保存失败也强制移除，防止 OOM。
         /// </summary>
-        private void EvictIfNeeded(DataContainer container)
+        private List<(IntPtr Ptr, Database Db, T Data)> EvictIfNeeded(DataContainer container)
         {
+            List<(IntPtr, Database, T)> pendingSaves = null;
             while (container.Cache.Count >= _maxCacheSize && container.LruList.First != null)
             {
                 var oldestPtr = container.LruList.First.Value;
@@ -650,32 +693,26 @@ namespace AcadKit.Core
                     continue;
                 }
 
-                // 尝试保存脏数据（仅一次，失败则丢弃）
-                if (oldEntry.IsDirty)
+                // 收集脏数据待锁外落盘（不在写锁内做 AutoCAD 事务 I/O）
+                if (oldEntry.IsDirty &&
+                    DatabaseRegistry.TryGetDatabaseByPointer(oldestPtr, out var oldDb))
                 {
-                    if (DatabaseRegistry.TryGetDatabaseByPointer(oldestPtr, out var oldDb))
-                    {
-                        try
-                        {
-                            SaveToNod(container, oldDb, oldEntry.Data);
-                            oldEntry.IsDirty = false;
-                            container.FlushRetryCount.TryRemove(oldestPtr, out _);
-                        }
-                        catch (Exception ex)
-                        {
-                            // 保存失败：记录日志，仍继续移除（避免 OOM）
-                            FrameworkLogger.Log($"[CacheManager<{typeof(T).Name}>] 淘汰保存失败，强制丢弃脏数据: {ex.Message}");
-                        }
-                    }
+                    if (pendingSaves == null) pendingSaves = new List<(IntPtr, Database, T)>();
+                    pendingSaves.Add((oldestPtr, oldDb, oldEntry.Data));
+                    oldEntry.IsDirty = false;
                 }
 
                 // ★ 强制移除（无论保存是否成功）
                 container.Cache.TryRemove(oldestPtr, out _);
                 container.LruList.RemoveFirst();
                 container.FlushRetryCount.TryRemove(oldestPtr, out _);
-                if (container.LoadLocks.TryRemove(oldestPtr, out var sem))
-                    sem?.Dispose();
+                // 只摘除、不 Dispose：本方法在 LRU 写锁内执行，而 LoadDataInternal 的
+                // 其它线程可能已拿到同一 semaphore 正在 Wait（:604）。此时 Dispose
+                // 会让其 Release()/Wait() 抛 ObjectDisposedException。SemaphoreSlim
+                // 无非托管资源，交给 GC 回收即可，正确性优先于即时释放。
+                container.LoadLocks.TryRemove(oldestPtr, out _);
             }
+            return pendingSaves;
         }
 
         /// <summary>

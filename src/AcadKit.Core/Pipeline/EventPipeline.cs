@@ -178,8 +178,10 @@ namespace AcadKit.Pipeline
                 Document = args.Document
             };
 
-            // 构建管道执行链：尾部节点为路由到模块
-            Action<EventContext> pipeline = ctx => RouteToModule(ctx);
+            // 构建管道执行链：尾部节点为路由到模块。
+            // ★ 每个节点都检查 Handled，兑现 EventContext 文档契约：
+            //   任一中间件设置 Handled=true 时，后续中间件与模块一并跳过。
+            Action<EventContext> pipeline = ctx => { if (!ctx.Handled) RouteToModule(ctx); };
 
             // 只遍历"处理该事件类型"的中间件（预计算分发表），运行时仍检查 Enabled（配置可热变）
             for (int i = entry.Middlewares.Length - 1; i >= 0; i--)
@@ -187,7 +189,7 @@ namespace AcadKit.Pipeline
                 var middleware = entry.Middlewares[i];
                 if (!middleware.Enabled) continue;
                 var next = pipeline;
-                pipeline = ctx => middleware.Invoke(ctx, next);
+                pipeline = ctx => { if (!ctx.Handled) middleware.Invoke(ctx, next); };
             }
 
             try
