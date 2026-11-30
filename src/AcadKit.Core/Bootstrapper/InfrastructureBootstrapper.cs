@@ -188,8 +188,11 @@ namespace AcadKit.Bootstrapper
                         EventHub.Instance.Subscribe(CadEventType.DocumentToBeDestroyed);
 
                         // ----- 命令级事件 -----
+                        // Cancelled/Failed 必须登记：Esc 取消不触发 Ended，依赖它们对称递减命令深度
                         EventHub.Instance.Subscribe(CadEventType.CommandWillStart);
                         EventHub.Instance.Subscribe(CadEventType.CommandEnded);
+                        EventHub.Instance.Subscribe(CadEventType.CommandCancelled);
+                        EventHub.Instance.Subscribe(CadEventType.CommandFailed);
 
                         // ----- 数据库级事件 -----
                         EventHub.Instance.Subscribe(CadEventType.ObjectOpenedForModify);

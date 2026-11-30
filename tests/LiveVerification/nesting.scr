@@ -1,0 +1,9 @@
+; 命令深度修复验证：根命令 / 同步嵌套 / 透明命令 / Esc 取消
+NETLOAD
+E:\Code\AcadKit\tests\LiveVerification\out\NestingProbe.dll
+AK_N_INIT
+AK_N_SIMPLE
+AK_N_NEST
+AK_N_TRANSPARENT
+QUIT
+N

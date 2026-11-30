@@ -1,0 +1,12 @@
+; CMDACTIVE probe: simple / synchronous nested / transparent / orphan / exception
+NETLOAD
+E:\Code\AcadKit\tests\LiveVerification\out\CmdActiveProbe.dll
+AK_P_RESET
+AK_P_SIMPLE
+AK_P_NEST
+AK_P_TRANSPARENT
+AK_P_ORPHAN
+AK_P_SIMPLE
+AK_P_FAIL
+QUIT
+N

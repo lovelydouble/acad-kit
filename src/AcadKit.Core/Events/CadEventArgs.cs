@@ -56,6 +56,8 @@ namespace AcadKit.Events
                 [typeof(DocumentToBeDestroyedArgs)] = CadEventType.DocumentToBeDestroyed,
                 [typeof(CommandWillStartArgs)] = CadEventType.CommandWillStart,
                 [typeof(CommandEndedArgs)] = CadEventType.CommandEnded,
+                [typeof(CommandCancelledArgs)] = CadEventType.CommandCancelled,
+                [typeof(CommandFailedArgs)] = CadEventType.CommandFailed,
                 [typeof(ObjectOpenedForModifyArgs)] = CadEventType.ObjectOpenedForModify,
                 [typeof(ObjectErasedArgs)] = CadEventType.ObjectErased,
                 [typeof(ObjectAppendedArgs)] = CadEventType.ObjectAppended,
@@ -126,6 +128,28 @@ namespace AcadKit.Events
         /// <summary>AutoCAD 全局命令名称（如 "UNDO"、"REDO"、"COPY"）</summary>
         public string GlobalCommandName { get; set; }
     }
+
+    /// <summary>
+    /// 命令非正常终止（取消 / 失败）事件参数的公共基类。
+    /// <para>框架各层统一按本类型识别需要"对称递减深度"的命令终止路径。</para>
+    /// </summary>
+    public abstract class CommandAbortedArgs : CadEventArgs
+    {
+        /// <summary>AutoCAD 全局命令名称</summary>
+        public string GlobalCommandName { get; set; }
+    }
+
+    /// <summary>
+    /// 命令被用户取消（Esc）事件参数。
+    /// 对应 AutoCAD 的 <see cref="Autodesk.AutoCAD.ApplicationServices.Document.CommandCancelled"/> 事件。
+    /// </summary>
+    public class CommandCancelledArgs : CommandAbortedArgs { }
+
+    /// <summary>
+    /// 命令执行失败事件参数。
+    /// 对应 AutoCAD 的 <see cref="Autodesk.AutoCAD.ApplicationServices.Document.CommandFailed"/> 事件。
+    /// </summary>
+    public class CommandFailedArgs : CommandAbortedArgs { }
 
     // ============================================================
     // 第三组：数据库级事件参数

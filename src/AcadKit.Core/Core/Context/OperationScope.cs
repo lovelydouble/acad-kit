@@ -17,12 +17,12 @@ namespace AcadKit.Core
     /// </summary>
     public static class OperationScope
     {
-        /// <summary>按 Database 指针记录作用域深度（Enter/Exit 支持嵌套；但命令开始时中间件会 Reset 清零，不保证跨嵌套命令保留外层深度）</summary>
+        /// <summary>按 Database 指针记录作用域深度（Enter/Exit 支持嵌套；仅根命令开始时中间件清理孤儿，嵌套命令保留外层深度）</summary>
         private static readonly ConcurrentDictionary<IntPtr, int> _depth =
             new ConcurrentDictionary<IntPtr, int>();
 
         /// <summary>
-        /// 进入作用域（Enter/Exit 本身支持嵌套，但注意命令边界中间件会 Reset 深度），返回 IDisposable，using 结束时自动退出。
+        /// 进入作用域（Enter/Exit 支持嵌套；仅根命令开始时中间件会清理孤儿，嵌套命令保留外层深度），返回 IDisposable，using 结束时自动退出。
         /// </summary>
         public static IDisposable Enter(Database db)
         {

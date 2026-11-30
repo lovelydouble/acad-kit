@@ -138,7 +138,8 @@ namespace AcadKit.Events
         /// <para>命令进行中按 Handle 去重缓冲 ObjectModified 实体；命令结束（CommandEnded 分发前）冲刷一次——
         /// 拖拽风暴从"每条事件走管道"降为"每唯一实体走一次"，且冲刷仍落在命令撤销步内。</para>
         /// <para><b>五纪律</b>：① IntPtr 分桶（不跨文档）② 缓冲时过滤 Xrecord/非实体
-        /// ③ 冲刷先于该 db 的 CommandEnded 分发 ④ CommandWillStart 孤儿自愈 + DocumentToBeDestroyed/Terminate 清桶
+        /// ③ 冲刷先于该 db 的 CommandEnded 分发 ④ CommandCancelled/Failed 对称递减 + 根命令兜底清理 +
+        /// DocumentToBeDestroyed/Terminate 清桶
         /// ⑤ 降级守护（存在逐事件消费者 → 全局退回逐事件，见 <see cref="Pipeline.EventPipeline.CanOptimizeObjectEvents"/>）。</para>
         /// </summary>
         private readonly ConcurrentDictionary<IntPtr, CoalescingBuffer> _coalescing =
@@ -275,7 +276,7 @@ namespace AcadKit.Events
 
         /// <summary>
         /// 为 Document 挂载命令级事件。
-        /// <para>挂载的事件包括：CommandEnded、CommandWillStart。</para>
+        /// <para>挂载的事件包括：CommandWillStart、CommandEnded、CommandCancelled、CommandFailed。</para>
         /// <para>使用 <see cref="ConditionalWeakTable{TKey, TValue}"/> 自动跟踪文档生命周期，防止内存泄漏。</para>
         /// </summary>
         /// <param name="doc">目标文档</param>
@@ -286,6 +287,8 @@ namespace AcadKit.Events
 
             doc.CommandEnded += OnCommandEnded;
             doc.CommandWillStart += OnCommandWillStart;
+            doc.CommandCancelled += OnCommandCancelled;
+            doc.CommandFailed += OnCommandFailed;
             _commandSubscribedDocs.Add(doc, _subscriptionMarker);
         }
 
@@ -300,6 +303,8 @@ namespace AcadKit.Events
 
             doc.CommandEnded -= OnCommandEnded;
             doc.CommandWillStart -= OnCommandWillStart;
+            doc.CommandCancelled -= OnCommandCancelled;
+            doc.CommandFailed -= OnCommandFailed;
             _commandSubscribedDocs.Remove(doc);
         }
 
@@ -391,7 +396,7 @@ namespace AcadKit.Events
             var doc = sender as Document;
             if (doc == null) return;
 
-            // ★ P0′：激活合并缓冲（含孤儿自愈：命令被取消残留的缓冲/深度先清空）
+            // ★ P0′：激活合并缓冲（仅根命令做孤儿兜底清理，嵌套/透明命令保留外层深度）
             var db = doc.Database;
             if (db != null && !db.IsDisposed && InfrastructureConfiguration.EnableObjectEventOptimizations)
                 HandleCommandWillStartForCoalescing(db);
@@ -425,6 +430,38 @@ namespace AcadKit.Events
                 Database = db,
                 GlobalCommandName = e.GlobalCommandName
             });
+        }
+
+        /// <summary>
+        /// CommandCancelled 事件适配器。
+        /// <para>AutoCAD 的 Esc 取消只触发本事件、不触发 CommandEnded；此处对称递减深度并冲刷缓冲。</para>
+        /// </summary>
+        private void OnCommandCancelled(object sender, CommandEventArgs e) =>
+            HandleCommandAbortedEvent(sender, e, CadEventType.CommandCancelled, failed: false);
+
+        /// <summary>
+        /// CommandFailed 事件适配器（实机普通异常仍触发 Ended，此处仅作额外兜底）。
+        /// </summary>
+        private void OnCommandFailed(object sender, CommandEventArgs e) =>
+            HandleCommandAbortedEvent(sender, e, CadEventType.CommandFailed, failed: true);
+
+        private void HandleCommandAbortedEvent(object sender, CommandEventArgs e, CadEventType eventType, bool failed)
+        {
+            var doc = sender as Document;
+            if (doc == null) return;
+
+            var db = doc.Database;
+            if (db != null && !db.IsDisposed && InfrastructureConfiguration.EnableObjectEventOptimizations)
+                HandleCommandAbortedForCoalescing(db);
+
+            CommandAbortedArgs args = failed
+                ? (CommandAbortedArgs)new CommandFailedArgs()
+                : new CommandCancelledArgs();
+            args.Document = doc;
+            args.Database = db;
+            args.GlobalCommandName = e.GlobalCommandName;
+
+            Publish(eventType, args);
         }
 
         // ----- 数据库级适配器（独立发布到三个枚举值） -----
@@ -643,20 +680,37 @@ namespace AcadKit.Events
         }
 
         /// <summary>
-        /// 命令开始：激活合并缓冲（含孤儿自愈——命令被取消残留的缓冲/深度先清空）。
-        /// <para>纪律④：CommandWillStart 清残留（孤儿自愈）。</para>
+        /// 命令开始：激活合并缓冲（仅根命令做孤儿兜底清理）。
+        /// <para>纪律④：嵌套/透明命令保留外层深度；Esc 取消由 CommandCancelled 对称递减。</para>
         /// </summary>
         private void HandleCommandWillStartForCoalescing(Database db)
         {
             var ptr = db.UnmanagedObject;
             var buf = _coalescing.GetOrAdd(ptr, _ => new CoalescingBuffer());
 
-            if (buf.Depth > 0) // 上次命令被取消（无 CommandEnded）残留的孤儿缓冲/深度
+            // 仅根命令清理上次残留；嵌套/透明命令不清零，否则外层缓冲被提前丢弃
+            if (buf.Depth > 0 && !OperationContext.IsNestedCommandStart())
             {
                 buf.Modified.Clear();
                 buf.Depth = 0;
             }
             buf.Depth++;
+        }
+
+        /// <summary>
+        /// 命令取消/失败：对称递减合并缓冲深度（幂等）。
+        /// <para>根层归零时直接丢弃缓冲——命令已取消，实体变更通常已回滚，
+        /// 不应再作为 ObjectModified 发布到管道。</para>
+        /// </summary>
+        private void HandleCommandAbortedForCoalescing(Database db)
+        {
+            var ptr = db.UnmanagedObject;
+            if (!_coalescing.TryGetValue(ptr, out var buf)) return;
+            if (buf.Depth <= 0) return; // 幂等：Ended/Failed 可能已先处理
+
+            buf.Depth--;
+            if (buf.Depth == 0)
+                buf.Modified.Clear();
         }
 
         /// <summary>
@@ -793,6 +847,8 @@ namespace AcadKit.Events
                 {
                     try { doc.CommandEnded -= OnCommandEnded; } catch { }
                     try { doc.CommandWillStart -= OnCommandWillStart; } catch { }
+                    try { doc.CommandCancelled -= OnCommandCancelled; } catch { }
+                    try { doc.CommandFailed -= OnCommandFailed; } catch { }
                     _commandSubscribedDocs.Remove(doc);
                 }
             }

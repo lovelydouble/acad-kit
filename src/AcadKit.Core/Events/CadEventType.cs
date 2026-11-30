@@ -75,6 +75,22 @@ namespace AcadKit.Events
         /// </summary>
         CommandEnded,
 
+        /// <summary>
+        /// 命令被用户取消（Esc）事件。
+        /// <para>AutoCAD 取消命令时只触发本事件、不触发 <see cref="CommandEnded"/>；
+        /// 框架据此对称递减命令深度，消除"开始清零"兜底对合法嵌套的误伤。</para>
+        /// 对应 AutoCAD 的 <see cref="Autodesk.AutoCAD.ApplicationServices.Document.CommandCancelled"/> 事件。
+        /// </summary>
+        CommandCancelled,
+
+        /// <summary>
+        /// 命令执行失败事件。
+        /// <para>实机实测普通异常仍会触发 <see cref="CommandEnded"/>，本事件仅作额外兜底；
+        /// 处理逻辑对"Ended 已先归零"做了幂等保护，不会重复递减。</para>
+        /// 对应 AutoCAD 的 <see cref="Autodesk.AutoCAD.ApplicationServices.Document.CommandFailed"/> 事件。
+        /// </summary>
+        CommandFailed,
+
         // ============================================================
         // 第三组：数据库级事件（图形数据层）—— 各自独立，业务层可分别订阅
         // ============================================================

@@ -102,6 +102,35 @@ namespace AcadKit.Core
         public bool IsUndoRedo => IsUndoRedoCommand(CommandName);
 
         /// <summary>
+        /// CMDACTIVE 中"嵌套/透明命令"标志位。
+        /// <para>AutoCAD 2022（R24.1）实机实测：根命令 = 5；<c>ed.Command("LINE")</c> 同步嵌套 = 37；
+        /// 透明 <c>'.ZOOM</c> = 39；后两者恰好多 0x20 位。</para>
+        /// </summary>
+        private const int NestedCommandActiveBit = 0x20;
+
+        /// <summary>
+        /// 当前 <c>CommandWillStart</c> 是否由嵌套/透明命令触发。
+        /// <para>框架三处命令深度维护（OperationScopeMiddleware / CacheInvalidationMiddleware /
+        /// EventHub 合并缓冲）共用此判据，避免各自实现漂移。读取 CMDACTIVE 失败时保守返回 false，
+        /// 即沿用历史"根命令清零"兜底行为。</para>
+        /// </summary>
+        public static bool IsNestedCommandStart()
+        {
+            try
+            {
+                object value = Autodesk.AutoCAD.ApplicationServices.Application.GetSystemVariable("CMDACTIVE");
+                int active = Convert.ToInt32(value);
+                return (active & NestedCommandActiveBit) != 0;
+            }
+            catch (Exception ex)
+            {
+                if (FrameworkLogger.VerboseEnabled)
+                    FrameworkLogger.Verbose("[OperationContext] 读取 CMDACTIVE 失败，按根命令处理: " + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>
         /// 存储实体标识（Handle + 类型名称），自动去重。
         /// </summary>
         public HashSet<EntityIdentity> Entities { get; } = new HashSet<EntityIdentity>();

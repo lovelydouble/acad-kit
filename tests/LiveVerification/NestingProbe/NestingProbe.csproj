@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>NestingProbe</AssemblyName>
+    <RootNamespace>NestingProbe</RootNamespace>
+    <AcadInstallDir>C:\Program Files\Autodesk\AutoCAD 2022</AcadInstallDir>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\out\</OutputPath>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="accoremgd"><HintPath>$(AcadInstallDir)\accoremgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acdbmgd"><HintPath>$(AcadInstallDir)\acdbmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acmgd"><HintPath>$(AcadInstallDir)\acmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcadKit.Primitives"><HintPath>..\..\..\src\AcadKit.Primitives\bin\Release\net48\AcadKit.Primitives.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="AcadKit.Core"><HintPath>..\..\..\src\AcadKit.Core\bin\Release\net48\AcadKit.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>..\..\..\src\AcadKit.Primitives\bin\Release\net48\Newtonsoft.Json.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+</Project>

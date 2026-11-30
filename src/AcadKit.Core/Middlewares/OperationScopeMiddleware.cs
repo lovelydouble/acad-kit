@@ -29,6 +29,8 @@ namespace AcadKit.Middlewares
             {
                 CadEventType.CommandWillStart,
                 CadEventType.CommandEnded,
+                CadEventType.CommandCancelled,
+                CadEventType.CommandFailed,
                 CadEventType.DocumentToBeDestroyed,
             };
 
@@ -40,14 +42,16 @@ namespace AcadKit.Middlewares
                 return;
             }
 
-            // ---- 命令开始：重置孤儿作用域并进入 ----
+            // ---- 命令开始：仅根命令重置孤儿作用域并进入 ----
             if (context.OriginalArgs is CommandWillStartArgs cmdStart)
             {
                 var db = cmdStart.Database;
                 if (db != null && !db.IsDisposed)
                 {
-                    // 孤儿清理：命令被取消（CommandCancelled 未触发 CommandEnded）可能残留作用域
-                    OperationScope.Reset(db);
+                    // 只有根命令才做孤儿兜底清理；嵌套/透明命令必须保留外层合法作用域。
+                    // Esc 取消的对称递减改由 CommandCancelled/CommandFailed 订阅承担。
+                    if (!OperationContext.IsNestedCommandStart())
+                        OperationScope.Reset(db);
                     OperationScope.Enter(db);
                 }
                 next(context);
@@ -58,6 +62,22 @@ namespace AcadKit.Middlewares
             if (context.OriginalArgs is CommandEndedArgs cmdEnd)
             {
                 var db = cmdEnd.Database;
+                if (db != null && !db.IsDisposed)
+                {
+                    try { next(context); }
+                    finally { OperationScope.Exit(db); }
+                }
+                else
+                {
+                    next(context);
+                }
+                return;
+            }
+
+            // ---- 命令取消/失败：与 CommandEnded 对称退出本次命令的作用域 ----
+            if (context.OriginalArgs is CommandAbortedArgs cmdAbort)
+            {
+                var db = cmdAbort.Database;
                 if (db != null && !db.IsDisposed)
                 {
                     try { next(context); }

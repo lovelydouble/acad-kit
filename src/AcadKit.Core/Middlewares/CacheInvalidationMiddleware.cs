@@ -43,6 +43,8 @@ namespace AcadKit.Middlewares
             {
                 CadEventType.CommandWillStart,
                 CadEventType.CommandEnded,
+                CadEventType.CommandCancelled,
+                CadEventType.CommandFailed,
                 CadEventType.ObjectErased,
                 CadEventType.ObjectAppended,
                 CadEventType.ObjectModified,
@@ -99,6 +101,14 @@ namespace AcadKit.Middlewares
                 return;
             }
 
+            // ---- 2b. 处理命令取消/失败事件（Esc 取消不触发 CommandEnded） ----
+            if (context.OriginalArgs is CommandAbortedArgs cmdAbortArgs)
+            {
+                HandleCommandAborted(db, cmdAbortArgs);
+                next(context);
+                return;
+            }
+
             // ---- 3. 处理对象修改事件（删除/追加/修改） ----
             DBObject modifiedObject = null;
             if (context.OriginalArgs is ObjectErasedArgs erasedArgs)
@@ -133,10 +143,11 @@ namespace AcadKit.Middlewares
             var cmdCtx = _commandContexts.GetOrAdd(db, _ => new CommandContext());
             lock (cmdCtx)
             {
-                // ★ 孤儿自愈：命令被取消（CommandCancelled 未必触发 CommandEnded）或异常会残留嵌套深度，
-                //   一旦残留，后续 UNDO 的 CommandEnded 永远到不了 isRoot，撤销缓存失效会被永久跳过。
-                //   与 OperationScopeMiddleware / EventHub 合并缓冲保持一致：命令开始即视为干净起始。
-                if (cmdCtx.NestingDepth > 0)
+                // ★ 仅根命令做孤儿兜底清理：同步嵌套（ed.Command）与透明命令（'.ZOOM）
+                //   同样会触发 CommandWillStart，无条件清零会抹掉外层合法深度，使内层结束即被
+                //   判为 isRoot → 缓存提前冲刷、命令上下文被移除（AutoCAD 2022 实机确认）。
+                //   孤儿来源已由 CommandCancelled/CommandFailed 订阅对称递减覆盖。
+                if (cmdCtx.NestingDepth > 0 && !OperationContext.IsNestedCommandStart())
                     cmdCtx.NestingDepth = 0;
                 cmdCtx.NestingDepth++;
             }
@@ -147,9 +158,9 @@ namespace AcadKit.Middlewares
         private void HandleCommandEnded(Database db, CommandEndedArgs args)
         {
             // ★ 撤销/重做命令：无条件失效缓存（此刻数据库已完成撤销/重做），不依赖命令嵌套深度。
-            //   原因：命令被取消/异常会残留嵌套深度（NestingDepth 到不了 0），若按 isRoot 门控，
-            //   UNDO 的 CommandEnded 永远被跳过 → 内存缓存不会失效 → 应用继续读到撤销前的新数据。
-            //   这里无条件执行（幂等），保证撤销后 CacheManager/RuntimeCache 一定失效并回读 NOD。
+            //   实机实测异常命令仍触发 CommandEnded；真正的孤儿只来自 Esc 取消，现由
+            //   CommandCancelled 订阅对称递减。此处继续无条件执行（幂等），保证撤销后
+            //   CacheManager/RuntimeCache 一定失效并回读 NOD。
             //   命令名判定统一走 OperationContext.IsUndoRedoCommand，本地化别名可通过
             //   OperationContext.RegisterUndoRedoCommand 注册，避免与模块层硬编码列表漂移。
             string cmd = args.GlobalCommandName;
@@ -202,6 +213,43 @@ namespace AcadKit.Middlewares
                 // ★ 移除命令上下文（释放内存）
                 _commandContexts.TryRemove(db, out _);
             }
+        }
+
+        /// <summary>
+        /// 命令取消/失败：与 <see cref="HandleCommandEnded"/> 对称递减深度。
+        /// <para>Esc 取消只触发 CommandCancelled、不触发 CommandEnded，若不处理会永久残留深度，
+        /// 导致后续根命令的 isRoot 永远为 false。若 Ended 已先归零，本方法幂等跳过。</para>
+        /// </summary>
+        private void HandleCommandAborted(Database db, CommandAbortedArgs args)
+        {
+            if (!_commandContexts.TryGetValue(db, out var cmdCtx))
+                return;
+
+            bool isRoot = false;
+            lock (cmdCtx)
+            {
+                if (cmdCtx.NestingDepth <= 0) return; // 幂等：Ended/Failed 可能已经处理过
+                cmdCtx.NestingDepth--;
+                if (cmdCtx.NestingDepth <= 0)
+                {
+                    isRoot = true;
+                    cmdCtx.NestingDepth = 0;
+                }
+            }
+
+            if (!isRoot) return;
+
+            // 命令已终止：冲刷待失效集合（取消后的实体变更通常已回滚，保守失效成本低），
+            // 并移除命令上下文，避免 Database 滞留在静态集合中无法 GC。
+            try { FlushPendingInvalidation(); }
+            catch (Exception ex)
+            {
+                FrameworkLogger.Log($"[CacheInvalidation] 取消命令失效异常: {ex.Message}");
+            }
+            _commandContexts.TryRemove(db, out _);
+
+            if (FrameworkLogger.VerboseEnabled)
+                FrameworkLogger.Verbose($"[CacheInvalidation] Command aborted: {args.GlobalCommandName}, context removed");
         }
 
         // ============================================================
