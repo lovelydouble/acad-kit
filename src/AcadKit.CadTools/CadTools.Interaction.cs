@@ -260,6 +260,9 @@ namespace AcadKit.CadTools
                     break;
                 case "SelectCrossingWindow":
                 case "SelectWindow":
+                    // 窗选必须恰好提供两个对角点；只有 1 个点时原实现索引越界。
+                    if (point3dCollection.Count < 2)
+                        return null;
                     psr = ed.SelectCrossingWindow(point3dCollection[0], point3dCollection[1], selfilter);
                     break;
                 default:

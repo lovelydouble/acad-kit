@@ -917,6 +917,10 @@ namespace AcadKit.CadTools
             if (entities == null)
                 return result;
 
+            // ★ 取第一个"已加入数据库"的实体所在库，而不是 entities[0]：
+            //   entities[0] 可能为 null（循环会跳过）或尚未入库（Database 为空），
+            //   原写法会让混合集合的已入库实体镜像被静默跳过。
+            Database db = null;
             foreach (Entity ent in entities)
             {
                 if (ent == null)
@@ -929,12 +933,14 @@ namespace AcadKit.CadTools
                 else
                 {
                     entIds.Add(ent.ObjectId);
+                    if (db == null)
+                        db = ent.Database;
                 }
             }
 
-            if (entIds.Count > 0 && entities.Count > 0)
+            if (entIds.Count > 0 && db != null)
             {
-                result.AddRange(MirrorEntity(entities[0].Database, entIds, point1, point2, isEraseSource));
+                result.AddRange(MirrorEntity(db, entIds, point1, point2, isEraseSource));
             }
             return result;
         }
@@ -1185,7 +1191,7 @@ namespace AcadKit.CadTools
         /// <param name="ent">实体</param>
         /// <param name="flag">true 表示成功取得范围</param>
         /// <returns>四角点列表</returns>
-        public static List<Point3d> GetEntityBoundBoderList(Entity ent, out bool flag)
+        public static List<Point3d> GetEntityBoundBorderList(Entity ent, out bool flag)
         {
             flag = false;
             List<Point3d> returnValue = new List<Point3d>();
@@ -1212,7 +1218,7 @@ namespace AcadKit.CadTools
         /// </summary>
         /// <param name="ent">实体</param>
         /// <returns>四角点列表</returns>
-        public static List<Point3d> GetEntityBoundBoderList(Entity ent)
+        public static List<Point3d> GetEntityBoundBorderList(Entity ent)
         {
             if (ent == null)
                 return new List<Point3d>();
@@ -1227,6 +1233,14 @@ namespace AcadKit.CadTools
                 new Point3d(ptMax.X, ptMax.Y, 0)
             };
         }
+
+        /// <summary>获取实体包围框四角点（兼容旧拼写 Boder，建议改用 <see cref="GetEntityBoundBorderList(Entity)"/>）。</summary>
+        [Obsolete("Use GetEntityBoundBorderList instead.")]
+        public static List<Point3d> GetEntityBoundBoderList(Entity ent) => GetEntityBoundBorderList(ent);
+
+        /// <summary>获取实体包围框四角点（兼容旧拼写 Boder，建议改用 <see cref="GetEntityBoundBorderList(Entity, out bool)"/>）。</summary>
+        [Obsolete("Use GetEntityBoundBorderList instead.")]
+        public static List<Point3d> GetEntityBoundBoderList(Entity ent, out bool flag) => GetEntityBoundBorderList(ent, out flag);
 
         /// <summary>
         /// 获取实体包围框中心点。

@@ -18,12 +18,13 @@ namespace AcadKit.Core
     ///   <item><b>零负担撤销/重做/恢复删除过滤</b>：<see cref="IsUndoRedo"/> 根据 <see cref="CommandName"/> 自动判断</item>
     /// </list>
     /// 
-    /// <para><b>自动过滤的命令列表</b></para>
-    /// <list type="bullet">
-    ///   <item>UNDO / U：撤销</item>
-    ///   <item>REDO / MREDO：重做</item>
-    ///   <item>OOPS：恢复最后删除的对象</item>
-    /// </list>
+        /// <para><b>自动过滤的命令列表</b></para>
+        /// <list type="bullet">
+        ///   <item>UNDO / U：撤销</item>
+        ///   <item>REDO / MREDO：重做</item>
+        ///   <item>OOPS：恢复最后删除的对象</item>
+        ///   <item>其他命令可通过 <see cref="RegisterUndoRedoCommand"/> 追加（本地化别名 / 自定义撤销命令）</item>
+        /// </list>
     /// 
     /// <para><b>使用示例</b></para>
     /// <code>
@@ -63,21 +64,42 @@ namespace AcadKit.Core
         public string CommandName { get; set; }
 
         /// <summary>
-        /// ★ 是否为撤销/重做/恢复删除类命令（自动计算） ★
+        /// 撤销/重做类命令名集合（忽略大小写），集中定义供框架各层共用。
+        /// <para>默认包含 UNDO / U / REDO / MREDO / OOPS；本地化别名或自定义撤销命令可通过
+        /// <see cref="RegisterUndoRedoCommand"/> 追加，追加后对所有消费方立即生效。</para>
         /// </summary>
-        public bool IsUndoRedo
-        {
-            get
-            {
-                if (string.IsNullOrEmpty(CommandName)) return false;
+        private static readonly HashSet<string> _undoRedoCommands =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "UNDO", "U", "REDO", "MREDO", "OOPS" };
 
-                return string.Equals(CommandName, "UNDO", StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(CommandName, "U", StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(CommandName, "REDO", StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(CommandName, "MREDO", StringComparison.OrdinalIgnoreCase) ||
-                       string.Equals(CommandName, "OOPS", StringComparison.OrdinalIgnoreCase);
-            }
+        /// <summary>
+        /// 判断命令名是否属于撤销/重做/恢复删除类。
+        /// <para>集中入口：<see cref="AcadKit.Middlewares.CacheInvalidationMiddleware"/> 与本类
+        /// <see cref="IsUndoRedo"/> 共用，避免多处硬编码漂移。</para>
+        /// </summary>
+        /// <param name="commandName">AutoCAD 全局命令名</param>
+        public static bool IsUndoRedoCommand(string commandName)
+        {
+            if (string.IsNullOrWhiteSpace(commandName)) return false;
+            lock (_undoRedoCommands)
+                return _undoRedoCommands.Contains(commandName.Trim());
         }
+
+        /// <summary>
+        /// 注册额外的撤销/重做类命令名（如本地化别名、自定义撤销命令）。
+        /// <para>幂等；空值忽略。对所有使用 <see cref="IsUndoRedoCommand"/> 的框架组件立即生效。</para>
+        /// </summary>
+        /// <param name="commandName">要追加的命令名（忽略大小写）</param>
+        public static void RegisterUndoRedoCommand(string commandName)
+        {
+            if (string.IsNullOrWhiteSpace(commandName)) return;
+            lock (_undoRedoCommands)
+                _undoRedoCommands.Add(commandName.Trim());
+        }
+
+        /// <summary>
+        /// ★ 是否为撤销/重做/恢复删除类命令（自动计算，委托 <see cref="IsUndoRedoCommand"/>） ★
+        /// </summary>
+        public bool IsUndoRedo => IsUndoRedoCommand(CommandName);
 
         /// <summary>
         /// 存储实体标识（Handle + 类型名称），自动去重。

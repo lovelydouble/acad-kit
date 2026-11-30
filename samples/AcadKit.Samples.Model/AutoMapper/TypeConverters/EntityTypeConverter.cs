@@ -23,49 +23,35 @@ namespace XX.CADPlugs.Model.AutoMapper.TypeConverters
 
         public T Convert(long source)
         {
-            try
+            T destination = null;
+            ObjectId objectId = CadTools.ToObjectId(source);
+            if (objectId != ObjectId.Null && !objectId.IsErased)
             {
-                T destination = null;
-                ObjectId objectId = CadTools.ToObjectId(source);
-                if (objectId != ObjectId.Null && !objectId.IsErased)
-                {
-                    destination = objectId.GetObject(OpenMode.ForRead) as T;
-                }
-                return destination;
+                destination = objectId.GetObject(OpenMode.ForRead) as T;
             }
-            catch (Exception ex)
-            {
-                throw;
-            }
+            return destination;
         }
 
         public List<T> Convert(List<long> source)
         {
-            try
+            List<T> list = new List<T>();
+            if (source != null && source.Count > 0)
             {
-                List<T> list = new List<T>();
-                if (source != null && source.Count > 0)
+                foreach (long sourceId in source)
                 {
-                    foreach (long sourceId in source)
+                    T destination = null;
+                    ObjectId objectId = CadTools.ToObjectId(sourceId);
+                    if (objectId != ObjectId.Null && !objectId.IsErased)
                     {
-                        T destination = null;
-                        ObjectId objectId = CadTools.ToObjectId(sourceId);
-                        if (objectId != ObjectId.Null && !objectId.IsErased)
+                        destination = objectId.GetObject(OpenMode.ForRead) as T;
+                        if (destination != null)
                         {
-                            destination = objectId.GetObject(OpenMode.ForRead) as T;
-                            if (destination != null)
-                            {
-                                list.Add(destination);
-                            }
+                            list.Add(destination);
                         }
                     }
                 }
-                return list;
             }
-            catch (Exception ex)
-            {
-                throw;
-            }
+            return list;
         }
     }
 }

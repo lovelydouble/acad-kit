@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 
 namespace AcadKit.Core
 {
@@ -58,6 +57,8 @@ namespace AcadKit.Core
 
         /// <summary>
         /// 清空所有已注册的运行时缓存（框架卸载时调用）。
+        /// <para>同时清空全局与文档级清理委托，避免热重载后仍持有旧委托：</para>
+        /// <para>与 <see cref="CacheInvalidatorFacade.Clear"/> 的注册清理语义保持一致。</para>
         /// </summary>
         public static void ClearAll()
         {
@@ -68,10 +69,11 @@ namespace AcadKit.Core
                     try { action(); }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine($"[RuntimeCacheManager] 全局清理异常: {ex.Message}");
+                        FrameworkLogger.Log($"[RuntimeCacheManager] 全局清理异常: {ex.Message}");
                     }
                 }
                 _clearActions.Clear();
+                _documentCleanupActions.Clear();
             }
         }
 
@@ -104,7 +106,7 @@ namespace AcadKit.Core
                     }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine($"[RuntimeCacheManager] 文档清理异常: {ex.Message}");
+                        FrameworkLogger.Log($"[RuntimeCacheManager] 文档清理异常: {ex.Message}");
                     }
                 }
             }

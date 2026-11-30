@@ -150,12 +150,10 @@ namespace AcadKit.Middlewares
             //   原因：命令被取消/异常会残留嵌套深度（NestingDepth 到不了 0），若按 isRoot 门控，
             //   UNDO 的 CommandEnded 永远被跳过 → 内存缓存不会失效 → 应用继续读到撤销前的新数据。
             //   这里无条件执行（幂等），保证撤销后 CacheManager/RuntimeCache 一定失效并回读 NOD。
+            //   命令名判定统一走 OperationContext.IsUndoRedoCommand，本地化别名可通过
+            //   OperationContext.RegisterUndoRedoCommand 注册，避免与模块层硬编码列表漂移。
             string cmd = args.GlobalCommandName;
-            bool isUndo = string.Equals(cmd, "UNDO", StringComparison.OrdinalIgnoreCase) ||
-                          string.Equals(cmd, "U", StringComparison.OrdinalIgnoreCase) ||
-                          string.Equals(cmd, "REDO", StringComparison.OrdinalIgnoreCase) ||
-                          string.Equals(cmd, "MREDO", StringComparison.OrdinalIgnoreCase) ||
-                          string.Equals(cmd, "OOPS", StringComparison.OrdinalIgnoreCase);
+            bool isUndo = OperationContext.IsUndoRedoCommand(cmd);
             if (isUndo)
             {
                 try

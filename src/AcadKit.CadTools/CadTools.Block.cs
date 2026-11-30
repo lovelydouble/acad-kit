@@ -2266,9 +2266,9 @@ namespace AcadKit.CadTools
         /// <param name="desdb">目标数据库</param>
         /// <param name="sourceFileName">完整的外部文件名</param>
         /// <returns>true 表示成功</returns>
-        public static bool ImportBlocksFrmDwg(Database desdb, string sourceFileName)
+        public static bool ImportBlocksFromDwg(Database desdb, string sourceFileName)
         {
-            return ImportBlocksFrmDwg(desdb, sourceFileName, DuplicateRecordCloning.Replace);
+            return ImportBlocksFromDwg(desdb, sourceFileName, DuplicateRecordCloning.Replace);
         }
 
         /// <summary>从外部 DWG 文件导入块定义（指定重复记录复制方式）。</summary>
@@ -2276,7 +2276,7 @@ namespace AcadKit.CadTools
         /// <param name="sourceFileName">完整的外部文件名</param>
         /// <param name="cloning">重复记录复制方式</param>
         /// <returns>true 表示成功</returns>
-        public static bool ImportBlocksFrmDwg(Database desdb, string sourceFileName, DuplicateRecordCloning cloning)
+        public static bool ImportBlocksFromDwg(Database desdb, string sourceFileName, DuplicateRecordCloning cloning)
         {
             if (desdb == null)
                 throw new ArgumentNullException(nameof(desdb));
@@ -2319,6 +2319,16 @@ namespace AcadKit.CadTools
             }
             return result;
         }
+
+        /// <summary>从外部 DWG 文件导入块定义（兼容旧拼写 Frm，建议改用 <see cref="ImportBlocksFromDwg(Database, string)"/>）。</summary>
+        [Obsolete("Use ImportBlocksFromDwg instead.")]
+        public static bool ImportBlocksFrmDwg(Database desdb, string sourceFileName)
+            => ImportBlocksFromDwg(desdb, sourceFileName);
+
+        /// <summary>从外部 DWG 文件导入块定义（兼容旧拼写 Frm，建议改用 <see cref="ImportBlocksFromDwg(Database, string, DuplicateRecordCloning)"/>）。</summary>
+        [Obsolete("Use ImportBlocksFromDwg instead.")]
+        public static bool ImportBlocksFrmDwg(Database desdb, string sourceFileName, DuplicateRecordCloning cloning)
+            => ImportBlocksFromDwg(desdb, sourceFileName, cloning);
 
         /// <summary>根据块表与块名获取块表记录 Id。</summary>
         /// <param name="blockTable">块表</param>

@@ -17,7 +17,7 @@ namespace AcadKit.Core
     /// <para><b>设计原则</b></para>
     /// <list type="bullet">
     ///   <item>委托字典存储操作，避免反射开销</item>
-    ///   <item>异常隔离：单类型失败不影响其他类型</item>
+    ///   <item>异常隔离：单类型失败不影响其他类型，但会写入 <see cref="FrameworkLogger"/>，不再静默吞掉</item>
     ///   <item>线程安全的自动注册（双重检查锁）</item>
     /// </list>
     /// 
@@ -79,8 +79,8 @@ namespace AcadKit.Core
             // 快速路径：已注册则直接返回
             if (_invalidators.ContainsKey(type)) return;
 
-            // 慢速路径：加锁注册
-            var lockObj = _registrationLocks.GetOrAdd(type, new object());
+            // 慢速路径：加锁注册（工厂重载，避免已存在时仍分配临时锁对象）
+            var lockObj = _registrationLocks.GetOrAdd(type, _ => new object());
             lock (lockObj)
             {
                 // 双重检查：可能其他线程已注册
@@ -96,7 +96,6 @@ namespace AcadKit.Core
         public static void Register<T>() where T : class, new()
         {
             var type = typeof(T);
-            //_invalidators[type] = db => CacheManager<T>.Instance.Invalidate(db);
             _invalidators[type] = db => CacheManager<T>.Instance.InvalidateAll(db);
             _refreshActions[type] = () => CacheManager<T>.Instance.RefreshAll();
             _flushActions[type] = () => CacheManager<T>.Instance.FlushAll();
@@ -111,11 +110,18 @@ namespace AcadKit.Core
         /// <summary>
         /// 使所有已注册类型的当前图纸缓存失效（注册时映射到 <c>CacheManager&lt;T&gt;.InvalidateAll</c>）。
         /// 对干净条目仅标记 IsStale = true；若条目 IsDirty，会先 Flush 落盘再置 Stale，因此该操作可能触发 I/O。
+        /// 单个类型失败只记录日志，不影响其他类型。
         /// </summary>
         public static void Invalidate(Database db)
         {
-            foreach (var action in _invalidators.Values)
-                try { action(db); } catch { /* 异常隔离 */ }
+            foreach (var kv in _invalidators)
+            {
+                try { kv.Value(db); }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] Invalidate({kv.Key.Name}) 失败: {ex.Message}");
+                }
+            }
         }
 
         /// <summary>
@@ -124,7 +130,13 @@ namespace AcadKit.Core
         public static void RefreshAll()
         {
             foreach (var kv in _refreshActions)
-                try { kv.Value(); } catch { }
+            {
+                try { kv.Value(); }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] RefreshAll({kv.Key.Name}) 失败: {ex.Message}");
+                }
+            }
         }
 
         /// <summary>
@@ -134,7 +146,13 @@ namespace AcadKit.Core
         public static void RefreshFor<T>() where T : class, new()
         {
             if (_refreshActions.TryGetValue(typeof(T), out var action))
-                try { action(); } catch { }
+            {
+                try { action(); }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] RefreshFor({typeof(T).Name}) 失败: {ex.Message}");
+                }
+            }
         }
 
         /// <summary>
@@ -143,7 +161,13 @@ namespace AcadKit.Core
         public static void FlushAll()
         {
             foreach (var kv in _flushActions)
-                try { kv.Value(); } catch { }
+            {
+                try { kv.Value(); }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] FlushAll({kv.Key.Name}) 失败: {ex.Message}");
+                }
+            }
         }
 
         /// <summary>
@@ -151,8 +175,14 @@ namespace AcadKit.Core
         /// </summary>
         public static void Flush(Database db)
         {
-            foreach (var action in _flushDbActions.Values)
-                try { action(db); } catch { }
+            foreach (var kv in _flushDbActions)
+            {
+                try { kv.Value(db); }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] Flush({kv.Key.Name}) 失败: {ex.Message}");
+                }
+            }
         }
 
         /// <summary>
@@ -160,8 +190,14 @@ namespace AcadKit.Core
         /// </summary>
         public static void DiscardPendingChanges(Database db)
         {
-            foreach (var action in _discardActions.Values)
-                try { action(db); } catch { }
+            foreach (var kv in _discardActions)
+            {
+                try { kv.Value(db); }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] DiscardPendingChanges({kv.Key.Name}) 失败: {ex.Message}");
+                }
+            }
         }
 
         /// <summary>
@@ -171,9 +207,13 @@ namespace AcadKit.Core
         /// </summary>
         public static bool HasDirtyData(Database db)
         {
-            foreach (var action in _hasDirtyActions.Values)
+            foreach (var kv in _hasDirtyActions)
             {
-                try { if (action(db)) return true; } catch { /* 异常隔离 */ }
+                try { if (kv.Value(db)) return true; }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] HasDirtyData({kv.Key.Name}) 失败: {ex.Message}");
+                }
             }
             return false;
         }
@@ -185,8 +225,14 @@ namespace AcadKit.Core
         public static void Clear()
         {
             // 重置所有已注册类型的 CacheManager 单例（委托调用，不依赖反射）
-            foreach (var action in _resetActions.Values)
-                try { action(); } catch { /* 异常隔离 */ }
+            foreach (var kv in _resetActions)
+            {
+                try { kv.Value(); }
+                catch (Exception ex)
+                {
+                    FrameworkLogger.Log($"[CacheInvalidatorFacade] Clear({kv.Key.Name}) 失败: {ex.Message}");
+                }
+            }
 
             // 清空所有字典
             _invalidators.Clear();

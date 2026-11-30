@@ -1,8 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Batch rename namespaces across .cs files, preserving BOM."""
+"""Batch rename namespaces across .cs files, preserving BOM.
+
+Usage: python rename_namespaces.py [repo_root]
+Defaults to the parent directory of this script (the repository root),
+so the script no longer depends on the old absolute path.
+"""
 import os, sys
 
-ROOT = r"E:\Code\CADPlugs.Infrastructure"
+ROOT = os.path.abspath(
+    sys.argv[1] if len(sys.argv) > 1
+    else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+)
 TARGETS = [os.path.join(ROOT, "src"), os.path.join(ROOT, "samples")]
 
 REPLACEMENTS = [
