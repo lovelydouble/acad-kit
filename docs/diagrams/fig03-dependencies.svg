@@ -96,7 +96,7 @@ text{font-family:Consolas,'Courier New',monospace}
 
 <!-- ===== 上行回调：红色，左侧 x=20 与中间 x=690 独立通道 ===== -->
 <!-- ① CAD → Middlewares：x=690 竖直通道 -->
-<path d="M 640 505 L 690 505 L 690 215 L 720 215" class="d-arrow-r" marker-end="url(#mk3r)"/>
+<path d="M 640 505 L 690 505 L 690 245 L 720 245" class="d-arrow-r" marker-end="url(#mk3r)"/>
 <text class="d-note" x="700" y="575" style="fill:#f87171">① CacheInvalidatorFacade.Clear()</text>
 <text class="d-note" x="700" y="597" style="fill:#f87171">反射调用 CacheManager&lt;T&gt;.Reset（正常工作）</text>
 

@@ -172,11 +172,11 @@ hr{border:none; border-top:1px solid var(--border); margin:56px 0}
   <p class="sub" style="margin-top:14px">
     <span class="tag b">.NET Framework 4.8</span>
     <span class="tag p">AutoCAD .NET API</span>
-    <span class="tag g">55 个框架源文件</span>
-    <span class="tag y">≈ 17,900 行 C#（src）</span>
+    <span class="tag g">57 个框架源文件</span>
+    <span class="tag y">≈ 18,600 行 C#（src，4 个项目）</span>
     <span class="tag">依赖 Newtonsoft.Json 13.0.3</span>
   </p>
-  <p class="sub">初版报告：2026-09-22 &nbsp;·&nbsp; 最近核校：2026-11-26 &nbsp;·&nbsp; 分析范围：<code>E:\Code\AcadKit</code> 全量源码（不含 bin/obj）</p>
+  <p class="sub">初版报告：2026-09-22 &nbsp;·&nbsp; 最近核校：2026-11-30 &nbsp;·&nbsp; 分析范围：<code>E:\Code\AcadKit</code> 全量源码（不含 bin/obj）</p>
 </div>
 
 <!-- ============================================================ -->
@@ -250,13 +250,13 @@ hr{border:none; border-top:1px solid var(--border); margin:56px 0}
 └── build\                      pack.ps1 + 历史 rename_namespaces.py</code></pre>
 
 <div class="grid g4" style="margin-top:20px">
-  <div class="kpi"><div class="v" style="color:var(--c1)">55</div><div class="k">框架源文件（.cs，src/）</div></div>
-  <div class="kpi"><div class="v" style="color:var(--c2)">17,916</div><div class="k">框架代码行数（含注释）</div></div>
-  <div class="kpi"><div class="v" style="color:var(--c3)">9,501</div><div class="k">CAD 工具层行数（53%）</div></div>
+  <div class="kpi"><div class="v" style="color:var(--c1)">57</div><div class="k">框架源文件（.cs，src/）</div></div>
+  <div class="kpi"><div class="v" style="color:var(--c2)">18,584</div><div class="k">框架代码行数（含注释）</div></div>
+  <div class="kpi"><div class="v" style="color:var(--c3)">9,529</div><div class="k">CAD 工具层行数（51%）</div></div>
   <div class="kpi"><div class="v" style="color:var(--c4)">1</div><div class="k">第三方依赖</div></div>
 </div>
 
-<h4>体量分布 TOP 10（2026-11-26 实测）</h4>
+<h4>体量分布 TOP 10（2026-11-30 实测）</h4>
 <table>
 <thead><tr><th style="width:70px">行数</th><th style="width:360px">文件</th><th>承担角色</th></tr></thead>
 <tbody>
@@ -265,8 +265,8 @@ hr{border:none; border-top:1px solid var(--border); margin:56px 0}
 <tr><td>1242</td><td><code>src/AcadKit.CadTools/CadTools.Layer.cs</code></td><td>图层 / 线型 / 按图层筛选与清理</td></tr>
 <tr><td>1189</td><td><code>src/AcadKit.CadTools/CadTools.Geometry.cs</code></td><td>纯几何计算（UCS/WCS、包含、相交）</td></tr>
 <tr><td>901</td><td><code>src/AcadKit.CadTools/CadTools.XRecord.cs</code></td><td>扩展数据读写（含 <code>addPrefix</code> 兼容层）</td></tr>
-<tr><td><b>854</b></td><td><code>src/AcadKit.Core/Core/Caching/CacheManager.cs</code></td><td>多 Key 多文档缓存 + LRU + 刷写</td></tr>
-<tr><td><b>806</b></td><td><code>src/AcadKit.Core/Events/EventHub.cs</code></td><td>事件接入 + 命令边界合并缓冲</td></tr>
+<tr><td><b>856</b></td><td><code>src/AcadKit.Core/Core/Caching/CacheManager.cs</code></td><td>多 Key 多文档缓存 + LRU + 刷写</td></tr>
+<tr><td><b>862</b></td><td><code>src/AcadKit.Core/Events/EventHub.cs</code></td><td>事件接入 + 命令边界合并缓冲</td></tr>
 <tr><td>726</td><td><code>src/AcadKit.CadTools/CadTools.Interaction.cs</code></td><td>选择集 / 交互提示 / 缩放定位</td></tr>
 <tr><td>721</td><td><code>src/AcadKit.CadTools/CadTools.Utility.cs</code></td><td>句柄转换 / 有效性校验 / 组</td></tr>
 <tr><td>550</td><td><code>src/AcadKit.CadTools/CadTools.Text.cs</code></td><td>文字样式 / 标注 / 堆叠</td></tr>
@@ -275,7 +275,7 @@ hr{border:none; border-top:1px solid var(--border); margin:56px 0}
 
 <div class="callout warn">
   <span class="h">结构性观察</span>
-  框架内核约 8,400 行，工具箱约 9,500 行——体量相当但性质不同：前者高内聚、强约束，后者扁平、便利优先。工具层约 <b>340 处 <code>public static</code> 声明（247 个方法名，含重载）</b>共享 <code>CadTools</code> 一个类型，是按"业务开发者少写 using"优化的结果，也是后续最可能需要拆分的地方。旧版本中的 <code>CAD/CadTools.Draw.cs</code> 已不存在，绘图/标注分散在 Entity / Text 两个分部。
+  框架内核约 9,100 行（Core 8,068 + Primitives 987），工具箱约 9,500 行——体量相当但性质不同：前者高内聚、强约束，后者扁平、便利优先。工具层约 <b>340 处 <code>public static</code> 声明（247 个方法名，含重载）</b>共享 <code>CadTools</code> 一个类型，是按"业务开发者少写 using"优化的结果，也是后续最可能需要拆分的地方。旧版本中的 <code>CAD/CadTools.Draw.cs</code> 已不存在，绘图/标注分散在 Entity / Text 两个分部。
 </div>
 
 <h3 id="overview-4">1.4 三大支柱</h3>
@@ -725,7 +725,7 @@ text{font-family:Consolas,'Courier New',monospace}
 
 <!-- ===== 上行回调：红色，左侧 x=20 与中间 x=690 独立通道 ===== -->
 <!-- ① CAD → Middlewares：x=690 竖直通道 -->
-<path d="M 640 505 L 690 505 L 690 215 L 720 215" class="d-arrow-r" marker-end="url(#mk3r)"/>
+<path d="M 640 505 L 690 505 L 690 245 L 720 245" class="d-arrow-r" marker-end="url(#mk3r)"/>
 <text class="d-note" x="700" y="575" style="fill:#f87171">① CacheInvalidatorFacade.Clear()</text>
 <text class="d-note" x="700" y="597" style="fill:#f87171">反射调用 CacheManager&lt;T&gt;.Reset（正常工作）</text>
 
@@ -1956,7 +1956,7 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="30" y="120">CadTools.GetBlockIDByName(...)</text>
   <text class="d-s" x="30" y="142" style="fill:#8b98a8;font-size:10px">文件组织对调用方完全透明</text>
 
-  <text class="d-s" x="46" y="186" style="fill:#8b98a8">8 个领域分部（共约 9,500 行，2026-11-26）</text>
+  <text class="d-s" x="46" y="186" style="fill:#8b98a8">8 个领域分部（共约 9,500 行，2026-11-30）</text>
 
   <rect class="d-box" x="16" y="200" width="280" height="52" rx="7" fill="#2a1622" stroke="#9d4d70"/>
   <text class="d-t" x="30" y="222" style="font-size:12px">CadTools.Entity.cs　1640 行</text>
@@ -4042,51 +4042,13 @@ text{font-family:Consolas,'Courier New',monospace}
 <!-- ============================================================ -->
 <h2 id="risk"><span class="num">08</span>风险与改进建议</h2>
 
-<p class="lead">以下是静态阅读代码后发现的具体问题。按"是否影响正确性"排序，每条都给出了代码位置、影响与建议。</p>
+<p class="lead">早期静态分析列出的 10 条问题中，3 条功能性缺陷/隐患（<code>Reset</code> 反射失败、<code>Publish</code> 重复投递、<code>ClearAllData</code> 跨插件误删）已修复，1 条文档缺口（配置项生效时机）的说明已并入接入指南与源码注释，均已从本表移除。下表只保留当前仍未解决或仅部分缓解的问题，按对正确性的影响排序。</p>
 
 <table>
 <thead><tr><th style="width:44px">#</th><th style="width:200px">问题</th><th style="width:120px">级别</th><th>说明与建议</th></tr></thead>
 <tbody>
 <tr>
 <td>1</td>
-<td><code>CacheManager&lt;T&gt;.Reset</code> 与门面清理 <span class="tag g">已修复</span></td>
-<td><span class="tag g">历史缺陷</span></td>
-<td>
-<p>旧版 <code>CacheInvalidatorFacade.Clear()</code> 反射查找不存在的 <code>Reset</code>，热重载后旧实例残留。现已为 <code>CacheManager&lt;T&gt;</code> 增加 <code>public static void Reset()</code>，门面改为直接调用 <code>_resetActions</code> 委托；<code>Instance</code> 在重置期间用 <code>Monitor.Wait/PulseAll</code> 协调。</p>
-<p><b>当前约束</b>：重置期间访问 <code>Instance</code> 会短暂等待；<code>Shutdown()</code> 只清容器不置空实例，退出路径由 Bootstrapper 统一调用门面 <code>Clear()</code>。</p>
-</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>Publish</code> 的重复投递隐患 <span class="tag g">已修复</span></td>
-<td><span class="tag g">历史隐患</span></td>
-<td>
-<p>旧版按订阅数组逐项调用 <code>Process(args)</code>，重复订阅会导致同一事件被处理多次。现改为 <code>_subscribedTypes</code>（<code>ConcurrentDictionary&lt;CadEventType, byte&gt;</code>）去重登记，<code>Publish</code> 通过两道门禁后<b>只投递一次</b>；双参 <code>Subscribe(type, config)</code> 已标 <code>[Obsolete]</code> 且忽略 config。</p>
-<p><b>当前约束</b>：事件类型是全局开关，不能按订阅者粒度过滤；需要过滤请在模块 <code>Matcher</code> 中实现。</p>
-</td>
-</tr>
-<tr>
-<td>3</td>
-<td><code>EntityCache.ClearAllData</code> 曾会波及其他插件 <span class="tag g">已修复</span></td>
-<td><span class="tag g">设计隐患</span></td>
-<td>
-<p><b>2026-09-24 已修复</b>：<code>ClearAllData</code> 新增 <code>allKeys</code> 参数（默认 false）——默认只删除以 <code>{前缀}_</code> 开头的键（覆盖 <code>_EXTENSION_DATA_</code> 与 <code>_XREC_EXT_</code> 域），其他插件数据原样保留；<code>allKeys: true</code> 才恢复旧的"删全部"语义。</p>
-<p>同批修复：<code>CadTools.XRecord</code> 全部方法新增 <code>addPrefix</code> 参数（默认 true，键自动加 <code>{前缀}_XREC_NOD_</code> / <code>{前缀}_XREC_EXT_</code> 隔离前缀，读取带裸键回退）；<code>RemoveDBDictionaryData</code> 的 ForRead+Remove 写权限缺陷一并修正。</p>
-</td>
-</tr>
-<tr>
-<td>4</td>
-<td>文件夹分层与命名空间分层不一致</td>
-<td><span class="tag b">可维护性</span></td>
-<td>
-<p><code>src/AcadKit.Core/Core/Caching/*</code>、<code>Context/*</code>、<code>Session/*</code>、<code>Registry/*</code> 下的类型，命名空间统一是 <code>AcadKit.Core</code>，而不是 <code>AcadKit.Core.Caching</code> 等。事件类在 <code>AcadKit.Events</code>，管道在 <code>AcadKit.Pipeline</code>，工具在 <code>AcadKit.CadTools</code>。</p>
-<p><b>正面</b>：业务侧只需一个 <code>using AcadKit.Core;</code>，降低摩擦（刻意的便利设计）。<br>
-<b>负面</b>：命名空间失去了表达意图的能力；同名类型冲突时无法通过命名空间区分；难以用"仅可见的子命名空间"约束依赖方向。</p>
-<p><b>建议</b>：若未来再拆包，可细分为 <code>AcadKit.Core.Caching</code> / <code>AcadKit.Core.Context</code> 等，并用类型转发维持兼容性。低优先级。</p>
-</td>
-</tr>
-<tr>
-<td>5</td>
 <td>CAD 工具层写操作未纳入撤销/抑制体系</td>
 <td><span class="tag y">易用性陷阱</span></td>
 <td>
@@ -4096,7 +4058,28 @@ text{font-family:Consolas,'Courier New',monospace}
 </td>
 </tr>
 <tr>
-<td>6</td>
+<td>2</td>
+<td>测试覆盖与可测试性接缝不足</td>
+<td><span class="tag y">工程实践</span></td>
+<td>
+<p>已建立 <code>tests/KeyIsolationTests</code>（17 项纯 .NET 断言，覆盖双插件隔离、Legacy 回退、共享 DTO 与 Clear 复位）与 <code>tests/LiveVerification</code>（AutoCAD 2022 实机脚本，覆盖多插件共存、命令嵌套与 CMDACTIVE）；但两者分别是控制台程序与脚本集，尚未接入 xUnit/NUnit 等正式测试框架与 CI。</p>
+<p>核心逻辑仍大量依赖静态单例 + AutoCAD 类型（<code>Database</code> / <code>Document</code> / <code>Application</code>），难以在无 AutoCAD 环境下覆盖。可测试性较好的部分：<code>CadTools.Geometry.cs</code>（纯计算）、<code>JsonSerializer&lt;T&gt;</code>、<code>ModuleEventBase.DetectSubscribedEvents</code>（纯反射）、<code>Matchers</code>（纯逻辑）。</p>
+<p><b>建议</b>：先为这四块接入正式测试框架与 CI，再逐步为 Scope / Session 引入 <code>IDatabaseKeyProvider</code> 之类的接缝（把 <code>db.UnmanagedObject</code> 的读取抽成可替换的抽象）。</p>
+</td>
+</tr>
+<tr>
+<td>3</td>
+<td>文件夹分层与命名空间分层不一致</td>
+<td><span class="tag b">可维护性</span></td>
+<td>
+<p><code>src/AcadKit.Core/Core/Caching/*</code>、<code>Context/*</code>、<code>Session/*</code>、<code>Registry/*</code> 下的类型，命名空间统一是 <code>AcadKit.Core</code>，而不是 <code>AcadKit.Core.Caching</code> 等。事件类在 <code>AcadKit.Events</code>，管道在 <code>AcadKit.Pipeline</code>，工具在 <code>AcadKit.CadTools</code>。</p>
+<p><b>正面</b>：业务侧只需一个 <code>using AcadKit.Core;</code>，降低摩擦（刻意的便利设计）。<br>
+<b>负面</b>：命名空间失去了表达意图的能力；同名类型冲突时无法通过命名空间区分；难以用"仅可见的子命名空间"约束依赖方向。</p>
+<p><b>建议</b>：后续拆包可细分为 <code>AcadKit.Core.Caching</code> / <code>AcadKit.Core.Context</code> 等，并用类型转发维持兼容性。低优先级。</p>
+</td>
+</tr>
+<tr>
+<td>4</td>
 <td><code>SubscriptionConfig</code> 三个字段均已停用</td>
 <td><span class="tag g">清理项</span></td>
 <td>
@@ -4105,17 +4088,7 @@ text{font-family:Consolas,'Courier New',monospace}
 </td>
 </tr>
 <tr>
-<td>7</td>
-<td>无单元测试工程与可测试性设计</td>
-<td><span class="tag y">工程实践</span></td>
-<td>
-<p>全库无测试项目。核心逻辑大量依赖静态单例 + AutoCAD 类型（<code>Database</code> / <code>Document</code> / <code>Application</code>），难以在无 AutoCAD 环境下测试。</p>
-<p><b>可测试性较好的部分</b>：<code>CadTools.Geometry.cs</code>（纯计算）、<code>JsonSerializer&lt;T&gt;</code>（只需 <code>ResultBuffer</code>）、<code>ModuleEventBase.DetectSubscribedEvents</code>（纯反射）、<code>Matchers</code>（纯逻辑）。</p>
-<p><b>建议</b>：先为这四块建立测试，再逐步为 Scope / Session 引入 <code>IDatabaseKeyProvider</code> 之类的接缝（把 <code>db.UnmanagedObject</code> 的读取抽成可替换的抽象）。</p>
-</td>
-</tr>
-<tr>
-<td>8</td>
+<td>5</td>
 <td><code>CacheManager&lt;T&gt;</code> 构造期反向依赖门面</td>
 <td><span class="tag g">清理项</span></td>
 <td>
@@ -4124,21 +4097,12 @@ text{font-family:Consolas,'Courier New',monospace}
 </td>
 </tr>
 <tr>
-<td>9</td>
+<td>6</td>
 <td>单文件体量偏大</td>
 <td><span class="tag g">清理项</span></td>
 <td>
-<p><code>CacheManager.cs</code> 854 行、<code>EventHub.cs</code> 806 行、<code>SimpleModuleEventBase.cs</code>（含大量 XML 文档注释）。单文件承载了"读/写/失效/合并/生命周期"多组职责。</p>
+<p><code>CacheManager.cs</code> 856 行、<code>EventHub.cs</code> 862 行、<code>SimpleModuleEventBase.cs</code>（含大量 XML 文档注释）。单文件承载了"读/写/失效/合并/生命周期"多组职责。</p>
 <p><b>建议</b>：<code>EventHub</code> 的合并缓冲（<code>CoalescingBuffer</code> 及其处理逻辑）可独立为 <code>ObjectModifiedCoalescer</code> 类，使 EventHub 回归"监听 + 适配 + 直投"的单一职责。</p>
-</td>
-</tr>
-<tr>
-<td>10</td>
-<td>缺少"配置项 → 生效时机"的完整说明</td>
-<td><span class="tag b">文档</span></td>
-<td>
-<p><code>InfrastructureConfiguration</code> 共 8 项。必须 <b>Init 前</b>设置：<code>CustomCacheKeyPrefix</code>（改变键前缀，已建容器不会迁移）、<code>LegacyCacheKeyPrefix</code>（旧键回退）、<code>GlobalCacheSize</code>（<code>CacheManager</code> 构造期读入 readonly 字段）。可运行时热改：<code>EnableDiagnosticLogging</code>、<code>EnableVerboseLogging</code>、<code>EnablePerformanceMonitor</code>、<code>EnableAuditLog</code>、<code>EnableObjectEventOptimizations</code>（均为使用时读取）。</p>
-<p><b>实践建议</b>：仍推荐在 <code>Init</code> 前一次性完成全部配置，避免日志开关在中途切换造成观测口径不一致。</p>
 </td>
 </tr>
 </tbody>
@@ -4146,7 +4110,7 @@ text{font-family:Consolas,'Courier New',monospace}
 
 <div class="callout warn">
   <span class="h">总体评价</span>
-  这套代码的<b>设计意识明显高于多数企业内部框架</b>：一致性契约被写成文档、优化带降级守护、命令出口对称递减、注释里记录了"为什么这样而不是那样"。上面 10 条问题中，只有第 1 条是真实的功能性缺陷，其余多为"未来扩展时会踩到"的隐患或工程实践缺口。以现有代码质量，投入约 2-3 人日即可把第 1、2、3、5、10 条全部修掉。
+  这套代码的<b>设计意识明显高于多数企业内部框架</b>：一致性契约被写成文档、优化带降级守护、命令出口对称递减、注释里记录了"为什么这样而不是那样"。早期 10 条问题中的 3 条功能性缺陷/隐患已修复、1 条文档缺口已补齐；当前残留 6 条，其中"CadTools 写路径未纳入撤销/抑制体系"与"测试覆盖与可测试性接缝不足"触及正确性边界，其余为分层、清理与体量类可维护性问题。按现有代码质量，剩余 6 条约 2-3 人日可收敛。
 </div>
 
 <!-- ============================================================ -->
@@ -4223,7 +4187,7 @@ text{font-family:Consolas,'Courier New',monospace}
 </div>
 
 <hr>
-<p class="sub" style="text-align:center">AcadKit · 架构分析报告 · 基于 55 个框架源文件 / 17,916 行代码的静态分析 · 初版 2026-09-22，最近核校 2026-11-26</p>
+<p class="sub" style="text-align:center">AcadKit · 架构分析报告 · 基于 57 个框架源文件 / 18,584 行代码的静态分析 · 初版 2026-09-22，最近核校 2026-11-30</p>
 
 </main>
 </div>
