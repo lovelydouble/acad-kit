@@ -15,11 +15,17 @@
     <PackageTags>autocad acad cad plugin framework toolkit</PackageTags>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
+    <!-- 纯元包无 lib/ref 程序集，NU5128（依赖组 TF 与 lib/ref 不匹配）为预期警告，显式抑制 -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <!-- 元包只声明依赖、不带任何 DLL：IncludeBuildOutput=false 保证自身程序集不入包；
+         ProjectReference 必须保留默认 ReferenceOutputAssembly=true，否则 restore 不会把
+         引用写入 project.assets.json 的 projectFileDependencyGroups，pack 就读不到依赖，
+         生成出「空壳」nuspec（<group ... /> 无 dependency）。 -->
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AcadKit.Core\AcadKit.Core.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\AcadKit.CadTools\AcadKit.CadTools.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\AcadKit.Core\AcadKit.Core.csproj" PrivateAssets="none" />
+    <ProjectReference Include="..\AcadKit.CadTools\AcadKit.CadTools.csproj" PrivateAssets="none" />
   </ItemGroup>
 
 </Project>
