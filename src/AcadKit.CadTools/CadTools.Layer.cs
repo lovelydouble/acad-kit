@@ -515,6 +515,7 @@ namespace AcadKit.CadTools
         /// 图层与实体在同一事务内处理，避免嵌套事务。
         /// </summary>
         /// <param name="db">数据库</param>
+        /// <param name="trans">图层表所在事务（由调用方持有，本方法不提交）</param>
         /// <param name="layerName">图层名称</param>
         /// <param name="visible">true 显示，false 隐藏</param>
         private static void ShowHideLayerCore(Database db, Transaction trans, string layerName, bool visible)

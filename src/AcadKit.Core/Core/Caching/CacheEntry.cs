@@ -32,7 +32,7 @@ namespace AcadKit.Core
 
         /// <summary>
         /// 创建此条目时的 Database 非托管指针快照。
-        /// 用于在 <see cref="CacheManager{T}.GetData"/> 中与当前指针比对，作为第一重验证。
+        /// 用于在 <c>CacheManager&lt;T&gt;.GetData</c> 中与当前指针比对，作为第一重验证。
         /// </summary>
         public IntPtr DatabasePointer { get; set; }
 
@@ -113,12 +113,12 @@ namespace AcadKit.Core
         /// <para><b>触发条件</b></para>
         /// <list type="bullet">
         ///   <item>检测到图形对象修改（由 <see cref="Middlewares.CacheInvalidationMiddleware"/> 标记）</item>
-        ///   <item>手动调用 <see cref="CacheManager{T}.Invalidate"/> 或 <see cref="NodCache.Invalidate{T}"/></item>
+        ///   <item>手动调用 <c>CacheManager&lt;T&gt;.Invalidate</c> 或 <c>NodCache.Invalidate&lt;T&gt;</c></item>
         /// </list>
         /// 
         /// <para><b>行为</b></para>
         /// <list type="bullet">
-        ///   <item><see langword="true"/>：下次 <see cref="CacheManager{T}.GetData"/> 时会从 NOD 重新加载</item>
+        ///   <item><see langword="true"/>：下次 <c>CacheManager&lt;T&gt;.GetData</c> 时会从 NOD 重新加载</item>
         ///   <item><see langword="false"/>：表示缓存有效，直接返回内存数据</item>
         /// </list>
         /// 
@@ -134,7 +134,7 @@ namespace AcadKit.Core
         /// <summary>
         /// 版本号（预留字段）。
         /// 当前未使用，保留用于未来实现乐观并发控制。
-        /// 初始值为 <see cref="DateTime.Now.Ticks"/>。
+        /// 初始值为 <see cref="DateTime.Ticks"/>。
         /// </summary>
         public long Version { get; set; }
 

@@ -25,7 +25,7 @@ namespace AcadKit.Core
     /// <para><b>文档自动清理</b></para>
     /// 每个 <see cref="RuntimeCache{T}"/> 类型在首次加载时，会向 <see cref="RuntimeCacheManager"/> 
     /// 注册一个文档清理委托。当文档关闭时，框架自动调用该委托，清理该文档的所有缓存条目。
-    /// 用户无需手动调用 <see cref="Cleanup"/>。
+    /// 用户无需手动调用 <see cref="Cleanup(Database)"/>。
     /// </summary>
     public static class RuntimeCache<T>
     {

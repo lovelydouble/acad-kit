@@ -81,9 +81,9 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="798" y="448" style="fill:#8b98a8">落点：降级守护 + EnableObjectEventOptimizations 开关</text>
 
   <rect class="d-box-g" x="784" y="470" width="380" height="66" rx="8" fill="#0f2a22" stroke="#217a5a"/>
-  <text class="d-t" x="798" y="492" style="font-size:12px;fill:#6ee7b7">⑩ 防御性编程 + 自愈</text>
-  <text class="d-s" x="798" y="512">孤儿状态主动清理，不依赖"正常情况下不会发生"</text>
-  <text class="d-s" x="798" y="528" style="fill:#8b98a8">落点：OpScope.Reset 自愈、合并缓冲孤桶清理</text>
+  <text class="d-t" x="798" y="492" style="font-size:12px;fill:#6ee7b7">⑩ 防御性编程 + 对称递减</text>
+  <text class="d-s" x="798" y="512">命令出口对称递减，不依赖"正常情况下不会发生"</text>
+  <text class="d-s" x="798" y="528" style="fill:#8b98a8">落点：仅根命令 Reset、Cancelled/Failed 对称 Exit</text>
 
   <!-- 连线 -->
   <line x1="440" y1="80" x2="397" y2="150" class="d-arrow"/>

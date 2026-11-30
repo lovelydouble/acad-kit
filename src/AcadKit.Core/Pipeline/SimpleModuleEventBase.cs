@@ -50,7 +50,7 @@ namespace AcadKit.Pipeline
     ///   <item><b>属性编辑（EATTEDIT / ATTEDIT / DDATTE）</b>：→
     ///     <see cref="OnObjectOpenedForModify"/> → <see cref="OnObjectModified"/> → CommandEnded</item>
     ///   <item><b>撤销 / 重做（U / UNDO / REDO / OOPS）</b>：由基类 <c>IsUndoRedo</c> 统一过滤，业务层无需处理</item>
-    ///   <item><b>保存（QSAVE / SAVE / 自动保存）</b>：触发 <see cref="OnBeginSave"/>，框架已统一刷写 NOD</item>
+    ///   <item><b>保存（QSAVE / SAVE / 自动保存）</b>：触发 <see cref="ModuleEventBase.OnBeginSave(Database, BeginSaveArgs)"/>，框架已统一刷写 NOD</item>
     /// </list>
     ///
     /// <para><b>一般开发流程</b></para>
@@ -67,8 +67,8 @@ namespace AcadKit.Pipeline
     ///     支持各事件关注不同实体类型（如 Appended 只采 BlockReference、Erased 采 BlockReference+Polyline）</item>
     ///   <item><b>撤销/重做过滤</b>：<c>IsUndoRedo</c> 的命令（UNDO/U/REDO 等）不进入处理，
     ///     与采集端过滤一致，防止在撤销时用脏数据覆写 NOD</item>
-    ///   <item><b>孤儿会话自愈</b>：命令被取消（CommandCancelled 不触发 CommandEnded）会残留会话，
-    ///     导致下次命令被判为"嵌套"而静默失效；命令开始时自动清理残留</item>
+    ///   <item><b>残留会话清理</b>：本基类只订阅 WillStart/Ended，命令取消时不会收到 Ended，会话栈可能残留；
+    ///     下次命中命令开始时先弹净残留再开新会话。框架层深度已由 Cancelled/Failed 对称递减，二者互不依赖</item>
     ///   <item><b>预加载扩展点</b>：<see cref="OnCommandWillStartEvent"/> 在会话启动后调用，
     ///     允许模块预热缓存/准备数据（如 LDEvent 在命令开始时 GetList）</item>
     /// </list>
@@ -310,16 +310,17 @@ namespace AcadKit.Pipeline
         // ============================================================
 
         /// <summary>
-        /// 命令开始：命中 TargetCommands 才开启会话，并清理残留孤儿会话。
+        /// 命令开始：命中 TargetCommands 才开启会话，并先清理上次取消残留的会话。
         /// <para>由基类强制接管，子类不可覆盖；会话启动后调用 <see cref="OnCommandWillStartEvent"/>。</para>
         /// </summary>
         protected sealed override void OnCommandWillStart(Database db, CommandWillStartArgs args)
         {
             if (!TargetCommands.Contains(args.GlobalCommandName)) return;
 
-            // ★ 孤儿会话自愈：命令被取消（CommandCancelled 不触发 CommandEnded）会残留会话，
-            //   导致下次命令 OnCommandEnded 被判为"嵌套"而静默跳过业务处理。
-            //   注意：同模块采集命令不支持嵌套（嵌套时外层残留会话会被清理）。
+            // ★ 残留会话清理：本基类只订阅 WillStart/Ended，取消时收不到 Ended，会话栈可能残留；
+            //   下次命中命令开始时先弹净，避免 OnCommandEnded 被误判为嵌套而跳过业务处理。
+            //   注意：同模块采集命令不支持嵌套（嵌套时外层会话会被清理）。
+            //   框架层的 OperationScope/深度已由 Cancelled/Failed 对称递减，与此处模块会话栈相互独立。
             
             while (OperationSessionManager.HasSession(db, _sessionId))
             {

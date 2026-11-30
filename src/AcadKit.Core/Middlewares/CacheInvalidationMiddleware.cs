@@ -21,7 +21,7 @@ namespace AcadKit.Middlewares
     /// <list type="bullet">
     ///   <item>监听图形实体变更事件（删除、追加、修改）</item>
     ///   <item>监听命令生命周期（开始/结束），实现命令级状态隔离</item>
-    ///   <item>实体变更统一标记待失效，pending 集合 + <see cref="Application.Idle"/> 批量冲刷（真正的风暴削减）</item>
+    ///   <item>实体变更统一标记待失效，pending 集合在命令边界冲刷（真正的风暴削减）</item>
     ///   <item>过滤 <see cref="Xrecord"/> 自身修改，防止死循环</item>
     /// </list>
     ///

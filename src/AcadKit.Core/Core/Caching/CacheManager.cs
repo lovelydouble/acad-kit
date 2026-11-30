@@ -41,7 +41,7 @@ namespace AcadKit.Core
     /// 
     /// <para><b>修改说明</b></para>
     /// <list type="bullet">
-    ///   <item>使用 <see cref="CacheKeyHelper.BuildNodKey(string)"/> 统一生成 Key，移除 <see cref="_assemblyPrefix"/> 字段</item>
+    ///   <item>使用 <see cref="CacheKeyHelper.BuildNodKey(string)"/> 统一生成 Key，移除旧 <c>_assemblyPrefix</c> 字段</item>
     ///   <item>无参 Flush 遍历所有 Key 容器，确保所有脏数据被刷写</item>
     ///   <item>无参 DiscardPendingChanges 遍历所有容器，确保撤销时所有 Key 的脏标记被清除</item>
     ///   <item>无参 Invalidate 通过 InvalidateAll 遍历所有容器，确保所有 Key 的缓存被正确失效</item>

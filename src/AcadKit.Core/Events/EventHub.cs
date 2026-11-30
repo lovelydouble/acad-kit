@@ -125,10 +125,10 @@ namespace AcadKit.Events
         private static readonly object _subscriptionMarker = new object();
 
         /// <summary>
-        /// Database → Document 映射缓存（避免每个对象事件线性扫描 <see cref="DocumentManager"/>）。
+        /// Database → Document 映射缓存（避免每个对象事件线性扫描 <c>DocumentManager</c>）。
         /// <para>使用 <see cref="ConditionalWeakTable{TKey, TValue}"/> 弱引用：文档关闭、Database 被回收后条目自动清理。</para>
         /// <para>仅在文档级事件中登记（Database 在其生命周期内始终属于同一 Document，映射不可变）；
-        /// 未登记 = 侧数据库 → 查询返回 null → 跳过对象事件发布（与 <see cref="DocumentManager.GetDocument(Database)"/> 行为一致）。</para>
+        /// 未登记 = 侧数据库 → 查询返回 null → 跳过对象事件发布（与 <c>DocumentManager.GetDocument(Database)</c> 行为一致）。</para>
         /// </summary>
         private readonly ConditionalWeakTable<Database, Document> _docCache =
             new ConditionalWeakTable<Database, Document>();

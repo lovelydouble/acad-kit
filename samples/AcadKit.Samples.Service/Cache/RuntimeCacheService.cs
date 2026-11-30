@@ -20,8 +20,8 @@ namespace XX.CADPlugs.Service.Cache
     ///   <item>实体级操作同时支持 <see cref="Entity"/> 和 <see cref="ObjectId"/> 两种参数形式</item>
     ///   <item>提供 GetOrCreate 方法，自动处理判空逻辑，避免用户重复判空</item>
     ///   <item><b>事务保证</b>：NodCache 的 AutoMapper 转换在独立事务中执行，确保 Handle 解析正常</item>
-    ///   <item><b>持久化保证</b>：所有 NodCache 写操作（<see cref="SaveSingle(Database, TModel, string)"/>、
-    ///     <see cref="SaveList(Database, List{TModel}, string)"/>、<see cref="ClearNodCache"/>）均为
+    ///   <item><b>持久化保证</b>：所有 NodCache 写操作（<see cref="SaveSingle(Database, TModel, string, Func{TModel, Database, TDto})"/>、
+    ///     <see cref="SaveList(Database, List{TModel}, string, Func{TModel, Database, TDto})"/>、<see cref="ClearNodCache"/>）均为
     ///     "更新缓存 + 同步刷写 NOD"，在命令/撤销作用域内立即落盘，保证撤销一致性与数据不丢失；
     ///     不存在后台/延迟写入</item>
     /// </list>
@@ -278,10 +278,10 @@ namespace XX.CADPlugs.Service.Cache
         /// 
         /// <para><b>执行流程</b></para>
         /// <list type="number">
-        ///   <item>调用 <see cref="GetSingle"/> 尝试获取数据</item>
+        ///   <item>调用 <see cref="GetSingle(Database, string, Func{TDto, Database, TModel})"/> 尝试获取数据</item>
         ///   <item>若存在则直接返回</item>
         ///   <item>若不存在，调用 <paramref name="createDefault"/> 创建默认值</item>
-        ///   <item>调用 <see cref="SaveSingle"/> 保存默认值</item>
+        ///   <item>调用 <see cref="SaveSingle(Database, TModel, string, Func{TModel, Database, TDto})"/> 保存默认值</item>
         ///   <item>返回创建的 Model</item>
         /// </list>
         /// </summary>

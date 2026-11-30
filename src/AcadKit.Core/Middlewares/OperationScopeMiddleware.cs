@@ -12,7 +12,7 @@ namespace AcadKit.Middlewares
     ///
     /// <para><b>设计说明</b></para>
     /// 本中间件<b>只做作用域跟踪</b>（无 StartUndoMark/EndUndoMark、无刷写、无任何行为变更），
-    /// 仅用于 <see cref="Caching.CacheManager{T}"/> 校验"裸写 NOD"（无撤销作用域的写入）。
+    /// 仅用于 <c>CacheManager&lt;T&gt;</c> 校验"裸写 NOD"（无撤销作用域的写入）。
     /// 因此对任意命令都不会产生副作用，可以安全地全局注册。
     ///
     /// <para><b>注册顺序</b></para>

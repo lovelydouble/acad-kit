@@ -145,7 +145,7 @@ E:\Code\AcadKit\
   └─ AutoCAD 宿主触发 CommandWillStart("ERASE")
       └─ EventHub：HasInterest 预检 → 主线程 Process
           └─ EventPipeline：OpScope → Perf → CacheInv → Audit（洋葱顺序）
-              ├─ OperationScopeMiddleware：Reset + Enter（孤儿自愈）
+              ├─ OperationScopeMiddleware：根命令 Reset + Enter；嵌套命令直接 Enter
               └─ RouteToModule：Order 升序，按 Matcher 命中后 Handle
                   └─ SimpleModuleEventBase：StartSession + 按 TargetCommands / TargetEntities 采集
                       ctx.AddEntity(handle, typeName, businessData) —— 只采集，不写库
@@ -245,7 +245,7 @@ E:\Code\AcadKit\
 | 能力 | 判定 | 完整度 | 核心证据 |
 | --- | --- | --- | --- |
 | ① 多文档数据隔离 | ✅ 已具备 | ★★★★★ 4.5/5 | 全链路按 `IntPtr` 分桶 + 世代号防 ABA（`DatabaseRegistry`）+ 文档销毁对称清理 |
-| ② 事件风暴治理 | ✅ 已具备 | ★★★★☆ 4/5 | 命令边界合并（Handle 去重缓冲 + CommandEnded 冲刷）+ 源头过滤 + 降级守护 + 孤儿自愈；命令外固定立即直投（契约） |
+| ② 事件风暴治理 | ✅ 已具备 | ★★★★☆ 4/5 | 命令边界合并（Handle 去重缓冲 + CommandEnded 冲刷）+ 源头过滤 + 降级守护 + 取消对称递减（Cancelled/Failed）；命令外固定立即直投（契约） |
 | ③ 撤销重做一致性 | ⚠️ 基本具备 | ★★★☆☆ 3.5/5 | `BusinessScope` 同撤销步写入 + UNDO/U/REDO/MREDO/OOPS 无条件三步失效；但为约定式实现（漏用 Scope 即不一致），REDO 不重建标记 |
 
 **总评**：三大能力均已实现且深度高于"能用"水准；落差在强制力——前两项框架内建自动生效，第三项依赖业务方主动配合。改进优先级：CadTools 写路径强制要求 BusinessScope、评估 REDO 重建标记。

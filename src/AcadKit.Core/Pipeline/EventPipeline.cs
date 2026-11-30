@@ -237,7 +237,7 @@ namespace AcadKit.Pipeline
         /// <para><b>路由规则</b></para>
         /// <list type="bullet">
         ///   <item>按 <see cref="ModuleEventBase.Order"/> 升序执行（数值越小越先执行）</item>
-        ///   <item>调用 <see cref="ModuleEventBase.Matcher.IsMatch"/> 判断是否匹配</item>
+        ///   <item>调用 <see cref="IModuleMatcher.IsMatch(EventContext)"/> 判断是否匹配</item>
         ///   <item>每个匹配的模块依次执行 <see cref="ModuleEventBase.Handle"/></item>
         ///   <item>若某模块设置 <see cref="EventContext.Handled"/> = true，后续模块跳过执行</item>
         ///   <item>所有模块执行完毕后，路由结束</item>

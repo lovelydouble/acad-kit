@@ -26,7 +26,7 @@ namespace AcadKit.Middlewares
     ///   <item><b>纯日志输出</b>：不影响管道执行，不修改上下文</item>
     ///   <item><b>异常安全</b>：访问 AutoCAD 对象时进行有效性检查，并标记 <see cref="HandleProcessCorruptedStateExceptionsAttribute"/> 
     ///        以捕获访问已释放对象时可能抛出的 <see cref="AccessViolationException"/>，防止崩溃。</item>
-    ///   <item><b>低开销</b>：经 <c>FrameworkLogger.Log</c> 走 <see cref="Trace.WriteLine"/> 输出，不涉及文件 I/O；受 <see cref="InfrastructureConfiguration.EnableDiagnosticLogging"/> 控制</item>
+    ///   <item><b>低开销</b>：经 <c>FrameworkLogger.Log</c> 走 <see cref="System.Diagnostics.Trace.WriteLine(string)"/> 输出，不涉及文件 I/O；受 <see cref="InfrastructureConfiguration.EnableDiagnosticLogging"/> 控制</item>
     /// </list>
     /// 
     /// <para><b>用途</b></para>

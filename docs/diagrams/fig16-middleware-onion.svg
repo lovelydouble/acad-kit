@@ -77,7 +77,7 @@ text{font-family:Consolas,'Courier New',monospace}
   <line x1="16" y1="386" x2="1164" y2="386" class="d-sep"/>
 
   <text class="d-s" x="34" y="410" style="fill:#c4b5fd">① OperationScopeMiddleware　恒启用</text>
-  <text class="d-s" x="34" y="430">职责：CommandWillStart 时 Reset + Enter（孤儿自愈）；CommandEnded 时"先 next 再 Exit"（作用域必须覆盖业务处理）；DocumentToBeDestroyed 时 Reset。</text>
+  <text class="d-s" x="34" y="430">职责：根 CommandWillStart 时 Reset + Enter（嵌套仅 Enter）；Ended/Cancelled/Failed 时"先 next 再 Exit"（作用域覆盖业务处理）；文档销毁时 Reset。</text>
   <text class="d-s" x="34" y="450" style="fill:#6ee7b7">为什么最外层：CacheManager 的 UpdateData/Flush 会校验 OperationScope.IsActive；若作用域没覆盖业务处理，正常的业务写入会被误判为"裸写 NOD"。</text>
   <text class="d-s" x="34" y="470" style="fill:#8b98a8">副作用：无。它只改一个 ConcurrentDictionary 的计数器，因此可安全全局注册（对 ZOOM 这类无关命令也无害）。</text>
   <line x1="34" y1="484" x2="1148" y2="484" class="d-sep" stroke-dasharray="3 3"/>
@@ -93,7 +93,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <rect class="d-box-n" x="24" y="636" width="1132" height="188" rx="9"/>
 <text class="d-l" x="40" y="662">图 16 怎么读：洋葱从外到内是请求，从内到外是返回——四个中间件各管一段</text>
 <line x1="590" y1="648" x2="590" y2="812" class="d-sep"/>
-<text class="d-s" x="40" y="688" style="font-size:11.5px">① OperationScope：Reset + Enter，作用域覆盖全部后续处理</text>
+<text class="d-s" x="40" y="688" style="font-size:11.5px">① OperationScope：根命令 Reset + Enter，作用域覆盖全部后续处理</text>
 <text class="d-s" x="40" y="714" style="font-size:11.5px">② PerformanceMonitor：默认关闭，计时本层耗时</text>
 <text class="d-s" x="40" y="740" style="font-size:11.5px">③ CacheInvalidation：实体变更只标记 pending</text>
 <text class="d-s" x="40" y="766" style="font-size:11.5px">④ AuditLog：默认关闭，记录上下文</text>

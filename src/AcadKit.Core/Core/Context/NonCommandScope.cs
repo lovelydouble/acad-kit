@@ -9,7 +9,7 @@ namespace AcadKit.Core
     ///
     /// <para><b>适用场景</b></para>
     /// <list type="bullet">
-    ///   <item><b>非模态窗体回调</b>（命令结束后执行）：必须用 <see cref="Execute(Database, Action)"/> 显式传
+    ///   <item><b>非模态窗体回调</b>（命令结束后执行）：必须用 <see cref="Execute(Database, Action, bool)"/> 显式传
     ///     "窗体打开时捕获的 db"，避免用户在窗体打开期间切换图纸导致操作错图</item>
     ///   <item>Timer / Application.Idle / 后台回调、非窗体的即时业务</item>
     /// </list>

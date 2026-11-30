@@ -140,7 +140,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <rect class="d-box-n" x="24" y="1540" width="1652" height="196" rx="9"/>
 <text class="d-l" x="40" y="1568" style="font-size:13px">图 12 怎么读 · 三阶段一条主线：开始建作用域 → 执行只采集 → 结束才落盘</text>
 <line x1="850" y1="1552" x2="850" y2="1724" class="d-sep"/>
-<text class="d-s" x="40" y="1600" style="font-size:11.5px">A 开始：CommandWillStart；OpScope 先 Reset 再 Enter，自愈孤儿作用域</text>
+<text class="d-s" x="40" y="1600" style="font-size:11.5px">A 开始：CommandWillStart；根命令先 Reset 再 Enter，嵌套仅 Enter</text>
 <text class="d-s" x="40" y="1628" style="font-size:11.5px">中间件按序执行；RouteToModule 查表按 Order 升序多播匹配模块</text>
 <text class="d-s" x="40" y="1656" style="font-size:11.5px">StartSession 压入会话栈（深度 1），后续事件靠栈顶上下文识别归属</text>
 <text class="d-s" x="40" y="1684" style="font-size:11.5px">B 执行：ObjectErased / ObjectModified 逐条触发，只标记 pending</text>
@@ -148,6 +148,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="866" y="1628" style="font-size:11.5px">CommandEnded 由 OpScope 包裹，finally 中 Exit；业务计算后置脏</text>
 <text class="d-s" x="866" y="1656" style="font-size:11.5px">唯一写库点：CacheInvalidatorFacade.Flush → 主线程校验 + 事务提交</text>
 <text class="d-s" x="866" y="1684" style="font-size:11.5px">alt 撤销：无条件 Discard + Invalidate + 清运行时缓存，不依赖嵌套深度</text>
+<text class="d-s" x="40" y="1712" style="font-size:11.5px;fill:#fca5a5">D 取消 / 失败：Cancelled/Failed 对称 Exit + 丢弃缓冲，不冲刷、不写库</text>
 <rect class="d-box-n" x="24" y="1748" width="1652" height="92" rx="9"/>
 <text class="d-l" x="40" y="1772" style="font-size:12.5px">图例 · 阶段与流向</text>
 <line x1="40" y1="1780" x2="66" y2="1780" stroke="#4c9aff" stroke-width="2.2" fill="none"/>

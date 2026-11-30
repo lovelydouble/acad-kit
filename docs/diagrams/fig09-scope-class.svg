@@ -42,13 +42,13 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="30" y1="238" x2="470" y2="238" class="d-sep"/>
 <text class="d-s" x="44" y="260">+Enter(db) : IDisposable　支持嵌套（深度 +1）</text>
 <text class="d-s" x="44" y="282">+Exit(db)　深度 -1，归零则移除</text>
-<text class="d-s" x="44" y="304">+Reset(db)　强制清（孤儿清理 / 文档销毁）</text>
+<text class="d-s" x="44" y="304">+Reset(db)　强制清（根命令边界 / 文档销毁）</text>
 <text class="d-s" x="44" y="326">+IsActive(db) : bool　CacheManager 校验裸写 NOD</text>
 <line x1="30" y1="336" x2="470" y2="336" class="d-sep"/>
 <text class="d-s" x="44" y="358">ScopeLease：using 结束自动 Exit；EmptyScope：db 无效时空实现</text>
 <text class="d-s" x="44" y="380">本类只做“标记与校验”，不产生任何行为变更</text>
 <text class="d-s" x="44" y="402">OperationScopeMiddleware 可全局注册且对任意命令无副作用</text>
-<text class="d-s" x="44" y="424">孤儿场景：命令取消未必触发 CommandEnded → 命令开始即 Reset</text>
+<text class="d-s" x="44" y="424">对称退出：Cancelled/Failed 也 Exit；仅根命令开始才 Reset</text>
 
 <rect class="d-box-y" x="30" y="470" width="440" height="280" rx="8"/>
 <text class="d-t" x="44" y="494" style="fill:#fcd34d">BusinessScope : IDisposable</text>

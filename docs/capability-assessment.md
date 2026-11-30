@@ -51,13 +51,13 @@
 | **源头过滤** | L505–540, L593–604 | 非实体对象（Xrecord/DBDictionary——框架自身 Flush 的自写噪音）在事件源头 no-op，下游全程不跑 |
 | 兴趣预检 | L650 | `HasInterest(eventType)` 无订阅者直接 return，不进管道 |
 | **降级守护** | L568, L604 | `CanOptimizeObjectEvents`：一旦存在逐事件消费者，全局退回逐事件投递，保证语义不因优化而变 |
-| 孤儿自愈 | L683–699 | 命令被取消（无 CommandEnded）残留的缓冲/深度在下一命令开始清零 |
+| 取消对称递减 | `Events/EventHub.cs` | 新增 `CommandCancelled`/`CommandFailed` 订阅，像 `CommandEnded` 一样对称递减深度并丢弃回滚命令的缓冲；嵌套/透明命令仅根命令清零 |
 | 文档销毁清桶 | L400–401 | 纪律④：文档销毁即移除该文档的合并缓冲桶 |
 | 一致性契约 | L25–28 | 投递固定"立即直投"，**不提供 Idle/Debounce/Throttle**；削峰职责全部由合并缓冲承担 |
 
 ### 判定
 
-对 AutoCAD 事件风暴的主战场——**命令执行期间的高频 `ObjectModified`（拖拽、夹点编辑、批量修改）**——治理是完整且深思熟虑的：去重合并 + 源头过滤 + 冲刷时机与撤销步对齐 + 降级守护保语义 + 孤儿自愈保鲁棒。这是有意识的设计（"五纪律"注释），不是碰巧能用。
+对 AutoCAD 事件风暴的主战场——**命令执行期间的高频 `ObjectModified`（拖拽、夹点编辑、批量修改）**——治理是完整且深思熟虑的：去重合并 + 源头过滤 + 冲刷时机与撤销步对齐 + 降级守护保语义 + 取消对称递减保鲁棒。这是有意识的设计（"五纪律"注释），不是碰巧能用。
 
 ### 残留缺口
 
@@ -74,15 +74,15 @@
 | 机制 | 位置 | 说明 |
 | --- | --- | --- |
 | **同撤销步写入** | `Core/Context/BusinessScope.cs` L29, L73, L107, L116–141 | 进入时 `StartUndoMark`、Dispose 中 `EndUndoMark`，保证"实体改动 + NOD 业务数据写入"落在同一撤销步，一起回滚 |
-| **UNDO/REDO 无条件失效** | `Middlewares/CacheInvalidationMiddleware.cs` L147–175 | 对 `UNDO/U/REDO/MREDO/OOPS` **不依赖嵌套深度**直接执行三步（幂等），规避命令取消残留深度导致 isRoot 判断失效、撤销失效被永久跳过的问题 |
-| 三步失效序列 | 同上 L163–167 | ① `DiscardPendingChanges`（丢弃待写脏数据，防止旧值回写已回滚的库）→ ② `Invalidate`（条目置 Stale，下次读取从 NOD 重载）→ ③ `RuntimeCacheManager.CleanupDocument`（清运行时缓存与实体引用） |
-| 孤儿自愈 | 同上 L136–141 | 命令开始即把残留嵌套深度归零，保证后续 UNDO 的失效逻辑可达 |
+| **UNDO/REDO 无条件失效** | `Middlewares/CacheInvalidationMiddleware.cs` | 对 `UNDO/U/REDO/MREDO/OOPS` **不依赖嵌套深度**直接执行三步（幂等），保证任何情况下撤销后缓存一定失效 |
+| 三步失效序列 | 同上 | ① `DiscardPendingChanges`（丢弃待写脏数据，防止旧值回写已回滚的库）→ ② `Invalidate`（条目置 Stale，下次读取从 NOD 重载）→ ③ `RuntimeCacheManager.CleanupDocument`（清运行时缓存与实体引用） |
+| 命令深度对称递减 | `Middlewares/CacheInvalidationMiddleware.cs`、`Events/EventHub.cs` | `CommandWillStart` 仅根命令清零（嵌套保留外层）；`Ended`/`Cancelled`/`Failed` 对称递减且幂等，从源头避免深度残留与缓存提前冲刷 |
 | 事件抑制 | `Core/Context/EventSuppressor.cs` | 抑制框架自身写库产生的事件回流，避免自我风暴 |
 | 作用域谱系 | `OperationScope / BusinessScope / NonCommandScope / MultipleStepsScope` | 撤销标记被抽象为可组合的作用域原语，覆盖单步、业务配对、非命令、多步场景 |
 
 ### 判定
 
-机制链路完整且防御纵深可观（无条件失效 + 孤儿自愈 + 脏数据丢弃三重防线），特别是对"命令取消导致深度残留进而废掉 UNDO 失效"这类边角的预判，说明作者真实踩过坑。
+机制链路完整且防御纵深可观（无条件失效 + 取消对称递减 + 脏数据丢弃三重防线），特别是对"命令取消导致深度残留进而废掉 UNDO 失效"这类边角的覆盖，说明作者真实踩过坑。
 
 但它是**"约定式"而非"强制式"**的一致性：
 
@@ -97,7 +97,7 @@
 
 ## 总评
 
-**三大能力均已实现，且实现深度明显高于"能用"水准**——世代号防 ABA、合并缓冲五纪律、UNDO 无条件失效 + 孤儿自愈等细节，都是对 AutoCAD 多文档/事件/撤销体系真实痛点有过深入理解后才写得出的防御。
+**三大能力均已实现，且实现深度明显高于"能用"水准**——世代号防 ABA、合并缓冲五纪律、UNDO 无条件失效 + 取消对称递减等细节，都是对 AutoCAD 多文档/事件/撤销体系真实痛点有过深入理解后才写得出的防御。
 
 能力间的落差在于**强制力**：
 

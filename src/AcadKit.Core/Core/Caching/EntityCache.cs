@@ -27,7 +27,7 @@ namespace AcadKit.Core
     /// <list type="bullet">
     ///   <item><see cref="NodCache"/>：存储到图纸的 NOD（与图纸关联，跨实体共享）</item>
     ///   <item><see cref="EntityCache"/>：存储到实体的扩展字典（与单个实体关联）</item>
-    ///   <item><see cref="RuntimeCache"/>：存储到内存（纯运行时，当前会话有效）</item>
+    ///   <item><see cref="RuntimeCache{T}"/>：存储到内存（纯运行时，当前会话有效）</item>
     /// </list>
     /// 
     /// <para><b>技术说明</b></para>
@@ -296,7 +296,7 @@ namespace AcadKit.Core
         /// （含 EntityCache 的 _EXTENSION_DATA_ 域与 CadTools.XRecord 的 _XREC_EXT_ 域），
         /// 不影响其他插件存储的数据。</para>
         /// <para><b>警告：</b>allKeys = true 时会删除该实体上所有 Key 的扩展数据，包括其他插件存储的数据。</para>
-        /// <para>如需删除特定 Key，请使用 <see cref="RemoveData"/>。</para>
+        /// <para>如需删除特定 Key，请使用 <see cref="RemoveData(Entity, string)"/>。</para>
         /// </summary>
         /// <param name="entity">目标实体</param>
         /// <param name="allKeys">是否删除全部键（默认 false，仅删本前缀的键）</param>

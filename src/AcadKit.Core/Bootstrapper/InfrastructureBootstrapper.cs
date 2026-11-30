@@ -36,7 +36,7 @@ namespace AcadKit.Bootstrapper
     /// 
     /// <para><b>职责分离说明</b></para>
     /// <list type="bullet">
-    ///   <item><b>本类</b>：注册事件订阅与优先级（通过 <see cref="EventHub.Subscribe"/>，投递固定为立即直投）</item>
+    ///   <item><b>本类</b>：注册事件订阅与优先级（通过 <see cref="EventHub.Subscribe(CadEventType)"/>，投递固定为立即直投）</item>
     ///   <item><b><see cref="EventHub"/></b>：订阅 AutoCAD 原生事件（通过 <see cref="EventHub.SubscribeToAutoCadEvents"/>）</item>
     ///   <item>两者配合工作，共同完成事件从"监听到投递"的完整链路</item>
     /// </list>

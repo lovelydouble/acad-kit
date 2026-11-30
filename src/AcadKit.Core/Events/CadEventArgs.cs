@@ -31,7 +31,7 @@ namespace AcadKit.Events
         /// 当前命令名称（预留，当前版本未赋值，恒为 null）。
         /// <para>命令名称请使用 <see cref="CommandWillStartArgs.GlobalCommandName"/> /
         /// <see cref="CommandEndedArgs.GlobalCommandName"/>；会话内的命令名使用
-        /// <see cref="AcadKit.Core.Session.OperationContext.CommandName"/>。</para>
+        /// <see cref="AcadKit.Core.OperationContext.CommandName"/>。</para>
         /// </summary>
         public string CommandName { get; set; }
 

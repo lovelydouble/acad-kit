@@ -1333,7 +1333,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="514" y="452">　（OpenedForModify / Erased / Appended / Modified）</text>
 <line x1="500" y1="462" x2="960" y2="462" class="d-sep"/>
 <text class="d-s" x="514" y="484" style="fill:#6ee7b7">sealed override 接管（子类不可绕过）</text>
-<text class="d-s" x="514" y="506">OnCommandWillStart：命中命令 → 孤儿自愈 → 开会话</text>
+<text class="d-s" x="514" y="506">OnCommandWillStart：命中命令 → 根命令清零 → 开会话</text>
 <text class="d-s" x="514" y="528">OnCommandEnded：Pop → 判根 → 业务 → 强制 Flush</text>
 <text class="d-s" x="514" y="550">OnObject*：取会话 → 类型过滤 → AddEntity → 钩子</text>
 
@@ -1351,7 +1351,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="1004" y="288" style="fill:#c4b5fd">SimpleModuleEventBase：最安全</text>
 <text class="d-s" x="1004" y="310">子类不可能写错流程：</text>
 <text class="d-s" x="1004" y="332">· 会话 ID 按类型全名自动生成</text>
-<text class="d-s" x="1004" y="354">· 孤儿会话命令开始时自动清理</text>
+<text class="d-s" x="1004" y="354">· 残留会话在下次命中命令开始时清理</text>
 <text class="d-s" x="1004" y="376">· IsUndoRedo / 根命令判定自动完成</text>
 <text class="d-s" x="1004" y="398">· 采集类型声明式过滤（精确→基类回退）</text>
 <text class="d-s" x="1004" y="420">· finally 中强制 CacheInvalidatorFacade.Flush</text>
@@ -1405,7 +1405,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="46" y="990" style="font-size:11.5px">⑤ 事件处理器禁止发命令 / 写库；业务统一放 OnCommandEnded。</text>
 <text class="d-s" x="766" y="886" style="font-size:11.5px">⑥ Order 升序执行：公共模块 -200~-100，业务 0~100，收尾 101~200。</text>
 <text class="d-s" x="766" y="912" style="font-size:11.5px">⑦ 图层过滤不能放 Matcher：删除事件里对象已 Erased，读不到 Layer。</text>
-<text class="d-s" x="766" y="938" style="font-size:11.5px">⑧ ESC 取消命令可能不留 CommandEnded → 孤儿会话需命令开始时自愈。</text>
+<text class="d-s" x="766" y="938" style="font-size:11.5px">⑧ ESC 取消走 CommandCancelled → 对称递减深度与会话，不残留。</text>
 <text class="d-s" x="766" y="964" style="font-size:11.5px">⑨ 紫色空心三角 = extends；SimpleModuleEventBase 继承 ModuleEventBase。</text>
 <text class="d-s" x="766" y="990" style="font-size:11.5px">⑩ 派生示例在框架外：Layout / Audit / Permission 三种典型定位。</text>
 
@@ -1708,13 +1708,13 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="30" y1="238" x2="470" y2="238" class="d-sep"/>
 <text class="d-s" x="44" y="260">+Enter(db) : IDisposable　支持嵌套（深度 +1）</text>
 <text class="d-s" x="44" y="282">+Exit(db)　深度 -1，归零则移除</text>
-<text class="d-s" x="44" y="304">+Reset(db)　强制清（孤儿清理 / 文档销毁）</text>
+<text class="d-s" x="44" y="304">+Reset(db)　强制清（根命令边界 / 文档销毁）</text>
 <text class="d-s" x="44" y="326">+IsActive(db) : bool　CacheManager 校验裸写 NOD</text>
 <line x1="30" y1="336" x2="470" y2="336" class="d-sep"/>
 <text class="d-s" x="44" y="358">ScopeLease：using 结束自动 Exit；EmptyScope：db 无效时空实现</text>
 <text class="d-s" x="44" y="380">本类只做“标记与校验”，不产生任何行为变更</text>
 <text class="d-s" x="44" y="402">OperationScopeMiddleware 可全局注册且对任意命令无副作用</text>
-<text class="d-s" x="44" y="424">孤儿场景：命令取消未必触发 CommandEnded → 命令开始即 Reset</text>
+<text class="d-s" x="44" y="424">对称退出：Cancelled/Failed 也 Exit；仅根命令开始才 Reset</text>
 
 <rect class="d-box-y" x="30" y="470" width="440" height="280" rx="8"/>
 <text class="d-t" x="44" y="494" style="fill:#fcd34d">BusinessScope : IDisposable</text>
@@ -2436,7 +2436,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <rect class="d-box-n" x="24" y="1540" width="1652" height="196" rx="9"/>
 <text class="d-l" x="40" y="1568" style="font-size:13px">图 12 怎么读 · 三阶段一条主线：开始建作用域 → 执行只采集 → 结束才落盘</text>
 <line x1="850" y1="1552" x2="850" y2="1724" class="d-sep"/>
-<text class="d-s" x="40" y="1600" style="font-size:11.5px">A 开始：CommandWillStart；OpScope 先 Reset 再 Enter，自愈孤儿作用域</text>
+<text class="d-s" x="40" y="1600" style="font-size:11.5px">A 开始：CommandWillStart；根命令先 Reset 再 Enter，嵌套仅 Enter</text>
 <text class="d-s" x="40" y="1628" style="font-size:11.5px">中间件按序执行；RouteToModule 查表按 Order 升序多播匹配模块</text>
 <text class="d-s" x="40" y="1656" style="font-size:11.5px">StartSession 压入会话栈（深度 1），后续事件靠栈顶上下文识别归属</text>
 <text class="d-s" x="40" y="1684" style="font-size:11.5px">B 执行：ObjectErased / ObjectModified 逐条触发，只标记 pending</text>
@@ -2444,6 +2444,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="866" y="1628" style="font-size:11.5px">CommandEnded 由 OpScope 包裹，finally 中 Exit；业务计算后置脏</text>
 <text class="d-s" x="866" y="1656" style="font-size:11.5px">唯一写库点：CacheInvalidatorFacade.Flush → 主线程校验 + 事务提交</text>
 <text class="d-s" x="866" y="1684" style="font-size:11.5px">alt 撤销：无条件 Discard + Invalidate + 清运行时缓存，不依赖嵌套深度</text>
+<text class="d-s" x="40" y="1712" style="font-size:11.5px;fill:#fca5a5">D 取消 / 失败：Cancelled/Failed 对称 Exit + 丢弃缓冲，不冲刷、不写库</text>
 <rect class="d-box-n" x="24" y="1748" width="1652" height="92" rx="9"/>
 <text class="d-l" x="40" y="1772" style="font-size:12.5px">图例 · 阶段与流向</text>
 <line x1="40" y1="1780" x2="66" y2="1780" stroke="#4c9aff" stroke-width="2.2" fill="none"/>
@@ -2943,7 +2944,7 @@ text{font-family:Consolas,'Courier New',monospace}
   <line x1="16" y1="386" x2="1164" y2="386" class="d-sep"/>
 
   <text class="d-s" x="34" y="410" style="fill:#c4b5fd">① OperationScopeMiddleware　恒启用</text>
-  <text class="d-s" x="34" y="430">职责：CommandWillStart 时 Reset + Enter（孤儿自愈）；CommandEnded 时"先 next 再 Exit"（作用域必须覆盖业务处理）；DocumentToBeDestroyed 时 Reset。</text>
+  <text class="d-s" x="34" y="430">职责：根 CommandWillStart 时 Reset + Enter（嵌套仅 Enter）；Ended/Cancelled/Failed 时"先 next 再 Exit"（作用域覆盖业务处理）；文档销毁时 Reset。</text>
   <text class="d-s" x="34" y="450" style="fill:#6ee7b7">为什么最外层：CacheManager 的 UpdateData/Flush 会校验 OperationScope.IsActive；若作用域没覆盖业务处理，正常的业务写入会被误判为"裸写 NOD"。</text>
   <text class="d-s" x="34" y="470" style="fill:#8b98a8">副作用：无。它只改一个 ConcurrentDictionary 的计数器，因此可安全全局注册（对 ZOOM 这类无关命令也无害）。</text>
   <line x1="34" y1="484" x2="1148" y2="484" class="d-sep" stroke-dasharray="3 3"/>
@@ -2959,7 +2960,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <rect class="d-box-n" x="24" y="636" width="1132" height="188" rx="9"/>
 <text class="d-l" x="40" y="662">图 16 怎么读：洋葱从外到内是请求，从内到外是返回——四个中间件各管一段</text>
 <line x1="590" y1="648" x2="590" y2="812" class="d-sep"/>
-<text class="d-s" x="40" y="688" style="font-size:11.5px">① OperationScope：Reset + Enter，作用域覆盖全部后续处理</text>
+<text class="d-s" x="40" y="688" style="font-size:11.5px">① OperationScope：根命令 Reset + Enter，作用域覆盖全部后续处理</text>
 <text class="d-s" x="40" y="714" style="font-size:11.5px">② PerformanceMonitor：默认关闭，计时本层耗时</text>
 <text class="d-s" x="40" y="740" style="font-size:11.5px">③ CacheInvalidation：实体变更只标记 pending</text>
 <text class="d-s" x="40" y="766" style="font-size:11.5px">④ AuditLog：默认关闭，记录上下文</text>
@@ -3184,7 +3185,7 @@ text{font-family:Consolas,'Courier New',monospace}
   <rect class="d-box-y" x="180" y="200" width="760" height="150" rx="9"/>
   <text class="d-t" x="196" y="222" style="fill:#fcd34d">CoalescingBuffer（按 db.UnmanagedObject 分桶）</text>
   <line x1="180" y1="232" x2="940" y2="232" class="d-sep"/>
-  <text class="d-s" x="196" y="252">Depth : int（命令嵌套深度）　　0 = 命令外；CommandWillStart 时 ++，CommandEnded 时 --</text>
+  <text class="d-s" x="196" y="252">Depth : int（命令嵌套深度）　　0 = 命令外；仅根命令清零后 ++；Ended/Cancelled/Failed --</text>
   <text class="d-s" x="196" y="272">Modified : Dictionary&lt;Handle, DBObject&gt;　　Key = 实体 Handle（天然去重），Value = 最新包装器</text>
 
   <rect class="d-box-y" x="196" y="288" width="150" height="46" rx="6"/>
@@ -3198,6 +3199,16 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="528" y="324" style="font-size:10.5px">被写了 2 次 → 1 条</text>
   <text class="d-s" x="686" y="306" style="fill:#6ee7b7">13 次事件 → 3 次管道投递（削峰率 77%）</text>
   <text class="d-s" x="686" y="326" style="fill:#8b98a8">前提：都在同一命令内、都是 Entity</text>
+
+  <!-- Esc 取消 / 命令失败分支：对称递减 + 丢弃缓冲 -->
+  <rect class="d-box-r" x="956" y="200" width="208" height="150" rx="9"/>
+  <text class="d-t" x="968" y="222" style="fill:#fca5a5;font-size:11px">取消 / 失败分支</text>
+  <line x1="956" y1="232" x2="1164" y2="232" class="d-sep"/>
+  <text class="d-s" x="968" y="252" style="font-size:10px">CommandCancelled</text>
+  <text class="d-s" x="968" y="268" style="font-size:10px">/ CommandFailed 触发</text>
+  <text class="d-s" x="968" y="290" style="fill:#fca5a5;font-size:10px">→ 对称 Depth--（幂等）</text>
+  <text class="d-s" x="968" y="312" style="fill:#fca5a5;font-size:10px">→ 丢弃 buf.Modified</text>
+  <text class="d-s" x="968" y="334" style="font-size:10px">命令已回滚，不发布失效</text>
 
   <!-- 冲刷 -->
   <line x1="900" y1="352" x2="900" y2="392" class="d-arrow-g" marker-end="url(#mk18g)"/>
@@ -3219,8 +3230,8 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="28" y="318" style="font-size:10.5px">冲刷先于该 db 的</text>
   <text class="d-s" x="28" y="334" style="font-size:10.5px">CommandEnded 分发</text>
   <text class="d-s" x="28" y="354" style="fill:#8cc4ff;font-size:10.5px">纪律④</text>
-  <text class="d-s" x="28" y="372" style="font-size:10.5px">孤儿自愈：</text>
-  <text class="d-s" x="28" y="388" style="font-size:10.5px">CommandWillStart 清残留</text>
+  <text class="d-s" x="28" y="372" style="font-size:10.5px">仅根命令 WillStart 清零</text>
+  <text class="d-s" x="28" y="388" style="font-size:10.5px">Cancelled/Failed 对称递减</text>
   <text class="d-s" x="28" y="404" style="font-size:10.5px">销毁 / Terminate 清桶</text>
   <text class="d-s" x="28" y="424" style="fill:#8cc4ff;font-size:10.5px">纪律⑤</text>
   <text class="d-s" x="28" y="442" style="font-size:10.5px">降级守护（见右）</text>
@@ -3248,7 +3259,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-l" x="40" y="742">图 18 怎么读：一次拖拽产生数百次 Modified，合并成一次命令结束事件再分发</text>
 <line x1="590" y1="728" x2="590" y2="866" class="d-sep"/>
 <text class="d-s" x="40" y="768" style="font-size:11.5px">按 db.UnmanagedObject 分桶，隔离不同文档</text>
-<text class="d-s" x="40" y="794" style="font-size:11.5px">Depth 记命令嵌套：WillStart ++，Ended --</text>
+<text class="d-s" x="40" y="794" style="font-size:11.5px">Depth：仅根命令清零后 ++；Ended/Cancelled/Failed --</text>
 <text class="d-s" x="40" y="820" style="font-size:11.5px">Modified 以 Handle 为 Key：天然去重，只留最新 DBObject</text>
 <text class="d-s" x="40" y="846" style="font-size:11.5px">FlushCoalescingBuffer 在 Ended 分发前冲刷，压成 1 条</text>
 <text class="d-s" x="606" y="768" style="font-size:11.5px">存在逐事件消费者 → CanOptimizeObjectEvents = false</text>
@@ -3749,9 +3760,9 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="798" y="448" style="fill:#8b98a8">落点：降级守护 + EnableObjectEventOptimizations 开关</text>
 
   <rect class="d-box-g" x="784" y="470" width="380" height="66" rx="8" fill="#0f2a22" stroke="#217a5a"/>
-  <text class="d-t" x="798" y="492" style="font-size:12px;fill:#6ee7b7">⑩ 防御性编程 + 自愈</text>
-  <text class="d-s" x="798" y="512">孤儿状态主动清理，不依赖"正常情况下不会发生"</text>
-  <text class="d-s" x="798" y="528" style="fill:#8b98a8">落点：OpScope.Reset 自愈、合并缓冲孤桶清理</text>
+  <text class="d-t" x="798" y="492" style="font-size:12px;fill:#6ee7b7">⑩ 防御性编程 + 对称递减</text>
+  <text class="d-s" x="798" y="512">命令出口对称递减，不依赖"正常情况下不会发生"</text>
+  <text class="d-s" x="798" y="528" style="fill:#8b98a8">落点：仅根命令 Reset、Cancelled/Failed 对称 Exit</text>
 
   <!-- 连线 -->
   <line x1="440" y1="80" x2="397" y2="150" class="d-arrow"/>
@@ -4135,7 +4146,7 @@ text{font-family:Consolas,'Courier New',monospace}
 
 <div class="callout warn">
   <span class="h">总体评价</span>
-  这套代码的<b>设计意识明显高于多数企业内部框架</b>：一致性契约被写成文档、优化带降级守护、孤儿状态主动自愈、注释里记录了"为什么这样而不是那样"。上面 10 条问题中，只有第 1 条是真实的功能性缺陷，其余多为"未来扩展时会踩到"的隐患或工程实践缺口。以现有代码质量，投入约 2-3 人日即可把第 1、2、3、5、10 条全部修掉。
+  这套代码的<b>设计意识明显高于多数企业内部框架</b>：一致性契约被写成文档、优化带降级守护、命令出口对称递减、注释里记录了"为什么这样而不是那样"。上面 10 条问题中，只有第 1 条是真实的功能性缺陷，其余多为"未来扩展时会踩到"的隐患或工程实践缺口。以现有代码质量，投入约 2-3 人日即可把第 1、2、3、5、10 条全部修掉。
 </div>
 
 <!-- ============================================================ -->
@@ -4153,7 +4164,7 @@ text{font-family:Consolas,'Courier New',monospace}
   <div class="card">
     <div style="font-size:19px;font-weight:700;color:var(--ok)">② 事件风暴治理</div>
     <p class="sub" style="margin:8px 0 4px"><b style="color:var(--ok)">✅ 已具备 · 完整度 ★★★★☆ (4/5)</b></p>
-    <p style="margin:0">命令内风暴治理完整且深思熟虑：<b>命令边界合并</b>（ObjectModified 按 Handle 去重缓冲，CommandEnded 冲刷一次，"每条事件走管道"→"每唯一实体走一次"）+ <b>源头过滤</b>（Xrecord/DBDictionary 等框架自写噪音 no-op）+ <b>降级守护</b>（存在逐事件消费者则全局退回逐事件，语义不变）+ 冲刷先于 CommandEnded 分发（落在撤销步内）+ 孤儿自愈（命令取消残留清零）。</p>
+    <p style="margin:0">命令内风暴治理完整且深思熟虑：<b>命令边界合并</b>（ObjectModified 按 Handle 去重缓冲，CommandEnded 冲刷一次，"每条事件走管道"→"每唯一实体走一次"）+ <b>源头过滤</b>（Xrecord/DBDictionary 等框架自写噪音 no-op）+ <b>降级守护</b>（存在逐事件消费者则全局退回逐事件，语义不变）+ 冲刷先于 CommandEnded 分发（落在撤销步内）+ <b>取消对称递减</b>（Cancelled/Failed 对称 Exit 并丢弃缓冲，仅根命令清零深度）。</p>
     <p class="sub" style="margin:8px 0 0">残留：投递固定"立即直投"，命令上下文外的修改（LISP、后台写库）不限流——这是文档明示的契约而非缺陷；合并激活为"全有或全无"，无按订阅粒度的部分合并。</p>
   </div>
   <div class="card">

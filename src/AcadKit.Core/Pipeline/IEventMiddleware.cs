@@ -13,9 +13,9 @@ namespace AcadKit.Pipeline
     /// 
     /// <para><b>设计原则（参考 ASP.NET Core 中间件）</b></para>
     /// <list type="bullet">
-    ///   <item><b>链式调用</b>：通过 <paramref name="next"/> 委托串联，执行顺序由注册顺序决定</item>
-    ///   <item><b>前置/后置处理</b>：可在调用 <paramref name="next"/> 前后执行自定义逻辑（AOP 风格）</item>
-    ///   <item><b>短路机制</b>：可通过不调用 <paramref name="next"/> 来终止管道执行</item>
+    ///   <item><b>链式调用</b>：通过 <c>next</c> 委托串联，执行顺序由注册顺序决定</item>
+    ///   <item><b>前置/后置处理</b>：可在调用 <c>next</c> 前后执行自定义逻辑（AOP 风格）</item>
+    ///   <item><b>短路机制</b>：可通过不调用 <c>next</c> 来终止管道执行</item>
     ///   <item><b>无状态</b>：中间件本身不保存状态，所有状态通过 <see cref="EventContext"/> 传递</item>
     /// </list>
     /// 

@@ -62,7 +62,7 @@ text{font-family:Consolas,'Courier New',monospace}
   <rect class="d-box-y" x="180" y="200" width="760" height="150" rx="9"/>
   <text class="d-t" x="196" y="222" style="fill:#fcd34d">CoalescingBuffer（按 db.UnmanagedObject 分桶）</text>
   <line x1="180" y1="232" x2="940" y2="232" class="d-sep"/>
-  <text class="d-s" x="196" y="252">Depth : int（命令嵌套深度）　　0 = 命令外；CommandWillStart 时 ++，CommandEnded 时 --</text>
+  <text class="d-s" x="196" y="252">Depth : int（命令嵌套深度）　　0 = 命令外；仅根命令清零后 ++；Ended/Cancelled/Failed --</text>
   <text class="d-s" x="196" y="272">Modified : Dictionary&lt;Handle, DBObject&gt;　　Key = 实体 Handle（天然去重），Value = 最新包装器</text>
 
   <rect class="d-box-y" x="196" y="288" width="150" height="46" rx="6"/>
@@ -76,6 +76,16 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="528" y="324" style="font-size:10.5px">被写了 2 次 → 1 条</text>
   <text class="d-s" x="686" y="306" style="fill:#6ee7b7">13 次事件 → 3 次管道投递（削峰率 77%）</text>
   <text class="d-s" x="686" y="326" style="fill:#8b98a8">前提：都在同一命令内、都是 Entity</text>
+
+  <!-- Esc 取消 / 命令失败分支：对称递减 + 丢弃缓冲 -->
+  <rect class="d-box-r" x="956" y="200" width="208" height="150" rx="9"/>
+  <text class="d-t" x="968" y="222" style="fill:#fca5a5;font-size:11px">取消 / 失败分支</text>
+  <line x1="956" y1="232" x2="1164" y2="232" class="d-sep"/>
+  <text class="d-s" x="968" y="252" style="font-size:10px">CommandCancelled</text>
+  <text class="d-s" x="968" y="268" style="font-size:10px">/ CommandFailed 触发</text>
+  <text class="d-s" x="968" y="290" style="fill:#fca5a5;font-size:10px">→ 对称 Depth--（幂等）</text>
+  <text class="d-s" x="968" y="312" style="fill:#fca5a5;font-size:10px">→ 丢弃 buf.Modified</text>
+  <text class="d-s" x="968" y="334" style="font-size:10px">命令已回滚，不发布失效</text>
 
   <!-- 冲刷 -->
   <line x1="900" y1="352" x2="900" y2="392" class="d-arrow-g" marker-end="url(#mk18g)"/>
@@ -97,8 +107,8 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="28" y="318" style="font-size:10.5px">冲刷先于该 db 的</text>
   <text class="d-s" x="28" y="334" style="font-size:10.5px">CommandEnded 分发</text>
   <text class="d-s" x="28" y="354" style="fill:#8cc4ff;font-size:10.5px">纪律④</text>
-  <text class="d-s" x="28" y="372" style="font-size:10.5px">孤儿自愈：</text>
-  <text class="d-s" x="28" y="388" style="font-size:10.5px">CommandWillStart 清残留</text>
+  <text class="d-s" x="28" y="372" style="font-size:10.5px">仅根命令 WillStart 清零</text>
+  <text class="d-s" x="28" y="388" style="font-size:10.5px">Cancelled/Failed 对称递减</text>
   <text class="d-s" x="28" y="404" style="font-size:10.5px">销毁 / Terminate 清桶</text>
   <text class="d-s" x="28" y="424" style="fill:#8cc4ff;font-size:10.5px">纪律⑤</text>
   <text class="d-s" x="28" y="442" style="font-size:10.5px">降级守护（见右）</text>
@@ -126,7 +136,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-l" x="40" y="742">图 18 怎么读：一次拖拽产生数百次 Modified，合并成一次命令结束事件再分发</text>
 <line x1="590" y1="728" x2="590" y2="866" class="d-sep"/>
 <text class="d-s" x="40" y="768" style="font-size:11.5px">按 db.UnmanagedObject 分桶，隔离不同文档</text>
-<text class="d-s" x="40" y="794" style="font-size:11.5px">Depth 记命令嵌套：WillStart ++，Ended --</text>
+<text class="d-s" x="40" y="794" style="font-size:11.5px">Depth：仅根命令清零后 ++；Ended/Cancelled/Failed --</text>
 <text class="d-s" x="40" y="820" style="font-size:11.5px">Modified 以 Handle 为 Key：天然去重，只留最新 DBObject</text>
 <text class="d-s" x="40" y="846" style="font-size:11.5px">FlushCoalescingBuffer 在 Ended 分发前冲刷，压成 1 条</text>
 <text class="d-s" x="606" y="768" style="font-size:11.5px">存在逐事件消费者 → CanOptimizeObjectEvents = false</text>

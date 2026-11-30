@@ -30,7 +30,7 @@ namespace AcadKit.Core
     ///   <item>Dispose 用 try/finally 确保异常时也关闭撤销标记，避免孤儿标记污染撤销栈</item>
     ///   <item><b>不支持嵌套</b>：内层 BusinessScope 将被 <see cref="NonCommandScope"/> 自动中和（并入外层撤销步）；
     ///     需逐条撤销时，各条业务<b>串行</b>使用各自 BusinessScope，而非嵌套</item>
-    ///   <item>命令外"整段一步"优先用 <see cref="NonCommandScope.Execute(Database, Action)"/>（含事件抑制 + 落盘）</item>
+    ///   <item>命令外"整段一步"优先用 <see cref="NonCommandScope.Execute(Database, Action, bool)"/>（含事件抑制 + 落盘）</item>
     /// </list>
     ///
     /// <para><b>使用场景限制（重要）</b></para>

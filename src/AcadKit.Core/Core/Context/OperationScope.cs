@@ -10,7 +10,7 @@ namespace AcadKit.Core
     /// <para><b>职责</b></para>
     /// <list type="bullet">
     ///   <item>由命令生命周期（<see cref="Middlewares.OperationScopeMiddleware"/>）和 <c>BusinessScope</c> 进入/退出</item>
-    ///   <item><see cref="Caching.CacheManager{T}.UpdateData"/> / <see cref="Caching.CacheManager{T}.Flush(Database,string)"/>
+    ///   <item><c>CacheManager&lt;T&gt;.UpdateData</c> / <c>CacheManager&lt;T&gt;.Flush</c>
     ///     调用时校验作用域，发现"裸写 NOD"（无撤销作用域）时记录日志，防止破坏撤销/重做一致性</item>
     ///   <item>按 Database 指针隔离，保证多文档数据互不干扰</item>
     /// </list>
@@ -47,7 +47,7 @@ namespace AcadKit.Core
         }
 
         /// <summary>
-        /// 强制重置指定文档的作用域（命令开始的孤儿清理、文档销毁清理）。
+        /// 强制重置指定文档的作用域（仅根命令开始、文档销毁时调用；嵌套命令不得重置）。
         /// </summary>
         public static void Reset(Database db)
         {

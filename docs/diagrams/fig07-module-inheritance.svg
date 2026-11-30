@@ -71,7 +71,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="514" y="452">　（OpenedForModify / Erased / Appended / Modified）</text>
 <line x1="500" y1="462" x2="960" y2="462" class="d-sep"/>
 <text class="d-s" x="514" y="484" style="fill:#6ee7b7">sealed override 接管（子类不可绕过）</text>
-<text class="d-s" x="514" y="506">OnCommandWillStart：命中命令 → 孤儿自愈 → 开会话</text>
+<text class="d-s" x="514" y="506">OnCommandWillStart：命中命令 → 根命令清零 → 开会话</text>
 <text class="d-s" x="514" y="528">OnCommandEnded：Pop → 判根 → 业务 → 强制 Flush</text>
 <text class="d-s" x="514" y="550">OnObject*：取会话 → 类型过滤 → AddEntity → 钩子</text>
 
@@ -89,7 +89,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="1004" y="288" style="fill:#c4b5fd">SimpleModuleEventBase：最安全</text>
 <text class="d-s" x="1004" y="310">子类不可能写错流程：</text>
 <text class="d-s" x="1004" y="332">· 会话 ID 按类型全名自动生成</text>
-<text class="d-s" x="1004" y="354">· 孤儿会话命令开始时自动清理</text>
+<text class="d-s" x="1004" y="354">· 残留会话在下次命中命令开始时清理</text>
 <text class="d-s" x="1004" y="376">· IsUndoRedo / 根命令判定自动完成</text>
 <text class="d-s" x="1004" y="398">· 采集类型声明式过滤（精确→基类回退）</text>
 <text class="d-s" x="1004" y="420">· finally 中强制 CacheInvalidatorFacade.Flush</text>
@@ -143,7 +143,7 @@ text{font-family:Consolas,'Courier New',monospace}
 <text class="d-s" x="46" y="990" style="font-size:11.5px">⑤ 事件处理器禁止发命令 / 写库；业务统一放 OnCommandEnded。</text>
 <text class="d-s" x="766" y="886" style="font-size:11.5px">⑥ Order 升序执行：公共模块 -200~-100，业务 0~100，收尾 101~200。</text>
 <text class="d-s" x="766" y="912" style="font-size:11.5px">⑦ 图层过滤不能放 Matcher：删除事件里对象已 Erased，读不到 Layer。</text>
-<text class="d-s" x="766" y="938" style="font-size:11.5px">⑧ ESC 取消命令可能不留 CommandEnded → 孤儿会话需命令开始时自愈。</text>
+<text class="d-s" x="766" y="938" style="font-size:11.5px">⑧ ESC 取消走 CommandCancelled → 对称递减深度与会话，不残留。</text>
 <text class="d-s" x="766" y="964" style="font-size:11.5px">⑨ 紫色空心三角 = extends；SimpleModuleEventBase 继承 ModuleEventBase。</text>
 <text class="d-s" x="766" y="990" style="font-size:11.5px">⑩ 派生示例在框架外：Layout / Audit / Permission 三种典型定位。</text>
 

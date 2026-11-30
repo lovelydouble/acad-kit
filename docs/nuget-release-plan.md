@@ -9,12 +9,12 @@
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | 一 | 版本 / License / 前缀后备值 / Authors 等决策 | ✅ `Version 1.0.0`、MIT、`luckychen`、前缀 `ACADKIT` |
-| 二 | 仓库重组：`src` 3 项目 + `samples` 3 项目 + `docs` + `build` | ✅ 已按目标布局落地 |
+| 二 | 仓库重组：`src` 4 项目 + `samples` 3 项目 + `tests` 2 类验证 + `docs` + `build` | ✅ 已按目标布局落地（Primitives 已拆分） |
 | 三 | csproj SDK 化（net48）、AcadKit 元包、统一 `Directory.Build.props` | ✅ 已实现 |
 | 四 | 命名空间从旧 `TSY.XX.CADPlugs.Infrastructure.*` 迁移到 `AcadKit.*` | ✅ `src` 已无旧命名空间；示例业务命名空间保留 `XX.CADPlugs.*` |
-| 五 | 发版前必修项 | ✅ 增量 Init、引用 `Private=false`、Newtonsoft.Json 13.0.3、Debug/Release 编译 0 错误；⚠️ AutoCAD 实机回归待做 |
+| 五 | 发版前必修项 | ✅ 增量 Init、引用 `Private=false`、Newtonsoft.Json 13.0.3、Debug/Release 编译 0 错误；✅ AutoCAD 2022 实机回归（多插件键隔离 + 命令深度）已通过 |
 | 六 | samples 工程化 | ✅ 三工程纳入 `AcadKit.sln`，`AutoMapper 10.1.1` 已记录，外部业务依赖已清空 |
-| 七 | `dotnet pack` / 本地安装验证 / `nuget push` | ⬜ **尚未执行** |
+| 七 | `dotnet pack` / 本地安装验证 / `nuget push` | ✅ `dotnet pack` 已产出 4 个 nupkg；⬜ 本地安装验证与 `nuget push` 尚未执行 |
 | 八 | docs 同步（含本次文档与图表一致性复核） | ✅ 已同步 |
 
 ## 2. 目标布局与实际目录
@@ -60,18 +60,21 @@ AcadKit（元包，无 DLL）
 
 | 检查 | 结果 |
 | --- | --- |
-| `dotnet build AcadKit.sln -c Debug` | ✅ 0 错误（2026-11-26） |
-| `dotnet build AcadKit.sln -c Release` | ✅ 0 错误（2026-11-26） |
-| `build\pack.ps1 -Version 1.0.0` | ⬜ 未执行（无 NuGet 发布凭据，也尚未检查 nupkg 内容） |
+| `dotnet build AcadKit.sln -c Debug` | ✅ 0 错误（2026-11-30 完整重建，30 既有警告） |
+| `dotnet build AcadKit.sln -c Release` | ✅ 0 错误（2026-11-30 完整重建，30 既有警告） |
+| `dotnet pack` | ✅ 已产出 4 个 nupkg：`AcadKit` / `Primitives` / `Core` / `CadTools` 1.0.0 |
+| nupkg 内容与依赖链检查 | ⬜ 未执行（需确认无 `ac*.dll` 混入、元包依赖 3 个子包） |
 | 本地 NuGet source 安装测试 | ⬜ 未执行 |
-| AutoCAD 2021–2024 实机 NETLOAD / 6 条 `AKDEMO_*` 命令 | ⬜ 未执行 |
-| 同进程双插件 Init 增量注册验证 | ⬜ 未执行 |
+| AutoCAD 2022 实机 NETLOAD / 6 条 `AKDEMO_*` 命令 | ⬜ 未执行（实机验证用的是 `tests/LiveVerification` 专用插件） |
+| 同进程双插件 Init 增量注册 + 键前缀隔离 | ✅ 2026-11-30 已验证（`tests/LiveVerification/live.log`） |
+| 命令嵌套深度 / Esc 取消对称递减 | ✅ 2026-11-30 已验证（`tests/LiveVerification/nesting.log`） |
+| AutoCAD 2021 / 2023 / 2024 版本回归 | ⬜ 未执行（本机仅 2022） |
 
 > 编译通过不等于运行通过。事务、句柄、几何算法、撤销一致性等改动必须在装有 AutoCAD 的机器上回归后再发版。
 
 ## 5. 发布前剩余步骤
 
-1. **打包**：`build\pack.ps1 -Version 1.0.0`，确认 `artifacts\` 下生成 4 个 nupkg。
+1. **打包（已完成）**：`artifacts\` 下已有 4 个 nupkg；若代码有更新需重新 pack 覆盖。
 2. **验包**：检查 `lib/net48` 仅有 `AcadKit*.dll` + XML 文档、依赖链正确、**无 `ac*.dll` 混入**；`README.md` 已按 `PackageReadmeFile` 打进包。
 3. **本地安装验证**：新建测试插件工程，分别安装 `AcadKit` 与 `AcadKit.Core`；验证 `AcadKit.Core` 单装时引用 `CadTools` 会编译失败（边界正确）。
 4. **实机回归**：NETLOAD 加载、模块自动注册、6 条 `AKDEMO_*` 命令、UNDO/REDO、文档关闭/重开、进程内两个插件各自 Init。
