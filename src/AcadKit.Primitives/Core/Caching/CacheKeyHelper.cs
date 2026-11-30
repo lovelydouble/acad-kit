@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 using AcadKit.Bootstrapper;
 
 namespace AcadKit.Core
@@ -67,27 +68,38 @@ namespace AcadKit.Core
         private const string DEFAULT_IDENTIFIER = "DEFAULT";
 
         /// <summary>
-        /// 获取缓存 Key 前缀。
-        /// 
-        /// <para><b>优先级</b></para>
+        /// 获取缓存 Key 前缀（按当前调用方程序集自动隔离）。
+        ///
+        /// <para><b>解析优先级</b>（见 <see cref="CacheKeyContext"/>）</para>
         /// <list type="number">
-        ///   <item><b>用户自定义</b>：<see cref="InfrastructureConfiguration.CustomCacheKeyPrefix"/>（推荐）</item>
-        ///   <item><b>后备值</b>："ACADKIT"（仅用于防止空值，不推荐依赖）</item>
+        ///   <item>调用栈中的已注册插件程序集 → 该插件在 Init 时快照的前缀</item>
+        ///   <item>注册表只有一个客户端 → 直接返回其前缀（零栈扫描）</item>
+        ///   <item>注册表为空 → 回退 <see cref="InfrastructureConfiguration.CustomCacheKeyPrefix"/> 或 "ACADKIT"</item>
         /// </list>
-        /// 
-        /// <para><b>为什么自动获取程序集名称不可行？</b></para>
-        /// 在 AutoCAD NETLOAD 环境中，Assembly.GetEntryAssembly() 始终返回 null，
-        /// GetCallingAssembly() 会返回 Infrastructure 程序集本身，因此无法自动获取插件名称。
-        /// 这就是为什么必须由用户显式配置前缀。
+        ///
+        /// <para><b>为什么不用 GetCallingAssembly？</b></para>
+        /// NETLOAD 下 <c>Assembly.GetEntryAssembly()</c> 返回 null，<c>GetCallingAssembly()</c> 只看到
+        /// 直接调用者（框架自身）。这里改为扫描整条调用栈，跳过框架/Autodesk/系统程序集，
+        /// 找 Init 时登记过的插件程序集——因此插件无需在业务入口手动包任何 scope。
         /// </summary>
         public static string GetCacheKeyPrefix()
         {
-            // 1. 优先使用用户自定义前缀（唯一可靠的方式）
-            if (!string.IsNullOrEmpty(InfrastructureConfiguration.CustomCacheKeyPrefix))
-                return InfrastructureConfiguration.CustomCacheKeyPrefix;
+            return CacheKeyContext.ResolvePrefix(null);
+        }
 
-            // 2. 后备值（避免空 Key，但强烈建议用户配置自定义前缀）
-            return "ACADKIT";
+        /// <summary>
+        /// 获取指定身份程序集对应的缓存 Key 前缀（泛型 API 用 <c>typeof(T).Assembly</c> 走此重载，零栈扫描）。
+        /// </summary>
+        /// <param name="identityAssembly">数据模型/业务类型所在程序集</param>
+        public static string GetCacheKeyPrefix(Assembly identityAssembly)
+        {
+            return CacheKeyContext.ResolvePrefix(identityAssembly);
+        }
+
+        /// <summary>获取指定身份程序集对应的旧前缀（未配置时返回 null）。</summary>
+        private static string GetLegacyCacheKeyPrefix(Assembly identityAssembly)
+        {
+            return CacheKeyContext.ResolveLegacyPrefix(identityAssembly);
         }
 
         /// <summary>
@@ -112,6 +124,14 @@ namespace AcadKit.Core
             return $"{prefix}{NOD_SUFFIX}{identifier}";
         }
 
+        /// <summary>构建 NodCache Key，按显式身份程序集解析前缀（零栈扫描）。</summary>
+        public static string BuildNodKey(string userKey, Assembly identityAssembly)
+        {
+            string prefix = GetCacheKeyPrefix(identityAssembly);
+            string identifier = GetIdentifier(userKey);
+            return $"{prefix}{NOD_SUFFIX}{identifier}";
+        }
+
         /// <summary>
         /// 构建 EntityCache 的完整 Key。
         /// </summary>
@@ -120,6 +140,14 @@ namespace AcadKit.Core
         public static string BuildExtensionKey(string userKey)
         {
             string prefix = GetCacheKeyPrefix();
+            string identifier = GetIdentifier(userKey);
+            return $"{prefix}{EXTENSION_SUFFIX}{identifier}";
+        }
+
+        /// <summary>构建 EntityCache Key，按显式身份程序集解析前缀（零栈扫描）。</summary>
+        public static string BuildExtensionKey(string userKey, Assembly identityAssembly)
+        {
+            string prefix = GetCacheKeyPrefix(identityAssembly);
             string identifier = GetIdentifier(userKey);
             return $"{prefix}{EXTENSION_SUFFIX}{identifier}";
         }
@@ -148,6 +176,14 @@ namespace AcadKit.Core
             return $"{prefix}{XRECORD_NOD_SUFFIX}{identifier}";
         }
 
+        /// <summary>构建 XRecord NOD Key，按显式身份程序集解析前缀。</summary>
+        public static string BuildXRecordNodKey(string key, Assembly identityAssembly)
+        {
+            string prefix = GetCacheKeyPrefix(identityAssembly);
+            string identifier = GetIdentifier(key);
+            return $"{prefix}{XRECORD_NOD_SUFFIX}{identifier}";
+        }
+
         /// <summary>
         /// 构建 CadTools.XRecord 直存（实体扩展字典存储）的完整 Key。
         ///
@@ -172,6 +208,14 @@ namespace AcadKit.Core
             return $"{prefix}{XRECORD_EXT_SUFFIX}{identifier}";
         }
 
+        /// <summary>构建 XRecord 扩展字典 Key，按显式身份程序集解析前缀。</summary>
+        public static string BuildXRecordExtensionKey(string key, Assembly identityAssembly)
+        {
+            string prefix = GetCacheKeyPrefix(identityAssembly);
+            string identifier = GetIdentifier(key);
+            return $"{prefix}{XRECORD_EXT_SUFFIX}{identifier}";
+        }
+
         /// <summary>
         /// 用旧前缀构建 XRecord NOD 键（仅供前缀迁移时的读取回退使用，不用于写入）。
         /// </summary>
@@ -179,7 +223,15 @@ namespace AcadKit.Core
         /// <returns>旧前缀键；未配置旧前缀时返回 null</returns>
         public static string BuildLegacyXRecordNodKey(string key)
         {
-            string legacy = InfrastructureConfiguration.LegacyCacheKeyPrefix;
+            string legacy = GetLegacyCacheKeyPrefix(null);
+            if (string.IsNullOrEmpty(legacy)) return null;
+            return $"{legacy}{XRECORD_NOD_SUFFIX}{GetIdentifier(key)}";
+        }
+
+        /// <summary>旧前缀 XRecord NOD Key，按显式身份程序集解析。</summary>
+        public static string BuildLegacyXRecordNodKey(string key, Assembly identityAssembly)
+        {
+            string legacy = GetLegacyCacheKeyPrefix(identityAssembly);
             if (string.IsNullOrEmpty(legacy)) return null;
             return $"{legacy}{XRECORD_NOD_SUFFIX}{GetIdentifier(key)}";
         }
@@ -191,7 +243,15 @@ namespace AcadKit.Core
         /// <returns>旧前缀键；未配置旧前缀时返回 null</returns>
         public static string BuildLegacyXRecordExtensionKey(string key)
         {
-            string legacy = InfrastructureConfiguration.LegacyCacheKeyPrefix;
+            string legacy = GetLegacyCacheKeyPrefix(null);
+            if (string.IsNullOrEmpty(legacy)) return null;
+            return $"{legacy}{XRECORD_EXT_SUFFIX}{GetIdentifier(key)}";
+        }
+
+        /// <summary>旧前缀 XRecord 扩展字典 Key，按显式身份程序集解析。</summary>
+        public static string BuildLegacyXRecordExtensionKey(string key, Assembly identityAssembly)
+        {
+            string legacy = GetLegacyCacheKeyPrefix(identityAssembly);
             if (string.IsNullOrEmpty(legacy)) return null;
             return $"{legacy}{XRECORD_EXT_SUFFIX}{GetIdentifier(key)}";
         }

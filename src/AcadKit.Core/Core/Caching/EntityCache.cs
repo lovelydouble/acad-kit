@@ -19,7 +19,7 @@ namespace AcadKit.Core
     /// <para><b>Key 格式</b></para>
     /// <code>{缓存前缀}_EXTENSION_DATA_{用户标识}</code>
     /// <list type="bullet">
-    ///   <item><b>缓存前缀</b>：由 <see cref="CacheKeyHelper.GetCacheKeyPrefix"/> 获取（用户配置或后备值）</item>
+    ///   <item><b>缓存前缀</b>：由 <see cref="CacheKeyHelper.GetCacheKeyPrefix()"/> 获取（用户配置或后备值）</item>
     ///   <item><b>用户标识</b>：用户传入的 Key，若不传则为 "DEFAULT"</item>
     /// </list>
     /// 
@@ -38,7 +38,7 @@ namespace AcadKit.Core
     /// 
     /// <para><b>修改说明</b></para>
     /// <list type="bullet">
-    ///   <item>使用 <see cref="CacheKeyHelper.BuildExtensionKey"/> 统一生成 Key</item>
+    ///   <item>使用 <see cref="CacheKeyHelper.BuildExtensionKey(string)"/> 统一生成 Key</item>
     ///   <item>Key 格式统一为 {缓存前缀}_EXTENSION_DATA_{用户标识}</item>
     /// </list>
     /// </summary>
@@ -59,11 +59,19 @@ namespace AcadKit.Core
         // ============================================================
 
         /// <summary>
-        /// 构建实体扩展字典的完整 Key。
+        /// 构建实体扩展字典的完整 Key（无泛型参数：按调用栈探测插件身份）。
         /// </summary>
         private static string BuildExtensionKey(string userKey)
         {
             return CacheKeyHelper.BuildExtensionKey(userKey);
+        }
+
+        /// <summary>
+        /// 构建实体扩展字典的完整 Key（泛型 API 用 typeof(T).Assembly 显式指定身份，零栈扫描）。
+        /// </summary>
+        private static string BuildExtensionKey<T>(string userKey)
+        {
+            return CacheKeyHelper.BuildExtensionKey(userKey, typeof(T).Assembly);
         }
 
         // ============================================================
@@ -246,7 +254,7 @@ namespace AcadKit.Core
         public static T GetData<T>(Entity entity, string userKey) where T : class, new()
         {
             if (entity == null || entity.IsDisposed) return default(T);
-            string finalKey = BuildExtensionKey(userKey);
+            string finalKey = BuildExtensionKey<T>(userKey);
             using (var tr = entity.Database.TransactionManager.StartOpenCloseTransaction())
             {
                 return GetDataCore<T>(entity, tr, finalKey);
@@ -260,7 +268,7 @@ namespace AcadKit.Core
         public static void SetData<T>(Entity entity, T data, string userKey) where T : class, new()
         {
             if (entity == null || entity.IsDisposed) return;
-            string finalKey = BuildExtensionKey(userKey);
+            string finalKey = BuildExtensionKey<T>(userKey);
             using (var tr = entity.Database.TransactionManager.StartTransaction())
             {
                 SetDataCore(entity, tr, data, finalKey);
@@ -341,7 +349,7 @@ namespace AcadKit.Core
         public static T GetData<T>(ObjectId id, string userKey) where T : class, new()
         {
             if (id.IsNull || id.IsErased) return default(T);
-            string finalKey = BuildExtensionKey(userKey);
+            string finalKey = BuildExtensionKey<T>(userKey);
             using (var tr = id.Database.TransactionManager.StartOpenCloseTransaction())
             {
                 var entity = tr.GetObject(id, OpenMode.ForRead) as Entity;
@@ -356,7 +364,7 @@ namespace AcadKit.Core
         public static void SetData<T>(ObjectId id, T data, string userKey) where T : class, new()
         {
             if (id.IsNull || id.IsErased) return;
-            string finalKey = BuildExtensionKey(userKey);
+            string finalKey = BuildExtensionKey<T>(userKey);
             using (var tr = id.Database.TransactionManager.StartTransaction())
             {
                 var entity = tr.GetObject(id, OpenMode.ForWrite) as Entity;

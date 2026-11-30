@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 纯 .NET 测试：直接链接 Primitives 的键相关源码，不引用 AutoCAD 程序集。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>KeyIsolationTests</RootNamespace>
+    <AssemblyName>KeyIsolationTests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\AcadKit.Primitives\Bootstrapper\InfrastructureConfiguration.cs" Link="InfrastructureConfiguration.cs" />
+    <Compile Include="..\..\src\AcadKit.Primitives\Core\Caching\CacheKeyContext.cs" Link="CacheKeyContext.cs" />
+    <Compile Include="..\..\src\AcadKit.Primitives\Core\Caching\CacheKeyHelper.cs" Link="CacheKeyHelper.cs" />
+  </ItemGroup>
+</Project>

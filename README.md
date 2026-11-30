@@ -92,14 +92,26 @@ public class MyModule : ModuleEventBase
 ## 扩展数据键前缀隔离
 
 框架所有写入图纸的自定义键（NOD / 实体扩展字典 / XRecord）自动携带插件前缀，
-用于隔离多插件数据。**请务必在调用 Init 之前设置唯一前缀**（用插件名或公司缩写），
-否则使用后备值 `ACADKIT`，多插件共存时仍有键冲突风险：
+用于隔离多插件数据。**请务必在调用 Init 之前设置唯一前缀**（用插件名或公司缩写）：
 
 ```csharp
 // ★ 所有配置项必须在 Init 之前设置
 InfrastructureConfiguration.CustomCacheKeyPrefix = "MY_PLUGIN";
 InfrastructureBootstrapper.Init(new[] { typeof(Startup).Assembly });
 ```
+
+`Init()` 会把这一刻的前缀**快照**绑定到当前插件的程序集，之后所有键生成按"数据模型类型
+所在程序集"或"调用栈中的插件程序集"解析该快照。因此：
+
+- 后加载插件改写 `CustomCacheKeyPrefix` **不会影响**先加载插件的读写；
+- 插件在命令、Application/Document 事件、Ribbon 回调、定时器、异步 continuation 中
+  直接调用 `NodCache` / `EntityCache` / `CadTools.XRecord` 即可，**无需手动包任何 scope**；
+- 泛型缓存 API（`CacheManager<T>`、`EntityCache.GetData<T>/SetData<T>`）用
+  `typeof(T).Assembly` 查表，零栈扫描；无泛型参数的 API 走调用栈探测；
+- 注册表为空时回退到 static 前缀（旧版本行为），单插件时走快路径零栈扫描。
+
+若两个插件共用同一数据模型程序集且未显式设置前缀，该共享程序集按第一个登记它的插件前缀归属。
+未配置前缀时使用后备值 `ACADKIT`；多插件均不配置时按各自程序集名自动隔离。
 
 ## 文档
 

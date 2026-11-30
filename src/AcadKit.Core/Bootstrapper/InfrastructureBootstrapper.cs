@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using AcadKit.Attributes;
 using AcadKit.Core;
 using AcadKit.Events;
@@ -93,15 +94,23 @@ namespace AcadKit.Bootstrapper
         }
 
         /// <summary>使用调用程序集初始化（简化用法）</summary>
-        public static void Init() => Init(Assembly.GetCallingAssembly());
+        [MethodImpl(MethodImplOptions.NoInlining)] // 保证 GetCallingAssembly 拿到的是插件，不是被内联后的框架
+        public static void Init()
+        {
+            Assembly caller = Assembly.GetCallingAssembly();
+            InitCore(new[] { caller }, caller);
+        }
 
         /// <summary>使用指定的单个程序集初始化</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Init(Assembly assembly)
         {
-            if (assembly == null)
-                Init(Assembly.GetCallingAssembly());
-            else
-                Init(new[] { assembly });
+            // 显式传入 assembly 时它可能是数据模型程序集，真正的"客户端"仍是调用方。
+            // 用 GetCallingAssembly 抓调用方作为 owner，但避免把框架程序集登记成插件。
+            Assembly caller = Assembly.GetCallingAssembly();
+            Assembly owner = assembly ?? caller;
+            // 显式传入的是数据模型程序集时，扫描清单要包含它；owner 始终是插件调用方。
+            InitCore(assembly == null ? new[] { owner } : new[] { assembly, owner }, owner);
         }
 
         /// <summary>
@@ -116,19 +125,37 @@ namespace AcadKit.Bootstrapper
         ///         数据模型与业务模块<b>不会</b>被静默丢弃。</item>
         /// </list>
         /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Init(IEnumerable<Assembly> assemblies)
+        {
+            Assembly caller = Assembly.GetCallingAssembly();
+            InitCore(assemblies, caller);
+        }
+
+        /// <summary>
+        /// 真正的 Init 实现。owner 是调用 Init 的插件程序集（由各 public 重载以 NoInlining 捕获），
+        /// 用于把 Init 时刻的前缀配置快照与该插件绑定。
+        /// </summary>
+        private static void InitCore(IEnumerable<Assembly> assemblies, Assembly owner)
         {
             // 程序集清单在锁外归一化（含调用程序集回退）
             var assemblyList = assemblies?.Distinct().Where(a => a != null).ToList() ?? new List<Assembly>();
             if (assemblyList.Count == 0)
             {
-                var calling = Assembly.GetCallingAssembly();
-                assemblyList.Add(calling);
-                FrameworkLogger.Log($"[Infrastructure] 未指定程序集，使用调用程序集: {calling.FullName}");
+                assemblyList.Add(owner);
+                FrameworkLogger.Log($"[Infrastructure] 未指定程序集，使用调用程序集: {owner.FullName}");
             }
+
+            // ★ 前缀快照必须在 lock 外、进程级装配之前抓取：每个插件调用 Init 时
+            //   CustomCacheKeyPrefix 刚被自己设好，此时快照才准确；若延后读取会被后加载插件覆盖。
+            var prefixSnapshot = InfrastructureConfiguration.CustomCacheKeyPrefix;
+            var legacySnapshot = InfrastructureConfiguration.LegacyCacheKeyPrefix;
 
             lock (_lockObj)
             {
+                // 把本次客户端的所有程序集绑定到同一份前缀快照（含 owner，防止数据模型在共享程序集时身份未命中）
+                var registrations = new List<Assembly>(assemblyList) { owner };
+                CacheKeyContext.Register(registrations, owner, prefixSnapshot, legacySnapshot);
                 // ============================================================
                 // 第一部分：进程级一次性装配（仅首次 Init 执行）
                 // ============================================================
@@ -323,6 +350,14 @@ namespace AcadKit.Bootstrapper
 
                 // 9. ★★★ 清理所有操作会话 ★★★
                 SafeTermStep("OperationSessionManager.ClearAll", () => OperationSessionManager.ClearAll());
+
+                // 10. ★★★ 清空缓存键前缀注册表 ★★★
+                // CacheInvalidatorFacade.Clear() 已重置所有 CacheManager 单例（各容器的键含完整前缀，
+                // 不受当前前缀影响），但仍需清空"程序集 → 前缀快照"映射，避免热重载后
+                // 新插件 Init 沿用上次进程的前缀，或旧插件残留映射干扰调用栈探测。
+                var retiredPrefixes = CacheKeyContext.GetAllPrefixes();
+                SafeTermStep("CacheKeyContext.Clear", () => CacheKeyContext.Clear());
+                FrameworkLogger.Log($"[Infrastructure] 已释放缓存键前缀映射（{retiredPrefixes.Count} 个前缀: {string.Join(", ", retiredPrefixes)}）。");
 
                 FrameworkLogger.Log("[Infrastructure] Bootstrapper terminated.");
 

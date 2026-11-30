@@ -18,7 +18,7 @@ namespace AcadKit.Core
     /// 
     /// <para><b>NOD Key 说明</b></para>
     /// <list type="bullet">
-    ///   <item><b>不传 Key</b>：使用默认 Key，规则为 {缓存前缀}_NOD_DATA_DEFAULT（前缀见 <see cref="CacheKeyHelper.GetCacheKeyPrefix"/>）</item>
+    ///   <item><b>不传 Key</b>：使用默认 Key，规则为 {缓存前缀}_NOD_DATA_DEFAULT（前缀见 <see cref="CacheKeyHelper.GetCacheKeyPrefix()"/>）</item>
     ///   <item><b>传 Key</b>：使用自定义 Key，规则为 {缓存前缀}_NOD_DATA_{自定义Key}</item>
     ///   <item>同一类型可在不同 Key 下存储完全独立的数据</item>
     /// </list>

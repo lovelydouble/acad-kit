@@ -20,7 +20,7 @@ namespace AcadKit.CadTools
     /// 3) 增加 ObjectId 有效性、entity 为 null、doc 为 null、dataList 为 null 等守卫；
     /// 4) 写操作统一先 Remove 再 SetAt，避免字典键覆盖产生孤儿记录；
     /// 5) 全部方法支持 addPrefix 参数（默认 true）：自动为存储键加隔离前缀
-    ///    （见 <see cref="Core.CacheKeyHelper.BuildXRecordNodKey"/> / <see cref="Core.CacheKeyHelper.BuildXRecordExtensionKey"/>），
+    ///    （见 <see cref="Core.CacheKeyHelper.BuildXRecordNodKey(string)"/> / <see cref="Core.CacheKeyHelper.BuildXRecordExtensionKey(string)"/>），
     ///    按存储位置二分——文档级 NOD 方法用 {前缀}_XREC_NOD_，实体级方法用 {前缀}_XREC_EXT_，
     ///    防止多插件键名冲突静默覆盖；
     ///    读取方法带裸键回退（老图纸存量数据仍可读），写入永远写带前缀键（读旧写新平滑迁移）；
@@ -104,7 +104,7 @@ namespace AcadKit.CadTools
 
         /// <summary>
         /// 解析 XRecord 存储键（文档级 NOD 存储）：addPrefix 为 true 时自动加 {前缀}_XREC_NOD_ 隔离前缀
-        /// （<see cref="Core.CacheKeyHelper.BuildXRecordNodKey"/>），false 时使用原始键。
+        /// （<see cref="Core.CacheKeyHelper.BuildXRecordNodKey(string)"/>），false 时使用原始键。
         /// </summary>
         /// <param name="rawKey">调用方传入的原始键</param>
         /// <param name="addPrefix">是否自动添加隔离前缀</param>
@@ -115,7 +115,7 @@ namespace AcadKit.CadTools
 
         /// <summary>
         /// 解析 XRecord 存储键（实体扩展字典存储）：addPrefix 为 true 时自动加 {前缀}_XREC_EXT_ 隔离前缀
-        /// （<see cref="Core.CacheKeyHelper.BuildXRecordExtensionKey"/>），false 时使用原始键。
+        /// （<see cref="Core.CacheKeyHelper.BuildXRecordExtensionKey(string)"/>），false 时使用原始键。
         /// </summary>
         /// <param name="rawKey">调用方传入的原始键</param>
         /// <param name="addPrefix">是否自动添加隔离前缀</param>

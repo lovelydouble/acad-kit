@@ -25,7 +25,7 @@ namespace AcadKit.Core
     /// <para><b>NOD Key 格式</b></para>
     /// <code>{缓存前缀}_NOD_DATA_{用户标识}</code>
     /// <list type="bullet">
-    ///   <item><b>缓存前缀</b>：由 <see cref="CacheKeyHelper.GetCacheKeyPrefix"/> 获取（用户配置或后备）</item>
+    ///   <item><b>缓存前缀</b>：由 <see cref="CacheKeyHelper.GetCacheKeyPrefix()"/> 获取（用户配置或后备）</item>
     ///   <item><b>用户标识</b>：用户传入的 Key，若不传则为 "DEFAULT"</item>
     /// </list>
     /// 
@@ -41,7 +41,7 @@ namespace AcadKit.Core
     /// 
     /// <para><b>修改说明</b></para>
     /// <list type="bullet">
-    ///   <item>使用 <see cref="CacheKeyHelper.BuildNodKey"/> 统一生成 Key，移除 <see cref="_assemblyPrefix"/> 字段</item>
+    ///   <item>使用 <see cref="CacheKeyHelper.BuildNodKey(string)"/> 统一生成 Key，移除 <see cref="_assemblyPrefix"/> 字段</item>
     ///   <item>无参 Flush 遍历所有 Key 容器，确保所有脏数据被刷写</item>
     ///   <item>无参 DiscardPendingChanges 遍历所有容器，确保撤销时所有 Key 的脏标记被清除</item>
     ///   <item>无参 Invalidate 通过 InvalidateAll 遍历所有容器，确保所有 Key 的缓存被正确失效</item>
@@ -195,14 +195,16 @@ namespace AcadKit.Core
 
         /// <summary>
         /// 获取或创建指定 Key 的 DataContainer（线程安全）。
-        /// 使用 <see cref="CacheKeyHelper.BuildNodKey"/> 生成完整的 NOD Key。
+        /// 使用 <see cref="CacheKeyHelper.BuildNodKey(string)"/> 生成完整的 NOD Key。
         /// </summary>
         /// <param name="userKey">用户传入的 Key（可为 null）</param>
         /// <returns>对应 Key 的 DataContainer</returns>
         private DataContainer GetOrCreateContainer(string userKey)
         {
             // 构建完整的 NOD Key（含前缀和后缀）
-            string nodKey = CacheKeyHelper.BuildNodKey(userKey);
+            // ★ 用数据模型类型所在程序集作为插件身份：泛型路径零栈扫描，
+            //   且不受异步/线程切换影响（身份来自 typeof(T) 而非调用栈）。
+            string nodKey = CacheKeyHelper.BuildNodKey(userKey, typeof(T).Assembly);
 
             // 如果该 Key 的容器已存在，直接返回；否则创建新的容器
             return _containers.GetOrAdd(nodKey, key =>
