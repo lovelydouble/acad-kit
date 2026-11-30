@@ -44,7 +44,15 @@ namespace AcadKit.Core
     /// </summary>
     public static class EntityCache
     {
-        private static readonly JsonSerializer<object> _serializer = new JsonSerializer<object>();
+        // 按具体类型 T 缓存序列化器实例。
+        // 关键：JsonSerializer<T>.Deserialize 内部以 T 为目标调用 JsonConvert.DeserializeObject<T>；
+        // 若图省事用 JsonSerializer<object>，TypeNameHandling.None 下 JSON 对象会被还原成
+        // JObject，"as T" 恒为 null（写入正常但读取永远拿不到数据）。
+        // 静态泛型字段保证每个封闭类型只构造一次，且由 CLR 保证线程安全初始化。
+        private static class SerializerFor<T>
+        {
+            public static readonly JsonSerializer<T> Instance = new JsonSerializer<T>();
+        }
 
         // ============================================================
         // Key 构建
@@ -145,7 +153,7 @@ namespace AcadKit.Core
             var xrec = GetXRecord(dict, finalKey, tr);
             if (xrec == null || xrec.Data == null) return default(T);
 
-            return _serializer.Deserialize(xrec.Data) as T;
+            return SerializerFor<T>.Instance.Deserialize(xrec.Data);
         }
 
         /// <summary>
@@ -154,7 +162,7 @@ namespace AcadKit.Core
         private static void SetDataCore<T>(Entity entity, Transaction tr, T data, string finalKey) where T : class, new()
         {
             var dict = GetOrCreateExtensionDictionary(entity, tr);
-            var resultBuffer = _serializer.Serialize(data);
+            var resultBuffer = SerializerFor<T>.Instance.Serialize(data);
             SetXRecord(dict, finalKey, resultBuffer, tr);
         }
 
