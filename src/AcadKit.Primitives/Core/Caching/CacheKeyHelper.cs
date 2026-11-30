@@ -5,7 +5,7 @@ namespace AcadKit.Core
 {
     /// <summary>
     /// 缓存 Key 生成辅助类。
-    /// 统一为 <see cref="NodCache"/>、<see cref="EntityCache"/> 与 <c>CadTools.XRecord</c> 生成完整的缓存 Key。
+    /// 统一为 <c>NodCache</c>、<c>EntityCache</c>（位于 AcadKit.Core）与 <c>CadTools.XRecord</c> 生成完整的缓存 Key。
     ///
     /// <para><b>设计原则</b></para>
     /// <list type="bullet">

@@ -16,7 +16,7 @@ namespace AcadKit.Core
     /// 
     /// <para><b>核心职责</b></para>
     /// <list type="bullet">
-    ///   <item>将业务数据对象序列化为 <see cref="ResultBuffer"/>，供 <see cref="CacheManager{T}"/> 存入 NOD</item>
+    ///   <item>将业务数据对象序列化为 <see cref="ResultBuffer"/>，供 <c>CacheManager&lt;T&gt;</c>（位于 AcadKit.Core）存入 NOD</item>
     ///   <item>从 <see cref="ResultBuffer"/> 反序列化为业务数据对象</item>
     ///   <item>智能选择存储策略：极小数据存文本，大数据压缩后分片</item>
     ///   <item>跨版本兼容：忽略程序集版本号，支持插件升级后读取旧数据</item>

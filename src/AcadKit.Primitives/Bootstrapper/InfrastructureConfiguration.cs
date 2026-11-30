@@ -2,7 +2,7 @@ namespace AcadKit.Bootstrapper
 {
     /// <summary>
     /// 基础设施全局静态配置类。
-    /// 所有配置项应在调用 <see cref="InfrastructureBootstrapper.Init"/> 之前设置。
+    /// 所有配置项应在调用 <c>InfrastructureBootstrapper.Init</c> 之前设置。
     /// 
     /// <para><b>使用示例</b></para>
     /// <code>
@@ -38,7 +38,7 @@ namespace AcadKit.Bootstrapper
         /// ★★★ 自定义缓存 Key 前缀（必填，强烈建议在启动时设置）★★★
         /// 
         /// <para><b>用途</b></para>
-        /// 作为 <see cref="NodCache"/> 和 <see cref="EntityCache"/> 的 Key 前缀，
+        /// 作为 <c>NodCache</c> 和 <c>EntityCache</c>（位于 AcadKit.Core）的 Key 前缀，
         /// 用于区分不同插件或模块的数据，避免 Key 冲突。
         /// 
         /// <para><b>Key 生成规则</b></para>
