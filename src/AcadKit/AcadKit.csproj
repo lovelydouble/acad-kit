@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 全量元包：无自身代码，仅聚合依赖。装 AcadKit = AcadKit.Core + AcadKit.CadTools -->
+  <!-- 全量元包：无自身代码，仅聚合依赖。装 AcadKit = AcadKit.Primitives + AcadKit.Core + AcadKit.CadTools -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <RootNamespace>AcadKit</RootNamespace>
@@ -8,7 +8,7 @@
     <PackageId>AcadKit</PackageId>
     <Title>AcadKit — 一站式 AutoCAD .NET 插件框架（全量版）</Title>
     <Description>
-      AcadKit 全量元包 = AcadKit.Core（事件驱动框架：多文档隔离 / 事件风暴治理 / 撤销一致性）
+      AcadKit 全量元包 = AcadKit.Primitives（共享原语：缓存键 / 序列化 / 配置） + AcadKit.Core（事件驱动框架：多文档隔离 / 事件风暴治理 / 撤销一致性）
       + AcadKit.CadTools（CAD 辅助工具库）。一次安装即得全部能力；
       只需核心框架可改装 AcadKit.Core（不含 CadTools 工具集）。
     </Description>
@@ -24,6 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AcadKit.Primitives\AcadKit.Primitives.csproj" PrivateAssets="none" />
     <ProjectReference Include="..\AcadKit.Core\AcadKit.Core.csproj" PrivateAssets="none" />
     <ProjectReference Include="..\AcadKit.CadTools\AcadKit.CadTools.csproj" PrivateAssets="none" />
   </ItemGroup>

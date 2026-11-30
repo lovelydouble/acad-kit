@@ -18,9 +18,10 @@
 
 | NuGet 包            | 内容                                  | 适用场景       |
 | ------------------ | ----------------------------------- | ---------- |
-| `AcadKit`          | 全量元包 = Core + CadTools              | 常规插件开发（推荐） |
+| `AcadKit`          | 全量元包 = Primitives + Core + CadTools   | 常规插件开发（推荐） |
 | `AcadKit.Core`     | 轻量核心：事件总线、中间件管线、多级缓存、生命周期           | 只要框架能力     |
 | `AcadKit.CadTools` | CAD 辅助工具库（实体/块/图层/XRecord/交互等静态工具集） | 按需单独引用     |
+| `AcadKit.Primitives` | 共享原语：缓存键生成、XRecord 序列化契约、全局配置       | Core/CadTools 共用 |
 
 目标框架 .NET Framework 4.8，支持 AutoCAD 2021–2024，第三方依赖仅 Newtonsoft.Json。
 

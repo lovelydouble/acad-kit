@@ -12,9 +12,10 @@
 
 | 包 | 内容 | 适用场景 |
 |----|------|---------|
-| **AcadKit** | 全量元包 = AcadKit.Core + AcadKit.CadTools | 常规插件开发（推荐） |
+| **AcadKit** | 全量元包 = AcadKit.Primitives + AcadKit.Core + AcadKit.CadTools | 常规插件开发（推荐） |
 | **AcadKit.Core** | 轻量核心：事件总线、中间件管线、多级缓存、生命周期管理 | 只要框架能力，不需要 CadTools 工具集 |
-| **AcadKit.CadTools** | CAD 辅助工具库：实体/块/图层/文字/几何/XRecord/交互，扩展数据存取内置键前缀隔离 | 按需单独引用（自动带入 AcadKit.Core） |
+| **AcadKit.CadTools** | CAD 辅助工具库：实体/块/图层/文字/几何/XRecord/交互，扩展数据存取内置键前缀隔离 | 按需单独引用（自动带入 AcadKit.Primitives，不依赖整个 Core） |
+| **AcadKit.Primitives** | 共享原语：缓存键生成、XRecord 序列化契约、全局配置 | Core 与 CadTools 的共同基础；一般无需直接引用 |
 
 ## 安装
 
@@ -24,6 +25,9 @@ Install-Package AcadKit
 
 # 只要核心框架（轻量）
 Install-Package AcadKit.Core
+
+# 只要 CAD 工具集（不带整个框架核心）
+Install-Package AcadKit.CadTools
 ```
 
 ## 快速上手
@@ -83,7 +87,7 @@ public class MyModule : ModuleEventBase
 - **目标框架**：.NET Framework 4.8
 - **AutoCAD 版本**：2021–2024（ac*.dll 需本机安装 AutoCAD，引用不随包分发）
 - 引用 AutoCAD 程序集时请保持 **Copy Local = False**
-- 第三方依赖：仅 Newtonsoft.Json（AcadKit.CadTools 无额外依赖）
+- 第三方依赖：仅 Newtonsoft.Json（经 AcadKit.Primitives 带入，各包一致）
 
 ## 扩展数据键前缀隔离
 

@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AcadKit.Core\AcadKit.Core.csproj" />
+    <ProjectReference Include="..\AcadKit.Primitives\AcadKit.Primitives.csproj" />
   </ItemGroup>
 
   <ItemGroup>

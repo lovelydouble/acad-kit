@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 共享原语包：缓存键生成、XRecord 序列化契约、全局配置。
+       Core 与 CadTools 均依赖本包，消除 CadTools → Core 的直接依赖。 -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>AcadKit</RootNamespace>
+    <AssemblyName>AcadKit.Primitives</AssemblyName>
+    <PackageId>AcadKit.Primitives</PackageId>
+    <Title>AcadKit.Primitives — 共享原语（缓存键 / 序列化 / 配置）</Title>
+    <Description>
+      AcadKit 共享原语包：缓存键生成（CacheKeyHelper）、XRecord 序列化契约（IDataSerializer / JsonSerializer）、
+      全局基础设施配置（InfrastructureConfiguration）。供 AcadKit.Core 与 AcadKit.CadTools 共同依赖。
+    </Description>
+    <PackageTags>autocad acad cad primitives</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="accoremgd"><HintPath>$(AcadInstallDir)\accoremgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acdbmgd"><HintPath>$(AcadInstallDir)\acdbmgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="acmgd"><HintPath>$(AcadInstallDir)\acmgd.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

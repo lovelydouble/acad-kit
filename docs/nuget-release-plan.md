@@ -2,7 +2,7 @@
 
 > 版本：v1.2 ｜ 2026-11-26
 > 范围：`E:\Code\AcadKit` 全仓库
-> 目标产物：`AcadKit.Core`（轻量核心）、`AcadKit.CadTools`（工具集）、`AcadKit`（全量元包）
+> 目标产物：`AcadKit.Primitives`（共享原语）、`AcadKit.Core`（轻量核心）、`AcadKit.CadTools`（工具集）、`AcadKit`（全量元包）
 
 ## 1. 当前状态总览
 
@@ -28,9 +28,10 @@ E:\Code\AcadKit\
 ├── build\pack.ps1                    一键打三包到 artifacts\
 ├── build\rename_namespaces.py        历史一次性迁移脚本（硬编码旧路径，勿再执行）
 ├── src\
-│   ├── AcadKit.Core\                 45 个 .cs；引用 Newtonsoft.Json 13.0.3
+│   ├── AcadKit.Primitives\          4 个 .cs；引用 Newtonsoft.Json 13.0.3（共享原语）
+│   ├── AcadKit.Core\                 41 个 .cs；经 Primitives 引用 Newtonsoft.Json
 │   ├── AcadKit.CadTools\             10 个 .cs（8 领域分部 + CadTools.cs + CadTransaction.cs）
-│   └── AcadKit\                      无源码，IncludeBuildOutput=false 的全量元包
+│   └── AcadKit\                      无源码，IncludeBuildOutput=false 的全量元包（Primitives + Core + CadTools）
 ├── samples\
 │   ├── AcadKit.Samples.Model\        AutoMapper 10.1.1 + DemoDto / DemoModel
 │   ├── AcadKit.Samples.Service\      RuntimeCacheService<TDto,TModel>
@@ -42,13 +43,14 @@ E:\Code\AcadKit\
 
 ```
 AcadKit（元包，无 DLL）
- ├──→ AcadKit.CadTools（AcadKit.CadTools.dll）──→ AcadKit.Core
- └──→ AcadKit.Core（AcadKit.Core.dll）
+ ├──→ AcadKit.CadTools（AcadKit.CadTools.dll）──→ AcadKit.Primitives
+ ├──→ AcadKit.Core（AcadKit.Core.dll）──→ AcadKit.Primitives
+ └──→ AcadKit.Primitives（AcadKit.Primitives.dll）──→ Newtonsoft.Json 13.0.3
 ```
 
 ## 3. 工程事实（与代码一致）
 
-- 三个 `src` 工程均 `net48`、`GenerateDocumentationFile=true`、`LangVersion=latest`、`Deterministic=true`，`NoWarn` 追加 1591。
+- 四个 `src` 工程均 `net48`、`GenerateDocumentationFile=true`、`LangVersion=latest`、`Deterministic=true`，`NoWarn` 追加 1591。
 - `Directory.Build.props`：`AcadInstallDir` 优先取环境变量 `ACAD_INSTALL_DIR`，否则 `thirdparty\AutoCAD`；AutoCAD `ac*.dll` 引用一律 `Private=false`，不进包。
 - Core 引用 `accoremgd` / `acdbmgd` / `Acmgd`（`acmgd.dll`）/ `Microsoft.CSharp` / `System.Windows.Forms`；CadTools 另加 `acdbmgdbrep`。因此 **Core 不支持 accoreconsole**（`BusinessScope` 使用 `Application.DocumentManager` / `GetAcadDocument()`）。
 - 示例工程均 `IsPackable=false`；命名空间是 `XX.CADPlugs.*`，不是 `Crfsdi.Cabling.*`；`AcadKit.Samples.UI` 工程不存在，启动相关代码在 `AcadKit.Samples.Modules`。
@@ -69,11 +71,11 @@ AcadKit（元包，无 DLL）
 
 ## 5. 发布前剩余步骤
 
-1. **打包**：`build\pack.ps1 -Version 1.0.0`，确认 `artifacts\` 下生成 3 个 nupkg。
+1. **打包**：`build\pack.ps1 -Version 1.0.0`，确认 `artifacts\` 下生成 4 个 nupkg。
 2. **验包**：检查 `lib/net48` 仅有 `AcadKit*.dll` + XML 文档、依赖链正确、**无 `ac*.dll` 混入**；`README.md` 已按 `PackageReadmeFile` 打进包。
 3. **本地安装验证**：新建测试插件工程，分别安装 `AcadKit` 与 `AcadKit.Core`；验证 `AcadKit.Core` 单装时引用 `CadTools` 会编译失败（边界正确）。
 4. **实机回归**：NETLOAD 加载、模块自动注册、6 条 `AKDEMO_*` 命令、UNDO/REDO、文档关闭/重开、进程内两个插件各自 Init。
-5. **发布**：先 push `AcadKit.Core`，再 `AcadKit.CadTools`，最后 `AcadKit`；随后打 `v1.0.0` tag 与 Release（附 nupkg）。
+5. **发布**：先 push `AcadKit.Primitives`，再 `AcadKit.Core`、`AcadKit.CadTools`，最后 `AcadKit`；随后打 `v1.0.0` tag 与 Release（附 nupkg）。
 
 ## 6. 风险与缓解
 

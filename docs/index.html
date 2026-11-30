@@ -217,7 +217,7 @@ hr{border:none; border-top:1px solid var(--border); margin:56px 0}
 <tbody>
 <tr><td>目标框架</td><td><code>net48</code>（.NET Framework 4.8，SDK 风格 csproj）</td></tr>
 <tr><td>输出类型</td><td><code>Library</code>（DLL，供 AutoCAD NETLOAD / 插件工程引用）</td></tr>
-<tr><td>程序集 / 根命名空间</td><td>三个程序集：<code>AcadKit.Core.dll</code>、<code>AcadKit.CadTools.dll</code>、<code>AcadKit.dll</code>（无源码的全量元包）；各 csproj 的 <code>RootNamespace</code> 均为 <code>AcadKit</code>，源码实际命名空间为 <code>AcadKit.Core</code> / <code>AcadKit.Events</code> / <code>AcadKit.CadTools</code> 等</td></tr>
+<tr><td>程序集 / 根命名空间</td><td>四个程序集：<code>AcadKit.Primitives.dll</code>（共享原语）、<code>AcadKit.Core.dll</code>、<code>AcadKit.CadTools.dll</code>、<code>AcadKit.dll</code>（无源码的全量元包）；各 csproj 的 <code>RootNamespace</code> 均为 <code>AcadKit</code>，源码实际命名空间为 <code>AcadKit.Core</code> / <code>AcadKit.Events</code> / <code>AcadKit.CadTools</code> 等</td></tr>
 <tr><td>CAD 引用</td><td>Core：<code>accoremgd</code> / <code>acdbmgd</code> / <code>acmgd</code>（元素名 <code>Acmgd</code>）；CadTools 另加 <code>acdbmgdbrep</code>（B-Rep）。仓库中没有 <code>AcMPolygonMGD</code> 引用</td></tr>
 <tr><td>第三方依赖</td><td>仅 <code>Newtonsoft.Json 13.0.3</code>（用于 NOD / 扩展字典序列化）</td></tr>
 <tr><td>BCL 引用</td><td>System、System.Core、System.Windows.Forms（主线程 Control.Invoke）、System.Xml(.Linq)、System.Data、Microsoft.CSharp（<code>dynamic</code> COM 调用）</td></tr>
@@ -234,16 +234,17 @@ hr{border:none; border-top:1px solid var(--border); margin:56px 0}
 
 <pre><code>E:\Code\AcadKit\
 ├── src\
-│   ├── AcadKit.Core\           45 文件（框架运行时）
+│   ├── AcadKit.Core\           41 文件（框架运行时）
 │   │   ├── Attributes\         2 文件   自动注册特性（模块 / 数据模型）
-│   │   ├── Bootstrapper\       2 文件   一键启动器 + 全局静态配置
-│   │   ├── Core\              22 文件   Caching 9 / Context 6 / Registry 2
-│   │   │                                / Serialization 2 / Session 2 / Diagnostics 1
+│   │   ├── Bootstrapper\       1 文件   一键启动器（全局配置已下沉到 Primitives）
+│   │   ├── Core\              18 文件   Caching 8 / Context 6 / Registry 2
+│   │   │                                / Session 2 / Diagnostics 1
 │   │   ├── Events\             4 文件   事件类型枚举 / 参数基类族 / 事件中心 / 订阅配置
 │   │   ├── Middlewares\        4 文件   作用域 / 性能 / 缓存失效 / 审计
 │   │   └── Pipeline\          10 文件   管道核心 7 + Matchers 3
+│   ├── AcadKit.Primitives\     4 文件   共享原语（缓存键 / 序列化 / 配置）
 │   ├── AcadKit.CadTools\       10 文件  （8 领域分部 + CadTools.cs + CadTransaction.cs）
-│   └── AcadKit\                无源码   全量元包（引用 Core + CadTools）
+│   └── AcadKit\                无源码   全量元包（引用 Primitives + Core + CadTools）
 ├── samples\                    12 文件  Model / Service / Modules（IsPackable=false）
 ├── docs\                       架构报告 / 25 张 SVG / 业务层分析 / 发版清单
 └── build\                      pack.ps1 + 历史 rename_namespaces.py</code></pre>

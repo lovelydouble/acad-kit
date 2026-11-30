@@ -1,4 +1,4 @@
-# 一键打包：产出 AcadKit.Core / AcadKit.CadTools / AcadKit 三个 nupkg 到 artifacts\
+# 一键打包：产出 Primitives / Core / CadTools / AcadKit 四个 nupkg 到 artifacts\
 # 用法：powershell -File build\pack.ps1 [-Version 1.0.0]
 param(
     [string]$Version = "",
@@ -14,6 +14,7 @@ $verArgs = @()
 if ($Version -ne "") { $verArgs = @("-p:Version=$Version") }
 
 $projects = @(
+    "src\AcadKit.Primitives\AcadKit.Primitives.csproj",
     "src\AcadKit.Core\AcadKit.Core.csproj",
     "src\AcadKit.CadTools\AcadKit.CadTools.csproj",
     "src\AcadKit\AcadKit.csproj"

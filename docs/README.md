@@ -27,7 +27,7 @@
 - **目标框架**：.NET Framework 4.8（SDK 风格 csproj），面向 AutoCAD 2021–2024
 - **类型**：class library（DLL，由 AutoCAD 的 NETLOAD 由插件工程引用）
 - **CAD 专用引用**：Core 引用 `accoremgd` / `acdbmgd` / `acmgd`（csproj 中元素名为 `Acmgd`）；CadTools 再追加 `acdbmgdbrep`（B-Rep）。全部 `Private=false`，不随包分发；仓库中不存在 `AcMPolygonMGD` 引用
-- **第三方依赖**：`Newtonsoft.Json 13.0.3`（仅 AcadKit.Core 引用，用于 NOD / 扩展字典序列化；示例另用 AutoMapper 10.1.1，不进包）
+- **第三方依赖**：`Newtonsoft.Json 13.0.3`（由 AcadKit.Primitives 统一引用，Core / CadTools 经 Primitives 带入；示例另用 AutoMapper 10.1.1，不进包）
 - **BCL 使用**：`System`、`System.Collections.Concurrent`、`System.Linq`、`System.Runtime.Serialization`、`System.Windows.Forms`（主线程调度）、`Microsoft.CSharp`（COM `dynamic`）
 - **锁 行 为**：**单例 + 读写锁 + 文档隔离 + 世代号**，所有装配在启动时一次性完成，运行时只有查表与直投
 - **宿主形态**：单进程单 AppDomain，框架以"寄生"方式与宿主及其他插件共存
@@ -37,22 +37,23 @@
 ```
 E:\Code\AcadKit\
 ├── src\
-│   ├── AcadKit.Core\       45 个 .cs（框架运行时）
+│   ├── AcadKit.Primitives\ 4 个 .cs（共享原语：缓存键 / 序列化 / 配置）
+│   ├── AcadKit.Core\       41 个 .cs（框架运行时）
 │   │   ├── Attributes\     2 个    模块 / 数据模型注册特性
-│   │   ├── Bootstrapper\   2 个    InfrastructureBootstrapper + InfrastructureConfiguration
-│   │   ├── Core\          22 个    Caching 9 / Context 6 / Registry 2 / Serialization 2
+│   │   ├── Bootstrapper\   1 个    InfrastructureBootstrapper
+│   │   ├── Core\          20 个    Caching 8 / Context 6 / Registry 2 / Serialization 0
 │   │   │                           / Session 2 / Diagnostics 1
 │   │   ├── Events\         4 个    事件总线 + 类型 / 参数 / 订阅描述
 │   │   ├── Middlewares\    4 个    操作域 / 性能 / 缓存失效 / 审计（后两者默认关）
 │   │   └── Pipeline\      10 个    管道核心 7 + Matchers 3（另有根级 ModuleMatcherBuilder.cs）
 │   ├── AcadKit.CadTools\   10 个 .cs（8 个领域分部 + CadTools.cs + CadTransaction.cs）
-│   └── AcadKit\            无源码，仅作全量元包（Core + CadTools 依赖）
+│   └── AcadKit\            无源码，仅作全量元包（Primitives + Core + CadTools 依赖）
 └── samples\                12 个 .cs（Model / Service / Modules，IsPackable=false）
 ```
 
 | 指标 | 数值（2026-11-26 实测，不含 bin/obj） |
 | --- | --- |
-| 框架源文件 | **55** 个（`src/`，不含 samples） |
+| 框架源文件 | **55** 个（`src/`，不含 samples；其中 Primitives 4 + Core 41 + CadTools 10） |
 | 框架代码行 | **17,916** 行 |
 | 示例源文件 | **12** 个 / **2,357** 行 |
 | CAD 工具箱 | **9,501** 行（占框架 53%） |

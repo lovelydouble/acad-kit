@@ -14,7 +14,11 @@
     <PackageTags>autocad acad cad plugin framework events pipeline cache undo multidocument</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
+    <ItemGroup>
+    <ProjectReference Include="..\AcadKit.Primitives\AcadKit.Primitives.csproj" />
+  </ItemGroup>
+
+<ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 
