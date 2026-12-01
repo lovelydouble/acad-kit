@@ -17,6 +17,7 @@ MigrationBackup/
 thirdparty/
 tests/LiveVerification/out/
 tests/LiveVerification/*.log
+tests/SamplesLive/out/
 
 # Local publishing drafts (kept locally, not versioned)
 docs/blog/

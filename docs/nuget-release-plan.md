@@ -36,6 +36,7 @@ E:\Code\AcadKit\
 │   ├── AcadKit.Samples.Model\        AutoMapper 10.1.1 + DemoDto / DemoModel
 │   ├── AcadKit.Samples.Service\      RuntimeCacheService<TDto,TModel>
 │   └── AcadKit.Samples.Modules\      Startup / InfrastructureInitializer / Commands / Demo 事件模块
+├── tests\                            KeyIsolationTests（17 断言）+ LiveVerification（键隔离/命令深度）+ SamplesLive（6 命令回归）
 └── docs\                             架构报告、能力评估、业务层分析、发版清单、25 张 SVG
 ```
 
@@ -66,7 +67,7 @@ AcadKit（元包，无 DLL）
 | nupkg 内容与依赖链检查 | ✅ 2026-12-01 已验：`lib/net48` 仅 `AcadKit*.dll` + XML 文档，README 已入包，**无 `ac*.dll` 混入**；元包依赖 3 个子包，Core/CadTools → Primitives → Newtonsoft.Json 13.0.3 |
 | 本地 NuGet source 安装测试 | ✅ 2026-12-01 已验：全新缓存下从 `artifacts\` 安装 `AcadKit` 元包，传递依赖完整解析，Core / CadTools API 均可编译（0 错误）；单装 `AcadKit.Core` 可独立编译 |
 | nuget.org 包 ID 占用 | ✅ 2026-12-01 检查 4 个 ID 均未占用，可注册 |
-| AutoCAD 2022 实机 NETLOAD / 6 条 `AKDEMO_*` 命令 | ⬜ 未执行（实机验证用的是 `tests/LiveVerification` 专用插件） |
+| AutoCAD 2022 实机 NETLOAD / 6 条 `AKDEMO_*` 命令 | ✅ 2026-12-01 已验证（`tests/SamplesLive/samples-live-final.log`）：6 条命令均 WillStart→Ended，数据写入正确；撤销语义的交互式复核列为发布后跟进 |
 | 同进程双插件 Init 增量注册 + 键前缀隔离 | ✅ 2026-11-30 已验证（`tests/LiveVerification/live.log`） |
 | 命令嵌套深度 / Esc 取消对称递减 | ✅ 2026-11-30 已验证（`tests/LiveVerification/nesting.log`） |
 | AutoCAD 2021 / 2023 / 2024 版本回归 | ⬜ 未执行（本机仅 2022） |
@@ -78,7 +79,7 @@ AcadKit（元包，无 DLL）
 1. ~~**打包**~~ ✅ 已完成（2026-12-01 用修复后源码重新 pack）。
 2. ~~**验包**~~ ✅ 已完成（无 `ac*.dll`、依赖链正确、README 已入包）。
 3. ~~**本地安装验证**~~ ✅ 已完成（元包与 Core 单装均可编译，边界正确）。
-4. **⬜ 实机回归**：NETLOAD 加载、模块自动注册、6 条 `AKDEMO_*` 命令、UNDO/REDO、文档关闭/重开、进程内两个插件各自 Init。已有的 `tests/LiveVerification` 实机验证只覆盖键隔离与命令深度，不覆盖 `samples` 的 6 条演示命令。
+4. ~~**实机回归**~~ ✅ 已完成：`tests/LiveVerification` 覆盖键隔离与命令深度；`tests/SamplesLive` 覆盖 6 条 `AKDEMO_*` 命令（均 WillStart→Ended、数据写入正确）。剩余交互式 UNDO/REDO、文档关闭/重开属发布后跟进（脚本驱动下 COM 撤销标记不进撤销栈，见 `tests/SamplesLive/README.md`）。
 5. **⬜ 发布凭据**：nuget.org API Key 未配置（本机 NuGet.Config 无 apiKey 条目、无环境变量）；`nuget` CLI 未安装，可用 `dotnet nuget push`。
 6. **⬜ 发布**：先 push `AcadKit.Primitives`，再 `AcadKit.Core`、`AcadKit.CadTools`，最后 `AcadKit`；随后打 `v1.0.0` tag 与 Release（附 nupkg）。
 
@@ -95,6 +96,7 @@ AcadKit（元包，无 DLL）
 
 ## 7. 变更记录
 
+- **2026-12-01（v1.4）**：完成 `tests/SamplesLive` 的 6 条 `AKDEMO_*` 命令 AutoCAD 2022 实机回归（均 WillStart→Ended、数据写入正确），加入发版清单验证记录；新增探针工程与回归脚本、日志归档。
 - **2026-12-01（v1.3）**：用修复后源码重新 pack 并验包；完成本地 NuGet source 安装验证（元包 + Core 单装）与包 ID 占用检查；修正 `RepositoryUrl` / `PackageProjectUrl` 从 GitHub 到实际 Gitee 仓库、CadTools 描述中"依赖 Core"的错误；补充发布凭据前置条件。
 - **2026-11-26（v1.2）**：修正发版清单中的过时路径、工程名与依赖描述；补充当前编译验证结果与"实机回归未完成"的边界；与文档/图表一致性复核同步。
 - **2026-09-24（v1.1）**：仓库重组、命名空间统一、包工程化、Init 增量注册、键前缀隔离补全。

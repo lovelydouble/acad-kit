@@ -1,0 +1,26 @@
+12:16:22.323 | === MONITOR attached ===
+12:16:22.341 | S1                         total=0 circles=0 blocks=0 lines=0 nodKeys=[]
+12:16:22.385 | AKP_MKBLOCK inserted blockref handle=678
+12:16:22.434 | WillStart  AKDEMO_SAVE
+12:16:22.481 | Ended      AKDEMO_SAVE
+12:16:22.485 | S2                         total=1 circles=0 blocks=1 lines=0 nodKeys=[]
+12:16:22.491 | WillStart  AKDEMO_LOAD
+12:16:23.694 | Ended      AKDEMO_LOAD
+12:16:23.698 | S3                         total=1 circles=0 blocks=1 lines=0 nodKeys=[]
+12:16:23.704 | WillStart  AKDEMO_UNDO_SINGLE
+12:16:24.333 | Ended      AKDEMO_UNDO_SINGLE
+12:16:24.337 | S4                         total=2 circles=1 blocks=1 lines=0 nodKeys=[XX_CADPlugs_NOD_DATA_DEMO_UNDO_SINGLE]
+12:16:24.440 | S5                         total=2 circles=1 blocks=1 lines=0 nodKeys=[XX_CADPlugs_NOD_DATA_DEMO_UNDO_SINGLE]
+12:16:24.451 | WillStart  AKDEMO_UNDO_MULTI
+12:16:24.463 | Ended      AKDEMO_UNDO_MULTI
+12:16:24.471 | WillStart  AKDEMO_UNDO_MULTI
+12:16:24.477 | Ended      AKDEMO_UNDO_MULTI
+12:16:24.486 | WillStart  AKDEMO_UNDO_MULTI
+12:16:24.494 | Ended      AKDEMO_UNDO_MULTI
+12:16:24.499 | S6                         total=2 circles=1 blocks=1 lines=0 nodKeys=[XX_CADPlugs_NOD_DATA_DEMO_UNDO_SINGLE]
+12:16:24.506 | WillStart  AKDEMO_UNDO_NONCMD
+12:16:24.539 | Ended      AKDEMO_UNDO_NONCMD
+12:16:24.544 | S1                         total=3 circles=2 blocks=1 lines=0 nodKeys=[XX_CADPlugs_NOD_DATA_DEMO_UNDO_NONCMD,XX_CADPlugs_NOD_DATA_DEMO_UNDO_SINGLE]
+12:16:24.572 | S2                         total=3 circles=2 blocks=1 lines=0 nodKeys=[XX_CADPlugs_NOD_DATA_DEMO_UNDO_NONCMD,XX_CADPlugs_NOD_DATA_DEMO_UNDO_SINGLE]
+12:16:24.579 | WillStart  AKDEMO_UNDO_CYCLE
+12:16:24.586 | Ended      AKDEMO_UNDO_CYCLE
