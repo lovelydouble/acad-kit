@@ -69,21 +69,87 @@ InfrastructureBootstrapper.Init(new[]
 多插件共存：每个插件各自设置唯一前缀并调用 `Init()` 即可——进程级组件只装配一次，
 各插件程序集的模块与数据模型会**增量注册**，互不影响。
 
-业务模块示例（更多见 [samples](samples/)）：
+## 三大核心功能
+
+### ① 多文档数据隔离
+
+数据模型打 `[AutoRegisterDataModel]`，框架自动按 `Database` 分桶管理、Undo/Redo 自动失效：
 
 ```csharp
+using AcadKit.Attributes;
+using AcadKit.Core;
+using Autodesk.AutoCAD.DatabaseServices;
+
+[AutoRegisterDataModel]                  // Init 时自动纳入缓存失效管理
+public class ProjectConfig { public string Name { get; set; } }
+public class Tag { public string Text { get; set; } }
+
+// 图纸级数据：读写都带 db，天然按文档隔离
+var cfg = NodCache.GetData<ProjectConfig>(db, "CFG");   // 未命中自动从 NOD 加载
+NodCache.UpdateData(db, new ProjectConfig { Name = "A" }, "CFG");
+NodCache.Flush<ProjectConfig>(db, "CFG");               // 同步落盘（见③撤销一致性）
+
+// 实体级数据：挂在实体扩展字典上
+EntityCache.SetData(entity, new Tag { Text = "A" }, "TAG");
+var tag = EntityCache.GetData<Tag>(entity, "TAG");
+```
+
+底层用「指针 → 世代号」映射防 ABA 复用，图纸关闭再打开、句柄被重用也不会读到脏数据。
+完整 DTO ↔ Model 映射与 `RuntimeCacheService` 编排见 [samples/AcadKit.Samples.Service](samples/AcadKit.Samples.Service/) 与 [Model](samples/AcadKit.Samples.Model/)。
+
+### ② 事件风暴治理
+
+模块只需继承 `ModuleEventBase` 并打 `[AutoRegisterModule]`，事件按文档隔离、命令边界合并后统一投递：
+
+```csharp
+using AcadKit.Attributes;
+using AcadKit.Core;
+using AcadKit.Events;
+using AcadKit.Pipeline;
+using Autodesk.AutoCAD.DatabaseServices;
+
 [AutoRegisterModule]
 public class MyModule : ModuleEventBase
 {
+    public override string Name => "我的模块";   // 抽象成员，必须实现
     public override int Order => 10;
 
-    protected override void OnObjectModified(Database db, ObjectModifiedArgs args)
-    {
-        // 实体修改事件已按文档隔离、按命令边界合并
-        // 中间事件只采集、不写库；写库请用 OnCommandEnded 或 NonCommandScope.Execute
-    }
+    // 中间事件：只采集，不写库（高频事件已由框架合并）
+    protected override void OnObjectModified(Database db, ObjectModifiedArgs args) { /* 采集 */ }
+
+    // 唯一写库点：命令结束，基类在撤销步内同步 Flush
+    protected override void OnCommandEnded(Database db, CommandEndedArgs args) { /* 落盘 */ }
 }
 ```
+
+想用声明式过滤（按命令名、实体类型精确订阅）可改继承 `SimpleModuleEventBase`。两种范式与 6 个演示命令见 [samples/AcadKit.Samples.Modules](samples/AcadKit.Samples.Modules/)。
+
+### ③ 撤销重做一致性
+
+把「实体改动 + NOD 写入」包进同一个 `BusinessScope`，按一次 U 全部回滚；Undo/Redo 时缓存自动失效，不会脏读：
+
+```csharp
+using AcadKit.Core;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Runtime;
+
+[CommandMethod("MY_UNDO_DEMO")]
+public void SaveWithUndo()
+{
+    Database db = Application.DocumentManager.MdiActiveDocument.Database;
+    using (var scope = BusinessScope.Start(db))   // 命令外自动加文档锁
+    {
+        // 1. 实体改动（画圆等）
+        // 2. 写业务数据
+        NodCache.UpdateData(db, new ProjectConfig { Name = "A" }, "CFG");
+        scope.Flush();                             // 同一撤销步内同步落盘
+    }                                              // Dispose 关闭撤销标记
+}
+```
+
+多条操作需要逐条撤销/重做时用 `MultipleStepsScope.Execute(db, ...)`
+或 `MultipleStepsScope.RunCycle(db, interact, modify)`；命令外回调（非模态窗体）用 `NonCommandScope.Execute`。完整演示见 [Commands.cs](samples/AcadKit.Samples.Modules/Commands.cs) 的 `AKDEMO_UNDO_*` 命令。
 
 ## 兼容性
 
