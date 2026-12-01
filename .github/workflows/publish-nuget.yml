@@ -41,7 +41,8 @@ jobs:
 
     steps:
       - name: Show target release
-        run: echo "Publishing nupkg assets from tag: $RELEASE_TAG"
+        run: |
+          echo "Publishing nupkg assets from tag: $RELEASE_TAG"
 
       - name: Download nupkg assets from the release
         run: |
