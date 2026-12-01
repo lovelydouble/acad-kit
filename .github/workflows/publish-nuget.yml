@@ -1,0 +1,91 @@
+name: Publish NuGet (Trusted Publishing)
+
+# Trusted Publishing：GitHub Actions 用 OIDC 向 nuget.org 换取 1 小时临时 API Key，
+# 全程不落盘任何长期凭据。
+#
+# 为什么不在云端 dotnet pack：
+#   ac*.dll 是 Autodesk 专有二进制，受许可证约束且被 .gitignore 排除，不能随仓库上云；
+#   因此 nupkg 由维护者在本机执行 build\pack.ps1 产出，作为 Release 资产上传后再由此工作流推送。
+#
+# nuget.org → Trusted Publishing 策略配置（大小写不敏感）：
+#   Repository Owner : <GitHub 用户名>
+#   Repository       : acad-kit
+#   Workflow File    : publish-nuget.yml   （只填文件名，不含 .github/workflows/ 前缀）
+#   Environment      : 留空（本工作流未使用 environment）
+#   Owner            : 与待发布包的 nuget.org 所有者一致
+#   Scopes           : 允许新包 + 新版本，Glob = AcadKit*
+#
+# 需配置仓库 Secret：NUGET_USER = nuget.org 账户名（profile name，不是邮箱）。
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag whose *.nupkg assets will be published'
+        required: true
+        type: string
+
+permissions:
+  contents: read      # 下载 Release 资产
+  id-token: write     # 必须：允许 GitHub 签发 OIDC token
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      NUGET_SOURCE: https://api.nuget.org/v3/index.json
+
+    steps:
+      - name: Show target release
+        run: echo "Publishing nupkg assets from tag: $RELEASE_TAG"
+
+      - name: Download nupkg assets from the release
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --dir artifacts \
+            --pattern '*.nupkg'
+          echo '--- downloaded ---'
+          ls -l artifacts
+
+      - name: Verify exactly four packages
+        run: |
+          set -euo pipefail
+          count=$(find artifacts -maxdepth 1 -name '*.nupkg' | wc -l)
+          echo "nupkg count: $count"
+          test "$count" -eq 4 || { echo "预期 4 个 nupkg，实际 $count 个"; exit 1; }
+
+      - name: NuGet login (OIDC -> temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push packages in dependency order
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          push_pkg() {
+            local pattern="$1" f found=0
+            for f in artifacts/$pattern; do
+              [ -f "$f" ] || continue
+              found=1
+              echo "==> dotnet nuget push $f"
+              dotnet nuget push "$f" \
+                --api-key "$NUGET_API_KEY" \
+                --source "$NUGET_SOURCE" \
+                --skip-duplicate
+            done
+            [ "$found" -eq 1 ] || { echo "未找到匹配 $pattern 的包"; exit 1; }
+          }
+          push_pkg 'AcadKit.Primitives.*.nupkg'
+          push_pkg 'AcadKit.Core.*.nupkg'
+          push_pkg 'AcadKit.CadTools.*.nupkg'
+          push_pkg 'AcadKit.[0-9]*.nupkg'

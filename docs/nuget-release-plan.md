@@ -1,6 +1,6 @@
 # AcadKit 四包发版落地清单
 
-> 版本：v1.2 ｜ 2026-11-26
+> 版本：v1.5 ｜ 2026-12-01
 > 范围：`E:\Code\AcadKit` 全仓库
 > 目标产物：`AcadKit.Primitives`（共享原语）、`AcadKit.Core`（轻量核心）、`AcadKit.CadTools`（工具集）、`AcadKit`（全量元包）
 
@@ -14,7 +14,7 @@
 | 四 | 命名空间统一为 `AcadKit.*` | ✅ 框架 `src` 使用 `AcadKit.*`；示例业务命名空间为 `XX.CADPlugs.*` |
 | 五 | 发版前必修项 | ✅ 增量 Init、引用 `Private=false`、Newtonsoft.Json 13.0.3、Debug/Release 编译 0 错误；✅ AutoCAD 2022 实机回归（多插件键隔离 + 命令深度）已通过 |
 | 六 | samples 工程化 | ✅ 三工程纳入 `AcadKit.sln`，`AutoMapper 10.1.1` 已记录，外部业务依赖已清空 |
-| 七 | `dotnet pack` / 本地安装验证 / `nuget push` | ✅ `dotnet pack` 已产出 4 个 nupkg；⬜ 本地安装验证与 `nuget push` 尚未执行 |
+| 七 | `dotnet pack` / 本地安装验证 / 发布 | ✅ `dotnet pack` 已产出 4 个 nupkg、本地安装验证通过；✅ Trusted Publishing workflow 已就绪；⬜ 待建 GitHub 镜像 + 配置 OIDC 策略后发布 |
 | 八 | docs 同步（含本次文档与图表一致性复核） | ✅ 已同步 |
 
 ## 2. 目标布局与实际目录
@@ -22,6 +22,7 @@
 ```
 E:\Code\AcadKit\
 ├── AcadKit.sln                       7 个项目：src ×4 + samples ×3
+├── .github\workflows\publish-nuget.yml  Trusted Publishing 发布流程（OIDC 临时密钥，无长期 API Key）
 ├── Directory.Build.props             Version=1.0.0 / Authors=luckychen / MIT / PackageReadmeFile
 ├── README.md                         NuGet 页面首页（安装 + 快速上手 + 前缀配置）
 ├── LICENSE                           MIT
@@ -80,8 +81,34 @@ AcadKit（元包，无 DLL）
 2. ~~**验包**~~ ✅ 已完成（无 `ac*.dll`、依赖链正确、README 已入包）。
 3. ~~**本地安装验证**~~ ✅ 已完成（元包与 Core 单装均可编译，边界正确）。
 4. ~~**实机回归**~~ ✅ 已完成：`tests/LiveVerification` 覆盖键隔离与命令深度；`tests/SamplesLive` 覆盖 6 条 `AKDEMO_*` 命令（均 WillStart→Ended、数据写入正确）。剩余交互式 UNDO/REDO、文档关闭/重开属发布后跟进（脚本驱动下 COM 撤销标记不进撤销栈，见 `tests/SamplesLive/README.md`）。
-5. **⬜ 发布凭据**：nuget.org API Key 未配置（本机 NuGet.Config 无 apiKey 条目、无环境变量）；`nuget` CLI 未安装，可用 `dotnet nuget push`。
-6. **⬜ 发布**：先 push `AcadKit.Primitives`，再 `AcadKit.Core`、`AcadKit.CadTools`，最后 `AcadKit`；随后打 `v1.0.0` tag 与 Release（附 nupkg）。
+5. **⬜ 发布凭据（改用 Trusted Publishing，不再推荐长期 API Key）**：本机不保存任何 nuget.org API Key。改为在 nuget.org 配置 Trusted Publishing 策略 + GitHub 镜像仓库，由 GitHub Actions 用 OIDC 换 1 小时临时密钥发布。
+6. **⬜ 发布**：本机 `build\pack.ps1` 产出 4 个 nupkg → 推送到 GitHub 镜像 → 创建 `v1.0.0` Release 并把 4 个 nupkg 作为资产上传 → workflow 自动按依赖顺序 push（Primitives → Core → CadTools → 元包）→ 在 Gitee 打 `v1.0.0` tag 与 Release。
+
+### 5.1 Trusted Publishing 一次性配置
+
+> nuget.org 官方说明：API keys are strongly discouraged for automated publishing；Trusted Publishing 目前支持 GitHub Actions 与 GitLab CI/CD，命令行手动 push 仍可用 API Key。本项目选择 GitHub 镜像 + Actions。
+
+**为什么不能在 GitHub 云端从源码 `dotnet pack`**：`thirdparty\AutoCAD` 下的 `ac*.dll` 是 Autodesk 专有二进制，被 `.gitignore` 排除、许可证禁止随包/仓库分发，云端 runner 拿不到引用。因此打包固定在本机完成，云端 workflow 只做"下载 Release 里的 nupkg → OIDC 换临时密钥 → push"，不编译源码。
+
+**步骤**：
+
+1. 新建 GitHub 公开仓库（建议名 `acad-kit`），作为 Gitee 主仓库的发布镜像：
+   ```bash
+   git remote add github https://github.com/<你的用户名>/acad-kit.git
+   git push github master
+   ```
+2. 登录 nuget.org → 用户名 → **Trusted Publishing** → Add a new trusted publishing policy：
+   - Repository Owner：`<你的 GitHub 用户名>`
+   - Repository：`acad-kit`
+   - Workflow File：`publish-nuget.yml`（只填文件名，不含 `.github/workflows/`）
+   - Environment：留空
+   - Owner：与包所有者一致；Scopes 设为允许新包 + 新版本，Glob `AcadKit*`
+3. GitHub 仓库 → Settings → Secrets and variables → Actions → New repository secret：
+   - `NUGET_USER` = nuget.org 账户名（profile name，**不是邮箱**）
+4. 发版时在本机执行 `powershell -File build\pack.ps1`，在 GitHub 镜像上创建 Release 并上传 `artifacts\*.nupkg`（4 个）；workflow 由 `release: published` 自动触发，也可在 Actions 页手动 `workflow_dispatch` 并填入 tag 重跑。
+5. 临时密钥 1 小时有效、单次使用，workflow 请求后立即 push，不缓存、不落盘。
+
+> 若只用命令行手动发布，API Key 仍被官方允许；但不再作为本项目自动化发版方案。详见 `.github/workflows/publish-nuget.yml` 顶部注释与 [Microsoft Learn](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)。
 
 ## 6. 风险与缓解
 
@@ -91,11 +118,14 @@ AcadKit（元包，无 DLL）
 | 插件未设置独立前缀导致键冲突 | README / fig23 显式标注"★ 必填"，示例设置 `XX_CADPlugs` |
 | AutoCAD DLL 路径差异 | `ACAD_INSTALL_DIR` 环境变量覆盖；`Private=false` 不随包分发 |
 | 元包 `AcadKit` 与 `AcadKit.Core` 名称混淆 | 包标题/描述区分"全量元包"/"轻量核心" |
-| 无单测、无 CI | 先补 `Geometry` / `JsonSerializer` / `Matchers` 纯逻辑测试，再逐步接入 CI |
+| 无单测、无 CI | 先补 `Geometry` / `JsonSerializer` / `Matchers` 纯逻辑测试，再逐步接入 CI（发布 workflow 已先行） |
 | 源码改动后未实机验证 | 发布前按第 5 节实机回归，未通过不得 push |
+| Gitee 主仓库与 GitHub 镜像漂移 | 每次发版先 `git push github master` 对齐后再建 Release；镜像仅用于 OIDC 发布，Gitee 仍是开发主仓库 |
+| AutoCAD DLL 无法上云 | 云端不编译，只 push 本机产出的 nupkg；本机 pack 前须完成实机回归 |
 
 ## 7. 变更记录
 
+- **2026-12-01（v1.5）**：发布方式从长期 API Key 改为 Trusted Publishing（GitHub Actions + OIDC 临时密钥）；新增 `.github/workflows/publish-nuget.yml`（Release 资产 → 按依赖顺序 push，含 4 包数量校验）；发版清单补充 GitHub 镜像、OIDC 策略与 Secret 配置，以及"云端不编译"的约束说明。
 - **2026-12-01（v1.4）**：完成 `tests/SamplesLive` 的 6 条 `AKDEMO_*` 命令 AutoCAD 2022 实机回归（均 WillStart→Ended、数据写入正确），加入发版清单验证记录；新增探针工程与回归脚本、日志归档。
 - **2026-12-01（v1.3）**：用修复后源码重新 pack 并验包；完成本地 NuGet source 安装验证（元包 + Core 单装）与包 ID 占用检查；修正 `RepositoryUrl` / `PackageProjectUrl` 从 GitHub 到实际 Gitee 仓库、CadTools 描述中"依赖 Core"的错误；补充发布凭据前置条件。
 - **2026-11-26（v1.2）**：修正发版清单中的过时路径、工程名与依赖描述；补充当前编译验证结果与"实机回归未完成"的边界；与文档/图表一致性复核同步。
