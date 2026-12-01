@@ -6,9 +6,9 @@
     <Product>AcadKit</Product>
     <Copyright>Copyright © 2026 luckychen</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/luckychen/acadkit</RepositoryUrl>
+    <RepositoryUrl>https://gitee.com/lovelydouble/acad-kit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/luckychen/acadkit</PackageProjectUrl>
+    <PackageProjectUrl>https://gitee.com/lovelydouble/acad-kit</PackageProjectUrl>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

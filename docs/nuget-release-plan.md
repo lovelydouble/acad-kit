@@ -60,11 +60,12 @@ AcadKit（元包，无 DLL）
 
 | 检查 | 结果 |
 | --- | --- |
-| `dotnet build AcadKit.sln -c Debug` | ✅ 0 错误（2026-11-30 完整重建，30 既有警告） |
-| `dotnet build AcadKit.sln -c Release` | ✅ 0 错误（2026-11-30 完整重建，30 既有警告） |
-| `dotnet pack` | ✅ 已产出 4 个 nupkg：`AcadKit` / `Primitives` / `Core` / `CadTools` 1.0.0 |
-| nupkg 内容与依赖链检查 | ⬜ 未执行（需确认无 `ac*.dll` 混入、元包依赖 3 个子包） |
-| 本地 NuGet source 安装测试 | ⬜ 未执行 |
+| `dotnet build AcadKit.sln -c Debug` | ✅ 0 错误 0 警告（2026-12-01 完整重建） |
+| `dotnet build AcadKit.sln -c Release` | ✅ 0 错误 0 警告（2026-12-01 完整重建） |
+| `dotnet pack` | ✅ 2026-12-01 重新产出 4 个 nupkg（`AcadKit` / `Primitives` / `Core` / `CadTools` 1.0.0），含修复后全部源码 |
+| nupkg 内容与依赖链检查 | ✅ 2026-12-01 已验：`lib/net48` 仅 `AcadKit*.dll` + XML 文档，README 已入包，**无 `ac*.dll` 混入**；元包依赖 3 个子包，Core/CadTools → Primitives → Newtonsoft.Json 13.0.3 |
+| 本地 NuGet source 安装测试 | ✅ 2026-12-01 已验：全新缓存下从 `artifacts\` 安装 `AcadKit` 元包，传递依赖完整解析，Core / CadTools API 均可编译（0 错误）；单装 `AcadKit.Core` 可独立编译 |
+| nuget.org 包 ID 占用 | ✅ 2026-12-01 检查 4 个 ID 均未占用，可注册 |
 | AutoCAD 2022 实机 NETLOAD / 6 条 `AKDEMO_*` 命令 | ⬜ 未执行（实机验证用的是 `tests/LiveVerification` 专用插件） |
 | 同进程双插件 Init 增量注册 + 键前缀隔离 | ✅ 2026-11-30 已验证（`tests/LiveVerification/live.log`） |
 | 命令嵌套深度 / Esc 取消对称递减 | ✅ 2026-11-30 已验证（`tests/LiveVerification/nesting.log`） |
@@ -74,11 +75,12 @@ AcadKit（元包，无 DLL）
 
 ## 5. 发布前剩余步骤
 
-1. **打包（已完成）**：`artifacts\` 下已有 4 个 nupkg；若代码有更新需重新 pack 覆盖。
-2. **验包**：检查 `lib/net48` 仅有 `AcadKit*.dll` + XML 文档、依赖链正确、**无 `ac*.dll` 混入**；`README.md` 已按 `PackageReadmeFile` 打进包。
-3. **本地安装验证**：新建测试插件工程，分别安装 `AcadKit` 与 `AcadKit.Core`；验证 `AcadKit.Core` 单装时引用 `CadTools` 会编译失败（边界正确）。
-4. **实机回归**：NETLOAD 加载、模块自动注册、6 条 `AKDEMO_*` 命令、UNDO/REDO、文档关闭/重开、进程内两个插件各自 Init。
-5. **发布**：先 push `AcadKit.Primitives`，再 `AcadKit.Core`、`AcadKit.CadTools`，最后 `AcadKit`；随后打 `v1.0.0` tag 与 Release（附 nupkg）。
+1. ~~**打包**~~ ✅ 已完成（2026-12-01 用修复后源码重新 pack）。
+2. ~~**验包**~~ ✅ 已完成（无 `ac*.dll`、依赖链正确、README 已入包）。
+3. ~~**本地安装验证**~~ ✅ 已完成（元包与 Core 单装均可编译，边界正确）。
+4. **⬜ 实机回归**：NETLOAD 加载、模块自动注册、6 条 `AKDEMO_*` 命令、UNDO/REDO、文档关闭/重开、进程内两个插件各自 Init。已有的 `tests/LiveVerification` 实机验证只覆盖键隔离与命令深度，不覆盖 `samples` 的 6 条演示命令。
+5. **⬜ 发布凭据**：nuget.org API Key 未配置（本机 NuGet.Config 无 apiKey 条目、无环境变量）；`nuget` CLI 未安装，可用 `dotnet nuget push`。
+6. **⬜ 发布**：先 push `AcadKit.Primitives`，再 `AcadKit.Core`、`AcadKit.CadTools`，最后 `AcadKit`；随后打 `v1.0.0` tag 与 Release（附 nupkg）。
 
 ## 6. 风险与缓解
 
@@ -93,5 +95,6 @@ AcadKit（元包，无 DLL）
 
 ## 7. 变更记录
 
+- **2026-12-01（v1.3）**：用修复后源码重新 pack 并验包；完成本地 NuGet source 安装验证（元包 + Core 单装）与包 ID 占用检查；修正 `RepositoryUrl` / `PackageProjectUrl` 从 GitHub 到实际 Gitee 仓库、CadTools 描述中"依赖 Core"的错误；补充发布凭据前置条件。
 - **2026-11-26（v1.2）**：修正发版清单中的过时路径、工程名与依赖描述；补充当前编译验证结果与"实机回归未完成"的边界；与文档/图表一致性复核同步。
 - **2026-09-24（v1.1）**：仓库重组、命名空间统一、包工程化、Init 增量注册、键前缀隔离补全。
