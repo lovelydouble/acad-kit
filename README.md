@@ -111,7 +111,7 @@ InfrastructureBootstrapper.Init(new[] { typeof(Startup).Assembly });
 
 ## 文档
 
-- [架构分析报告（25 图，在线阅读版）](https://acadkit-architecture.app.workbuddy.host/?sharecode=5S3NX3NTDN)（[仓库内 HTML 源码](docs/index.html)）
+- [架构分析报告（25 图，PDF）](docs/acadkit-architecture-report.pdf)
 - [三大能力评估](docs/capability-assessment.md)
 - [发版改造清单](docs/nuget-release-plan.md)
 - [示例代码](samples/)
