@@ -21,10 +21,10 @@
 | 证据 | 位置 | 说明 |
 | --- | --- | --- |
 | 指针映射注册表 | `Core/Registry/DatabaseRegistry.cs` | 维护 `IntPtr → Database` 全局映射（O(1)），统一订阅 `DocumentCreated / DocumentToBeDestroyed`，避免各 CacheManager 重复订阅 |
-| **世代号防 ABA** | 同上 L19–22, L113–135 | 文档关闭/创建世代号 +1；CacheEntry 保存创建时世代号，读取时比对——指针被复用时新文档世代号必然大于旧条目，验证失败。销毁时递增后保留作"墓碑" |
+| **世代号防 ABA** | 同上（类注释 + `OnDocumentCreated` / `OnDocumentToBeDestroyed`） | 文档关闭/创建世代号 +1；CacheEntry 保存创建时世代号，读取时比对——指针被复用时新文档世代号必然大于旧条目，验证失败。销毁时递增后保留作"墓碑" |
 | 业务上下文隔离 | `Core/Registry/DocumentContextRegistry.cs` | `ConcurrentDictionary<IntPtr, ConcurrentDictionary<string,object>>` 外层按文档分桶；文档销毁时由 DatabaseRegistry 回调 `Cleanup(ptr)` |
-| 缓存条目隔离 | `Core/Caching/CacheManager.cs` L113 | 容器内 `ConcurrentDictionary<IntPtr, CacheEntry<T>>` —— 每个数据库一份条目表；`LoadLocks`、`FlushRetryCount` 同样按 IntPtr |
-| 事件缓冲隔离 | `Events/EventHub.cs` L146–153 | 合并缓冲 `_coalescing` 按文档指针 IntPtr 分桶，纪律①"不跨文档" |
+| 缓存条目隔离 | `Core/Caching/CacheManager.cs`（容器定义） | 容器内 `ConcurrentDictionary<IntPtr, CacheEntry<T>>` —— 每个数据库一份条目表；`LoadLocks`、`FlushRetryCount` 同样按 IntPtr |
+| 事件缓冲隔离 | `Events/EventHub.cs`（`_coalescing` 字段） | 合并缓冲 `_coalescing` 按文档指针 IntPtr 分桶，纪律①"不跨文档" |
 | 失效请求隔离 | `Middlewares/CacheInvalidationMiddleware.cs` | `_pendingInvalidation` 为 `Database` 集合，按图纸批量失效 |
 | 热重载预填充 | `DatabaseRegistry.Initialize()` | Init 时遍历已打开文档补映射，覆盖热重载场景 |
 
@@ -46,14 +46,14 @@
 
 | 机制 | 位置 | 说明 |
 | --- | --- | --- |
-| **命令边界合并** | L146–153, L662–760 | 命令进行中 `ObjectModified` 按 `Handle` 去重缓冲，`CommandEnded` 冲刷一次：拖拽风暴从"每条事件走管道"降为"每唯一实体走一次" |
-| 冲刷顺序保证 | L449–452 | 冲刷严格**先于** CommandEnded 分发，使采集落在命令撤销步内 |
-| **源头过滤** | L505–540, L593–604 | 非实体对象（Xrecord/DBDictionary——框架自身 Flush 的自写噪音）在事件源头 no-op，下游全程不跑 |
-| 兴趣预检 | L650 | `HasInterest(eventType)` 无订阅者直接 return，不进管道 |
-| **降级守护** | L568, L604 | `CanOptimizeObjectEvents`：一旦存在逐事件消费者，全局退回逐事件投递，保证语义不因优化而变 |
+| **命令边界合并** | `Events/EventHub.cs`（P0′ 合并区） | 命令进行中 `ObjectModified` 按 `Handle` 去重缓冲，`CommandEnded` 冲刷一次：拖拽风暴从"每条事件走管道"降为"每唯一实体走一次" |
+| 冲刷顺序保证 | 同上（`Publish` / 冲刷入口） | 冲刷严格**先于** CommandEnded 分发，使采集落在命令撤销步内 |
+| **源头过滤** | 同上（对象事件入口） | 非实体对象（Xrecord/DBDictionary——框架自身 Flush 的自写噪音）在事件源头 no-op，下游全程不跑 |
+| 兴趣预检 | 同上（`Publish` 门禁） | `HasInterest(eventType)` 无订阅者直接 return，不进管道 |
+| **降级守护** | 同上（`CanOptimizeObjectEvents`） | 一旦存在逐事件消费者，全局退回逐事件投递，保证语义不因优化而变 |
 | 取消对称递减 | `Events/EventHub.cs` | 新增 `CommandCancelled`/`CommandFailed` 订阅，像 `CommandEnded` 一样对称递减深度并丢弃回滚命令的缓冲；嵌套/透明命令仅根命令清零 |
-| 文档销毁清桶 | L400–401 | 纪律④：文档销毁即移除该文档的合并缓冲桶 |
-| 一致性契约 | L25–28 | 投递固定"立即直投"，**不提供 Idle/Debounce/Throttle**；削峰职责全部由合并缓冲承担 |
+| 文档销毁清桶 | 同上（文档销毁回调） | 纪律④：文档销毁即移除该文档的合并缓冲桶 |
+| 一致性契约 | 同上（类注释） | 投递固定"立即直投"，**不提供 Idle/Debounce/Throttle**；削峰职责全部由合并缓冲承担 |
 
 ### 判定
 
@@ -73,7 +73,7 @@
 
 | 机制 | 位置 | 说明 |
 | --- | --- | --- |
-| **同撤销步写入** | `Core/Context/BusinessScope.cs` L29, L73, L107, L116–141 | 进入时 `StartUndoMark`、Dispose 中 `EndUndoMark`，保证"实体改动 + NOD 业务数据写入"落在同一撤销步，一起回滚 |
+| **同撤销步写入** | `Core/Context/BusinessScope.cs`（`Start` / `Dispose` / `Flush`） | 进入时 `StartUndoMark`、Dispose 中 `EndUndoMark`，保证"实体改动 + NOD 业务数据写入"落在同一撤销步，一起回滚 |
 | **UNDO/REDO 无条件失效** | `Middlewares/CacheInvalidationMiddleware.cs` | 对 `UNDO/U/REDO/MREDO/OOPS` **不依赖嵌套深度**直接执行三步（幂等），保证任何情况下撤销后缓存一定失效 |
 | 三步失效序列 | 同上 | ① `DiscardPendingChanges`（丢弃待写脏数据，防止旧值回写已回滚的库）→ ② `Invalidate`（条目置 Stale，下次读取从 NOD 重载）→ ③ `RuntimeCacheManager.CleanupDocument`（清运行时缓存与实体引用） |
 | 命令深度对称递减 | `Middlewares/CacheInvalidationMiddleware.cs`、`Events/EventHub.cs` | `CommandWillStart` 仅根命令清零（嵌套保留外层）；`Ended`/`Cancelled`/`Failed` 对称递减且幂等，从源头避免深度残留与缓存提前冲刷 |
@@ -88,7 +88,7 @@
 
 ### 残留缺口
 
-1. **REDO 不重建撤销标记**（源码注释自认）：`BusinessScope` L38 —— 撤销分组是 COM 撤销标记，**REDO 时不会重建标记**。多步撤销的"分组"语义在重做一次后退化，用户可能拿到与业务预期不一致的回滚粒度。
+1. **REDO 不重建撤销标记**（源码注释自认）：`BusinessScope` 类注释 —— 撤销分组是 COM 撤销标记，**REDO 时不会重建标记**。多步撤销的"分组"语义在重做一次后退化，用户可能拿到与业务预期不一致的回滚粒度。
 2. **读时修复（lazy）语义**：UNDO 后只置 `IsStale`，数据靠下次读取回源 NOD；若业务方在失效前持有旧对象引用（`RuntimeCache` 的实体强引用已清，但业务侧自行持有的引用不受控），仍可能读到撤销前的数据。
 3. **依赖调用方纪律**：`CadTools` 的写操作默认不建立撤销标记、不包裹 `EventSuppressor`——一致性只在使用 `BusinessScope` 等原语时成立。框架未提供"写路径强制要求 Scope 上下文，否则抛异常"的护栏。
 4. **命令名匹配的脆弱性**：UNDO 识别靠 `GlobalCommandName` 字符串枚举（已覆盖 UNDO/U/REDO/MREDO/OOPS），第三方自定义命令内部调 `doc.SendStringToExecute("._UNDO ")` 之类的包装场景需逐一验证（GlobalCommandName 通常稳定，风险低但非零）。

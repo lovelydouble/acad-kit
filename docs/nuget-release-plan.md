@@ -1,4 +1,4 @@
-# AcadKit 三包发版落地清单
+# AcadKit 四包发版落地清单
 
 > 版本：v1.2 ｜ 2026-11-26
 > 范围：`E:\Code\AcadKit` 全仓库
@@ -11,7 +11,7 @@
 | 一 | 版本 / License / 前缀后备值 / Authors 等决策 | ✅ `Version 1.0.0`、MIT、`luckychen`、前缀 `ACADKIT` |
 | 二 | 仓库重组：`src` 4 项目 + `samples` 3 项目 + `tests` 2 类验证 + `docs` + `build` | ✅ 已按目标布局落地（Primitives 已拆分） |
 | 三 | csproj SDK 化（net48）、AcadKit 元包、统一 `Directory.Build.props` | ✅ 已实现 |
-| 四 | 命名空间从旧 `TSY.XX.CADPlugs.Infrastructure.*` 迁移到 `AcadKit.*` | ✅ `src` 已无旧命名空间；示例业务命名空间保留 `XX.CADPlugs.*` |
+| 四 | 命名空间统一为 `AcadKit.*` | ✅ 框架 `src` 使用 `AcadKit.*`；示例业务命名空间为 `XX.CADPlugs.*` |
 | 五 | 发版前必修项 | ✅ 增量 Init、引用 `Private=false`、Newtonsoft.Json 13.0.3、Debug/Release 编译 0 错误；✅ AutoCAD 2022 实机回归（多插件键隔离 + 命令深度）已通过 |
 | 六 | samples 工程化 | ✅ 三工程纳入 `AcadKit.sln`，`AutoMapper 10.1.1` 已记录，外部业务依赖已清空 |
 | 七 | `dotnet pack` / 本地安装验证 / `nuget push` | ✅ `dotnet pack` 已产出 4 个 nupkg；⬜ 本地安装验证与 `nuget push` 尚未执行 |
@@ -21,15 +21,15 @@
 
 ```
 E:\Code\AcadKit\
-├── AcadKit.sln                       6 个项目：src ×3 + samples ×3
+├── AcadKit.sln                       7 个项目：src ×4 + samples ×3
 ├── Directory.Build.props             Version=1.0.0 / Authors=luckychen / MIT / PackageReadmeFile
 ├── README.md                         NuGet 页面首页（安装 + 快速上手 + 前缀配置）
 ├── LICENSE                           MIT
-├── build\pack.ps1                    一键打三包到 artifacts\
+├── build\pack.ps1                    一键打四包到 artifacts\
 ├── build\rename_namespaces.py        历史一次性迁移脚本（硬编码旧路径，勿再执行）
 ├── src\
-│   ├── AcadKit.Primitives\          4 个 .cs；引用 Newtonsoft.Json 13.0.3（共享原语）
-│   ├── AcadKit.Core\                 41 个 .cs；经 Primitives 引用 Newtonsoft.Json
+│   ├── AcadKit.Primitives\          5 个 .cs；引用 Newtonsoft.Json 13.0.3（共享原语）
+│   ├── AcadKit.Core\                 42 个 .cs；经 Primitives 引用 Newtonsoft.Json
 │   ├── AcadKit.CadTools\             10 个 .cs（8 领域分部 + CadTools.cs + CadTransaction.cs）
 │   └── AcadKit\                      无源码，IncludeBuildOutput=false 的全量元包（Primitives + Core + CadTools）
 ├── samples\
@@ -53,7 +53,7 @@ AcadKit（元包，无 DLL）
 - 四个 `src` 工程均 `net48`、`GenerateDocumentationFile=true`、`LangVersion=latest`、`Deterministic=true`，`NoWarn` 追加 1591。
 - `Directory.Build.props`：`AcadInstallDir` 优先取环境变量 `ACAD_INSTALL_DIR`，否则 `thirdparty\AutoCAD`；AutoCAD `ac*.dll` 引用一律 `Private=false`，不进包。
 - Core 引用 `accoremgd` / `acdbmgd` / `Acmgd`（`acmgd.dll`）/ `Microsoft.CSharp` / `System.Windows.Forms`；CadTools 另加 `acdbmgdbrep`。因此 **Core 不支持 accoreconsole**（`BusinessScope` 使用 `Application.DocumentManager` / `GetAcadDocument()`）。
-- 示例工程均 `IsPackable=false`；命名空间是 `XX.CADPlugs.*`，不是 `Crfsdi.Cabling.*`；`AcadKit.Samples.UI` 工程不存在，启动相关代码在 `AcadKit.Samples.Modules`。
+- 示例工程均 `IsPackable=false`；命名空间为 `XX.CADPlugs.*`，启动相关代码在 `AcadKit.Samples.Modules`。
 - 缓存键前缀：`InfrastructureConfiguration.CustomCacheKeyPrefix` 默认空 → `CacheKeyHelper` 使用 `ACADKIT`。旧数据回退：`CadTools.XRecord` 读取支持"裸键 + `LegacyCacheKeyPrefix` 旧前缀"，**仅此路径**；`NodCache` / `EntityCache` / `RuntimeCache` 不回退。插件应始终在 `Init` 前设置自己的前缀。
 
 ## 4. 本地验证记录
@@ -93,5 +93,5 @@ AcadKit（元包，无 DLL）
 
 ## 7. 变更记录
 
-- **2026-11-26（v1.2）**：修正发版清单中的旧路径、旧工程名（`Samples.UI` → `Samples.Modules`）、空 Profiles 目录、外部业务依赖等过时描述；补充当前编译验证结果与"实机回归未完成"的边界；与文档/图表一致性复核同步。
-- **2026-09-24（v1.1）**：仓库重组、命名空间迁移、三包工程化、Init 增量注册、键前缀隔离补全。
+- **2026-11-26（v1.2）**：修正发版清单中的过时路径、工程名与依赖描述；补充当前编译验证结果与"实机回归未完成"的边界；与文档/图表一致性复核同步。
+- **2026-09-24（v1.1）**：仓库重组、命名空间统一、包工程化、Init 增量注册、键前缀隔离补全。

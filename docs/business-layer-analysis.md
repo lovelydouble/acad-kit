@@ -1,10 +1,8 @@
 # 业务层代码综合分析（samples / Model · Service · Modules）
 
-> 本文分析 `E:\Code\AcadKit\samples` 下的三个示例工程（**12 个手写 .cs / 2,357 行**，2026-11-26 实测），
-> 以及它们与框架（`src/` 下 **55 个 .cs / 17,916 行**）的整合关系。
+> 本文分析 `E:\Code\AcadKit\samples` 下的三个示例工程（**12 个手写 .cs / 2,343 行**，2026-12-01 实测），
+> 以及它们与框架（`src/` 下 **57 个 .cs / 18,584 行**）的整合关系。
 > 框架本体详见 [`index.html`](./index.html) / [`README.md`](./README.md)；架构图见 [`fig24`](./diagrams/fig24-business-layer-arch.svg) / [`fig25`](./diagrams/fig25-rtcs-dataflow.svg)。
-
-> 历史背景：这些代码早期位于 `E:\Code\CADPlugs.Infrastructure` 的 Model / Service / UI 目录（旧文档称 13 文件 / 2,675 行、9 个 Profile、RuntimeCacheService 1,349 行）。现已迁移、精简并纳入 `AcadKit.sln`；本文只描述**当前仓库状态**。
 
 ---
 
@@ -30,8 +28,7 @@ E:\Code\AcadKit\
 
 三个示例工程均为 `net48`、`IsPackable=false`，通过 `ProjectReference` 引用 `src`；
 依赖 `AutoMapper 10.1.1`（仅 Model 工程）、AutoCAD `accoremgd/acdbmgd/acmgd/AdWindows`（`Private=false`）。
-命名空间为 `XX.CADPlugs.*`（示例业务域），**不是**旧文档中的 `Crfsdi.Cabling.*`；
-代码里已无 `BaseTool`、`EasyElasticLogger`、Interceptor、宿主 UI 工程等外部业务类型依赖。
+命名空间为 `XX.CADPlugs.*`（示例业务域），框架本体统一使用 `AcadKit.*`。
 
 ## 2. L7 内部的分层定位
 
@@ -89,8 +86,6 @@ L7 业务插件
 - `AutoMapperProfile` 只有 2 条映射：`DemoModel ↔ DemoDto`（`BlockRef` ⇄ `BlockRefHandle`，null → 0）。
 - `CreateMaps` 另外注册 6 条：`Entity → long`（事务内取 `Handle.Value`）以及 `long → BlockReference/Polyline/Line/DBText/MText`。
 - Handle 解析通过 `CadTools.ToObjectId` + `GetObject(ForRead)`，**必须在事务内**完成；示例中 `ConvertInTransaction` / `StartOpenCloseTransaction` 保证了这一点。
-- 旧文档提到的 9 个业务 Profile、`ConvertLinesToPoints` 几何坐标序列化、`GrooveProfile` 重复映射覆盖、`source==4229` 调试残留，均已不存在。
-
 ## 5. Demo 事件模块与命令
 
 | | `DemoEvent : ModuleEventBase`（约定式） | `SimpleDemoEvent : SimpleModuleEventBase`（声明式） |

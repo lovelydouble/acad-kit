@@ -14,7 +14,7 @@
 
 ## 依赖与启动
 
-- 示例只引用本仓库的 `AcadKit.Core`、`AcadKit.CadTools` 项目以及 AutoCAD `accoremgd/acdbmgd/acmgd/AdWindows`（均 `Private=false`）和 AutoMapper 10.1.1；**不再依赖** `BaseTool`、`EasyElasticLogger`、Interceptor 或宿主 UI 工程。
+- 示例只引用本仓库的 `AcadKit.Core`、`AcadKit.CadTools` 项目以及 AutoCAD `accoremgd/acdbmgd/acmgd/AdWindows`（均 `Private=false`）和 AutoMapper 10.1.1。
 - 启动顺序见 `AcadKit.Samples.Modules/InfrastructureInitializer.cs`：先设置 `EnableDiagnosticLogging`、`CustomCacheKeyPrefix`，再用 `typeof(DemoDto).Assembly` / `typeof(InfrastructureInitializer).Assembly` 传入 `InfrastructureBootstrapper.Init(assemblies)`；不要把程序集名写成字符串（改名后会 `FileNotFoundException`）。
 - 发布用的四个 NuGet 包（`AcadKit` / `AcadKit.Core` / `AcadKit.CadTools` / `AcadKit.Primitives`）位于 `src/`，包本身不依赖 samples；反过来 samples 通过 `ProjectReference` 引用 `src`。
 

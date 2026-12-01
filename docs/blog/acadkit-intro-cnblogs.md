@@ -14,7 +14,7 @@
 
 这三个问题彼此纠缠，几乎每个有点规模的插件都要各自造一遍轮子。AcadKit 就是把这三套轮子收敛成的一个统一基础设施框架——可以粗略理解为 **"AutoCAD 插件界的 ASP.NET Core"**：事件总线 + 中间件管线 + 多级缓存 + 生命周期管理 + 约定式装配。
 
-框架已在实际生产项目（电缆敷设设计插件）中打磨验证，当前 `src/` 下 55 个源文件 / 17,916 行，按三包结构组织（源码见仓库；NuGet 发布尚未执行，详见发版清单）：
+框架已在实际生产项目（电缆敷设设计插件）中打磨验证，当前 `src/` 下 57 个源文件 / 18,584 行，按四个 NuGet 包组织（源码见仓库；发版进度详见发版清单）：
 
 | NuGet 包            | 内容                                  | 适用场景       |
 | ------------------ | ----------------------------------- | ---------- |
@@ -178,6 +178,9 @@ public class Startup : IExtensionApplication
 **3. 声明数据模型**（DTO 打特性，自动纳入缓存失效管理）：
 
 ```csharp
+using System;
+using AcadKit.Attributes;
+
 [Serializable, AutoRegisterDataModel]
 public class CableDto
 {
@@ -192,6 +195,7 @@ public class CableDto
 [AutoRegisterModule]
 public class CableModule : ModuleEventBase
 {
+    public override string Name => "电缆模块";   // 抽象成员，必须实现
     public override int Order => 10;
 
     protected override void OnObjectModified(Database db, ObjectModifiedArgs args)
@@ -233,7 +237,7 @@ AcadKit 的设计哲学可以归纳为三句话：
 2. **限制如实写进文档**——COM 撤销标记的 REDO 缺陷、多插件前缀约定，每个坑都标明边界并给出绕行方案，而不是假装不存在；
 3. **业务代码应该只剩业务**——事件治理、文档隔离、撤销一致这些"基础设施焦虑"，应该像 ASP.NET Core 的 Kestrel 一样，装好就在，不用就想不起来它。
 
-如果你也在做 AutoCAD 二次开发，欢迎试用、提 Issue。框架采用 MIT 协议；当前以源码形式提供，NuGet 包发布尚在准备中（发版进度见 `docs/nuget-release-plan.md`）。
+如果你也在做 AutoCAD 二次开发，欢迎试用、提 Issue。框架采用 MIT 协议；四个 NuGet 包已打包产出，正式推送发布尚在进行中（发版进度见 `docs/nuget-release-plan.md`）。
 
 ---
 

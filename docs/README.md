@@ -5,7 +5,7 @@
 > 完整图文版请打开同目录下的 [`index.html`](./index.html)（自包含，双击即可在浏览器打开）。
 > 所有图表的独立 SVG 位于 [`diagrams/`](./diagrams/)，可直接用于 PPT / Wiki / 设计文档。
 >
-> **业务层分析**：当前仓库已从 `E:\Code\CADPlugs.Infrastructure` 迁移至 `E:\Code\AcadKit`，samples 下含 Model / Service / Modules 三个业务示例项目，见 [`business-layer-analysis.md`](./business-layer-analysis.md)（含 fig24 / fig25）。
+> **业务层分析**：samples 下含 Model / Service / Modules 三个业务示例项目，见 [`business-layer-analysis.md`](./business-layer-analysis.md)（含 fig24 / fig25）。
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## 2. 技术形态与部署
 
-- **目标框架**：.NET Framework 4.8（SDK 风格 csproj），面向 AutoCAD 2021–2024
+- **目标框架**：.NET Framework 4.8（SDK 风格 csproj），面向 AutoCAD 2021–2024（本机实机验证版本为 2022）
 - **类型**：class library（DLL，由 AutoCAD 的 NETLOAD 由插件工程引用）
 - **CAD 专用引用**：Core 引用 `accoremgd` / `acdbmgd` / `acmgd`（csproj 中元素名为 `Acmgd`）；CadTools 再追加 `acdbmgdbrep`（B-Rep）。全部 `Private=false`，不随包分发；仓库中不存在 `AcMPolygonMGD` 引用
 - **第三方依赖**：`Newtonsoft.Json 13.0.3`（由 AcadKit.Primitives 统一引用，Core / CadTools 经 Primitives 带入；示例另用 AutoMapper 10.1.1，不进包）
@@ -37,26 +37,25 @@
 ```
 E:\Code\AcadKit\
 ├── src\
-│   ├── AcadKit.Primitives\ 4 个 .cs（共享原语：缓存键 / 序列化 / 配置）
-│   ├── AcadKit.Core\       41 个 .cs（框架运行时）
+│   ├── AcadKit.Primitives\ 5 个 .cs（共享原语：缓存键 / 序列化 / 配置）
+│   ├── AcadKit.Core\       42 个 .cs（框架运行时）
 │   │   ├── Attributes\     2 个    模块 / 数据模型注册特性
 │   │   ├── Bootstrapper\   1 个    InfrastructureBootstrapper
-│   │   ├── Core\          20 个    Caching 8 / Context 6 / Registry 2 / Serialization 0
-│   │   │                           / Session 2 / Diagnostics 1
+│   │   ├── Core\          19 个    Caching 8 / Context 6 / Registry 2 / Session 2 / Diagnostics 1
 │   │   ├── Events\         4 个    事件总线 + 类型 / 参数 / 订阅描述
 │   │   ├── Middlewares\    4 个    操作域 / 性能 / 缓存失效 / 审计（后两者默认关）
-│   │   └── Pipeline\      10 个    管道核心 7 + Matchers 3（另有根级 ModuleMatcherBuilder.cs）
+│   │   └── Pipeline\      10 个    管道核心 7 + Matchers 3（另有根级 ModuleMatcherBuilder.cs / TypeForwarding.cs）
 │   ├── AcadKit.CadTools\   10 个 .cs（8 个领域分部 + CadTools.cs + CadTransaction.cs）
 │   └── AcadKit\            无源码，仅作全量元包（Primitives + Core + CadTools 依赖）
 └── samples\                12 个 .cs（Model / Service / Modules，IsPackable=false）
 ```
 
-| 指标 | 数值（2026-11-26 实测，不含 bin/obj） |
+| 指标 | 数值（2026-12-01 实测，不含 bin/obj） |
 | --- | --- |
-| 框架源文件 | **55** 个（`src/`，不含 samples；其中 Primitives 4 + Core 41 + CadTools 10） |
-| 框架代码行 | **17,916** 行 |
-| 示例源文件 | **12** 个 / **2,357** 行 |
-| CAD 工具箱 | **9,501** 行（占框架 53%） |
+| 框架源文件 | **57** 个（`src/`，不含 samples；其中 Primitives 5 + Core 42 + CadTools 10） |
+| 框架代码行 | **18,584** 行 |
+| 示例源文件 | **12** 个 / **2,343** 行 |
+| CAD 工具箱 | **9,529** 行（占框架 51%） |
 | 工具层公开静态声明 | **约 340** 处 / **247** 个方法名（含重载） |
 | 单测工程 | **0** 个（全库无测试项目与 CI 配置） |
 
@@ -64,18 +63,18 @@ E:\Code\AcadKit\
 
 | 行数 | 文件 | 职责摘要 |
 | ---: | --- | --- |
-| 2354 | `src/AcadKit.CadTools/CadTools.Block.cs` | 块表记录 / 块参照 / 属性 / 动态块 / 炸块 |
-| 1640 | `src/AcadKit.CadTools/CadTools.Entity.cs` | 实体增删改查 / 变换 / 几何范围 |
-| 1242 | `src/AcadKit.CadTools/CadTools.Layer.cs` | 图层 / 线型 / 按图层筛选与清理 |
+| 2364 | `src/AcadKit.CadTools/CadTools.Block.cs` | 块表记录 / 块参照 / 属性 / 动态块 / 炸块 |
+| 1654 | `src/AcadKit.CadTools/CadTools.Entity.cs` | 实体增删改查 / 变换 / 几何范围 |
+| 1243 | `src/AcadKit.CadTools/CadTools.Layer.cs` | 图层 / 线型 / 按图层筛选与清理 |
 | 1189 | `src/AcadKit.CadTools/CadTools.Geometry.cs` | 纯几何计算（UCS/WCS、包含、相交） |
 | 901 | `src/AcadKit.CadTools/CadTools.XRecord.cs` | 扩展数据读写（含 `addPrefix` 兼容层） |
-| 854 | `src/AcadKit.Core/Core/Caching/CacheManager.cs` | 多 Key 多文档缓存 + LRU + 刷写 |
-| 806 | `src/AcadKit.Core/Events/EventHub.cs` | 事件接入 + 命令边界合并缓冲 |
-| 726 | `src/AcadKit.CadTools/CadTools.Interaction.cs` | 选择集 / 交互提示 / 缩放定位 |
+| 862 | `src/AcadKit.Core/Events/EventHub.cs` | 事件接入 + 命令边界合并缓冲 |
+| 856 | `src/AcadKit.Core/Core/Caching/CacheManager.cs` | 多 Key 多文档缓存 + LRU + 刷写 |
+| 729 | `src/AcadKit.CadTools/CadTools.Interaction.cs` | 选择集 / 交互提示 / 缩放定位 |
 | 721 | `src/AcadKit.CadTools/CadTools.Utility.cs` | 句柄转换 / 有效性校验 / 组 |
 | 550 | `src/AcadKit.CadTools/CadTools.Text.cs` | 文字样式 / 标注 / 堆叠 |
 
-> 框架内核约 8,400 行，工具箱约 9,500 行——两者体量相当但性质不同：前者高内聚、强约束；后者扁平、便利优先。工具层约 247 个方法名（约 340 个重载声明）共享 `CadTools` 一个类型，是"业务开发者少写 using"优化的结果，也是后续最可能需要拆分的地方。历史文档中的 `CAD/CadTools.Draw.cs` 已不存在，绘图/标注分散在 `Entity.cs` 与 `Text.cs`。
+> 框架内核约 9,000 行，工具箱约 9,500 行——两者体量相当但性质不同：前者高内聚、强约束；后者扁平、便利优先。工具层约 247 个方法名（约 340 个重载声明）共享 `CadTools` 一个类型，是"业务开发者少写 using"优化的结果，也是后续最可能需要拆分的地方。绘图/标注分散在 `Entity.cs` 与 `Text.cs`。
 
 ## 4. 总体架构（七层同步事件驱动）
 
@@ -108,7 +107,7 @@ E:\Code\AcadKit\
 
 ### 5.1 事件与管道
 
-- **`EventHub`（单例，可 Reset）**：唯一订阅 AutoCAD 宿主事件，源头过滤 → `HasInterest` 预检 → `ObjectModified` 命令边界合并 → 主线程立即直投。`ConditionalWeakTable` 仅用于 Document/Database 辅助映射；订阅去重后每个事件类型只投递一次。10 个事件值 + `CadEventArgs` 基类 + `SubscriptionConfig`（`Priority` 已废弃）
+- **`EventHub`（单例，可 Reset）**：唯一订阅 AutoCAD 宿主事件，源头过滤 → `HasInterest` 预检 → `ObjectModified` 命令边界合并 → 主线程立即直投。`ConditionalWeakTable` 仅用于 Document/Database 辅助映射；订阅去重后每个事件类型只投递一次。12 个事件值（含 `CommandCancelled` / `CommandFailed`）+ `CadEventArgs` 基类 + `SubscriptionConfig`（`Priority` 已废弃）
 - **`EventPipeline`（单例）**：`UseMiddleware` / `RegisterModule`，预计分发复杂度 O(1) 查表；`CanOptimizeObjectEvents`（高级项等）
 - **`ModuleEventBase` → `SimpleModuleEventBase`**：Matcher（声明过滤）+ Handle（分派入口）+ Order（优先级）+ `SubscribedEvents`（及其自动识别）+ `IModuleMatcher`（Always / And / Or / 自定义）
 - 关键设计：**宿主事件模型 → 框架事件 → 业务模块** 之间唯一约定是 `CadEventType` 与 `CadEventArgs`，业务永远不直接接触 `acmgd` 事件
@@ -207,7 +206,7 @@ E:\Code\AcadKit\
 | 1 | `CadTools` 单类型约 340 处静态声明（247 个方法名），命名空间与可测性双差 | 按领域拆为独立静态类或引入接口层 |
 | 2 | 强依赖单例 + 静态服务定位，单元测试需宿主环境 | 抽取 `ICadEnvironment` 抽象，测试注入假实现 |
 | 3 | 写操作默认不进撤销/抑制体系，易漏调 Scope API | 在 `CadTools` 写路径内强制要求 Scope 上下文，否则抛异常 |
-| 4 | `EventHub` 806 行职责偏重（接入+合并+分发） | 拆出 `ObjectModifiedCoalescer` 与事件分发器 |
+| 4 | `EventHub` 862 行职责偏重（接入+合并+分发） | 拆出 `ObjectModifiedCoalescer` 与事件分发器 |
 | 5 | 无 CI / 无单测工程 | 为 Pipeline 匹配与 Cache 世代逻辑补齐单测与 CI |
 
 ## 11. 图表清单（diagrams/）
@@ -266,7 +265,7 @@ E:\Code\AcadKit\
 
 | 项目 | 修正 |
 | --- | --- |
-| 体量数据 | 按当前 `src/` 重算：55 文件 / 17,916 行；工具箱 9,501 行；示例 12 文件 / 2,357 行。移除已不存在的 `CAD/CadTools.Draw.cs` 与 1000+ 方法表述 |
+| 体量数据 | 按当前 `src/` 重算：57 文件 / 18,584 行；工具箱 9,529 行；示例 12 文件 / 2,343 行 |
 | API 名称 | `CadTransaction` 读方法为 `Read<T>`（非 `RunReadOnly`）；`SubscriptionConfig.Priority` 与双参 `Subscribe` 已废弃且不参与调度 |
 | 行为描述 | 澄清 `EntityCache` 不走 `CacheManager`、`NonCommandScope` 不依赖 `Application.Idle`、`MultipleStepsScope` 用命令队列而非嵌套 UndoMark；撤销三步的精确语义 |
 | 目录结构 | 结构树改为实际 `src/`（Core / CadTools / 元包）+ `samples/` 布局，文件数按目录实测 |
