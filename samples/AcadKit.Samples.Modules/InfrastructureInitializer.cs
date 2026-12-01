@@ -18,8 +18,7 @@ namespace XX.CADPlugs
             InfrastructureConfiguration.CustomCacheKeyPrefix = "XX_CADPlugs";
 
             // 用类型引用取程序集，而不是按字符串 Assembly.Load：
-            // 程序集名已在 csproj 中改为 AcadKit.Samples.*，旧字符串会在运行时抛 FileNotFoundException；
-            // 类型引用由编译器校验，重命名程序集时会直接编译失败，不会静默漏注册。
+            // 类型引用由编译器校验，程序集重命名时会直接编译失败，不会静默漏注册。
             var assemblies = new Assembly[]
             {
                 // 1. Model 层：包含 [AutoRegisterDataModel] 标记的 DTO

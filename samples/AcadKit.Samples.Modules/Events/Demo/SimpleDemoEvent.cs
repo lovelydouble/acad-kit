@@ -53,7 +53,7 @@ namespace XX.CADPlugs.Modules.Events.Demo
         protected override IReadOnlyCollection<Type> TargetEntitiesOnObjectErased => _eraseTargets;
         // 追加（PASTECLIP）：只采 BlockReference
         protected override IReadOnlyCollection<Type> TargetEntitiesOnObjectAppended => _appendTargets;
-        // 修改（MOVE/GRIP_STRETCH） / 打开修改前：不覆写 → 空 → 自动不订阅（Phase 5：该事件不会被路由到本模块，甚至整条管道跳过）
+        // 修改（MOVE/GRIP_STRETCH） / 打开修改前：不覆写 → 空 → 自动不订阅（该事件不会路由到本模块，整条管道可跳过）
 
         // ============================================================
         // 3. 命令开始事件（ERASE / PASTECLIP）：会话已启动，此处预热数据（禁止写库）

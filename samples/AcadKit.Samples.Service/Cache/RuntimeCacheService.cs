@@ -245,7 +245,7 @@ namespace XX.CADPlugs.Service.Cache
             try
             {
                 // ★ 统一在事务内执行转换：自定义委托内部同样可能通过 Handle 解析实体
-                // （示例 SaveDemo 传入的委托即调用 MapTo，依赖活动事务），此前只有默认路径被包裹。
+                // （示例 SaveDemo 传入的委托即调用 MapTo，依赖活动事务）。
                 model = ConvertInTransaction(db, () =>
                     convertDtoToModel != null ? convertDtoToModel(dto, db) : dto.MapTo<TDto, TModel>());
             }
@@ -571,11 +571,8 @@ namespace XX.CADPlugs.Service.Cache
             try { RuntimeCache<List<TModel>>.Cleanup(db, key); }
             catch (Exception ex) { Debug.WriteLine($"[RuntimeCacheService] RuntimeCache 列表清理失败: {ex.Message}"); }
 
-            // ★ 修正历史遗留问题：业务数据以 List<TDto> 存储（SaveList 写入），
-            //   清空必须使用同一类型 List<TDto>，写入空列表并同步落盘。
-            //   原实现用 default(TDto)（单元素类型）操作的是 CacheManager<TDto> 的另一实例，
-            //   无法真正清空 CacheManager<List<TDto>> 的数据。
-            //   注：空列表而非 null，与"无数据返回空列表"的读取约定一致。
+            // ★ 业务数据以 List<TDto> 存储（SaveList 写入），清空必须使用同一类型 List<TDto>，
+            //   写入空列表并同步落盘；空列表而非 null，与"无数据返回空列表"的读取约定一致。
             try { NodCache.UpdateData(db, new List<TDto>(), key); }
             catch (Exception ex) { Debug.WriteLine($"[RuntimeCacheService] NodCache 清空失败: {ex.Message}"); }
 
@@ -892,8 +889,8 @@ namespace XX.CADPlugs.Service.Cache
             }
 
             // 2. 从 EntityCache 加载 DTO
-            // ★ 直接用 ObjectId 重载：它内部开事务取实体，避免 GetEntitySafe 返回
-            //   已随 OpenCloseTransaction Dispose 的悬空 Entity。
+            // ★ 直接用 ObjectId 重载：框架内部用 OpenCloseTransaction 打开并在读取后释放实体，
+            //   调用方不会持有已随事务 Dispose 的悬空 Entity。
             TDto dto;
             try
             {
@@ -1158,7 +1155,7 @@ namespace XX.CADPlugs.Service.Cache
             }
             catch { }
 
-            // ★ 直接用 ObjectId 重载，避免 GetEntitySafe 返回的悬空 Entity
+            // ★ 直接用 ObjectId 重载，由框架管理事务与实体生命周期，避免悬空 Entity
             try
             {
                 return EntityCache.HasData(id, key);

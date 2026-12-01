@@ -14,9 +14,8 @@ namespace XX.CADPlugs.Model
     {
         /// <summary>
         /// 全局唯一映射配置。
-        /// <para>映射由 <see cref="AutoMapperProfile"/> 定义；此前每次调用都新建 MapperConfiguration 并在
-        /// Profile 之后再次 CreateMap&lt;TSource,TDestination&gt;，与 Profile 中已注册的 DemoModel↔DemoDto
-        /// 冲突，抛 DuplicateTypeMapConfigurationException。改为静态单例且移除重复注册。</para>
+        /// <para>映射由 <see cref="AutoMapperProfile"/> 定义，通用实体转换由 <see cref="CreateMaps"/> 注册；
+        /// 配置以静态单例创建一次，避免重复注册同一类型映射。</para>
         /// </summary>
         private static readonly MapperConfiguration _config = new MapperConfiguration(cfg =>
         {
