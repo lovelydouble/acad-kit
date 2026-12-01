@@ -18,6 +18,9 @@ thirdparty/
 tests/LiveVerification/out/
 tests/LiveVerification/*.log
 
+# Local publishing drafts (kept locally, not versioned)
+docs/blog/
+
 # OS
 Thumbs.db
 Desktop.ini
