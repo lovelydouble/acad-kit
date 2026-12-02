@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using AcadKit.Bootstrapper;
+using AcadKit.Primitives;
 using XX.CADPlugs.Model.Dtos;
 
 namespace XX.CADPlugs

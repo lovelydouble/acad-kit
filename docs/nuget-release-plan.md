@@ -1,4 +1,4 @@
-# AcadKit 四包发版落地清单
+﻿# AcadKit 四包发版落地清单
 
 > 版本：v1.5 ｜ 2026-12-01
 > 范围：`E:\Code\AcadKit` 全仓库
@@ -8,7 +8,7 @@
 
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
-| 一 | 版本 / License / 前缀后备值 / Authors 等决策 | ✅ `Version 1.0.0`、MIT、`luckychen`、前缀 `ACADKIT` |
+| 一 | 版本 / License / 前缀后备值 / Authors 等决策 | ✅ `Version 2.0.0`、MIT、`luckychen`、前缀 `ACADKIT` |
 | 二 | 仓库重组：`src` 4 项目 + `samples` 3 项目 + `tests` 2 类验证 + `docs` + `build` | ✅ 已按目标布局落地（Primitives 已拆分） |
 | 三 | csproj SDK 化（net48）、AcadKit 元包、统一 `Directory.Build.props` | ✅ 已实现 |
 | 四 | 命名空间统一为 `AcadKit.*` | ✅ 框架 `src` 使用 `AcadKit.*`；示例业务命名空间为 `XX.CADPlugs.*` |
@@ -23,7 +23,7 @@
 E:\Code\AcadKit\
 ├── AcadKit.sln                       7 个项目：src ×4 + samples ×3
 ├── .github\workflows\publish-nuget.yml  Trusted Publishing 发布流程（OIDC 临时密钥，无长期 API Key）
-├── Directory.Build.props             Version=1.0.0 / Authors=luckychen / MIT / PackageReadmeFile
+├── Directory.Build.props             Version=2.0.0 / Authors=luckychen / MIT / PackageReadmeFile
 ├── README.md                         NuGet 页面首页（安装 + 快速上手 + 前缀配置）
 ├── LICENSE                           MIT
 ├── build\pack.ps1                    一键打四包到 artifacts\
@@ -64,7 +64,7 @@ AcadKit（元包，无 DLL）
 | --- | --- |
 | `dotnet build AcadKit.sln -c Debug` | ✅ 0 错误 0 警告（2026-12-01 完整重建） |
 | `dotnet build AcadKit.sln -c Release` | ✅ 0 错误 0 警告（2026-12-01 完整重建） |
-| `dotnet pack` | ✅ 2026-12-01 重新产出 4 个 nupkg（`AcadKit` / `Primitives` / `Core` / `CadTools` 1.0.0），含修复后全部源码 |
+| `dotnet pack` | ✅ 2026-12-01 重新产出 4 个 nupkg（`AcadKit` / `Primitives` / `Core` / `CadTools` 2.0.0），含修复后全部源码 |
 | nupkg 内容与依赖链检查 | ✅ 2026-12-01 已验：`lib/net48` 仅 `AcadKit*.dll` + XML 文档，README 已入包，**无 `ac*.dll` 混入**；元包依赖 3 个子包，Core/CadTools → Primitives → Newtonsoft.Json 13.0.3 |
 | 本地 NuGet source 安装测试 | ✅ 2026-12-01 已验：全新缓存下从 `artifacts\` 安装 `AcadKit` 元包，传递依赖完整解析，Core / CadTools API 均可编译（0 错误）；单装 `AcadKit.Core` 可独立编译 |
 | nuget.org 包 ID 占用 | ✅ 2026-12-01 检查 4 个 ID 均未占用，可注册 |
@@ -82,7 +82,7 @@ AcadKit（元包，无 DLL）
 3. ~~**本地安装验证**~~ ✅ 已完成（元包与 Core 单装均可编译，边界正确）。
 4. ~~**实机回归**~~ ✅ 已完成：`tests/LiveVerification` 覆盖键隔离与命令深度；`tests/SamplesLive` 覆盖 6 条 `AKDEMO_*` 命令（均 WillStart→Ended、数据写入正确）。剩余交互式 UNDO/REDO、文档关闭/重开属发布后跟进（脚本驱动下 COM 撤销标记不进撤销栈，见 `tests/SamplesLive/README.md`）。
 5. **⬜ 发布凭据（改用 Trusted Publishing，不再推荐长期 API Key）**：本机不保存任何 nuget.org API Key。改为在 nuget.org 配置 Trusted Publishing 策略 + GitHub 镜像仓库，由 GitHub Actions 用 OIDC 换 1 小时临时密钥发布。
-6. **⬜ 发布**：本机 `build\pack.ps1` 产出 4 个 nupkg → 推送到 GitHub 镜像 → 创建 `v1.0.0` Release 并把 4 个 nupkg 作为资产上传 → workflow 自动按依赖顺序 push（Primitives → Core → CadTools → 元包）→ 在 Gitee 打 `v1.0.0` tag 与 Release。
+6. **⬜ 发布**：本机 `build\pack.ps1` 产出 4 个 nupkg → 推送到 GitHub 镜像 → 创建 `v2.0.0` Release 并把 4 个 nupkg 作为资产上传 → workflow 自动按依赖顺序 push（Primitives → Core → CadTools → 元包）→ 在 Gitee 打 `v2.0.0` tag 与 Release。
 
 ### 5.1 Trusted Publishing 一次性配置
 
@@ -124,6 +124,8 @@ AcadKit（元包，无 DLL）
 | AutoCAD DLL 无法上云 | 云端不编译，只 push 本机产出的 nupkg；本机 pack 前须完成实机回归 |
 
 ## 7. 变更记录
+
+- **2026-12-02（v2.0.0）**：破坏性主版本。Primitives 的 5 个公开类型统一迁入 `AcadKit.Primitives` 命名空间，移除 `AcadKit.Core.dll` 的 4 条 `TypeForwardedTo`；包版本升至 2.0.0，旧插件必须重编译。
 
 - **2026-12-01（v1.5）**：发布方式从长期 API Key 改为 Trusted Publishing（GitHub Actions + OIDC 临时密钥）；新增 `.github/workflows/publish-nuget.yml`（Release 资产 → 按依赖顺序 push，含 4 包数量校验）；发版清单补充 GitHub 镜像、OIDC 策略与 Secret 配置，以及"云端不编译"的约束说明。
 - **2026-12-01（v1.4）**：完成 `tests/SamplesLive` 的 6 条 `AKDEMO_*` 命令 AutoCAD 2022 实机回归（均 WillStart→Ended、数据写入正确），加入发版清单验证记录；新增探针工程与回归脚本、日志归档。

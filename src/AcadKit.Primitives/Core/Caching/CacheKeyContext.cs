@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
-using AcadKit.Bootstrapper;
+using AcadKit.Primitives;
 
-namespace AcadKit.Core
+namespace AcadKit.Primitives
 {
     /// <summary>
     /// 缓存键前缀上下文：按"插件程序集"隔离键前缀，替代进程级单一 static 配置。

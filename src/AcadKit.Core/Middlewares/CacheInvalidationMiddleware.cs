@@ -7,7 +7,6 @@ using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Security;
 using System.Threading;
-using AcadKit.Bootstrapper;
 using AcadKit.Core;
 using AcadKit.Events;
 using AcadKit.Pipeline;

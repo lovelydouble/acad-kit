@@ -1,4 +1,4 @@
-# AcadKit
+﻿# AcadKit
 
 面向 AutoCAD .NET 插件开发的事件驱动基础设施框架，解决插件开发的三大核心难题：
 
@@ -37,6 +37,7 @@ Install-Package AcadKit.CadTools
 ```csharp
 using Autodesk.AutoCAD.Runtime;
 using AcadKit.Bootstrapper;
+using AcadKit.Primitives;
 
 public class Startup : IExtensionApplication
 {
@@ -157,6 +158,20 @@ public void SaveWithUndo()
 - **AutoCAD 版本**：2021–2024（ac*.dll 需本机安装 AutoCAD，引用不随包分发）
 - 引用 AutoCAD 程序集时请保持 **Copy Local = False**
 - 第三方依赖：仅 Newtonsoft.Json（经 AcadKit.Primitives 带入，各包一致）
+
+## 2.0.0 破坏性变更
+
+2.0.0 是主版本，以下 5 个类型从旧命名空间迁到 `AcadKit.Primitives`，旧插件必须重新编译：
+
+| 旧全名 | 新全名 |
+| --- | --- |
+| `AcadKit.Bootstrapper.InfrastructureConfiguration` | `AcadKit.Primitives.InfrastructureConfiguration` |
+| `AcadKit.Core.CacheKeyHelper` | `AcadKit.Primitives.CacheKeyHelper` |
+| `AcadKit.Core.CacheKeyContext` | `AcadKit.Primitives.CacheKeyContext` |
+| `AcadKit.Core.IDataSerializer<T>` | `AcadKit.Primitives.IDataSerializer<T>` |
+| `AcadKit.Core.JsonSerializer<T>` | `AcadKit.Primitives.JsonSerializer<T>` |
+
+`AcadKit.Core.dll` 中原有的 4 条 `TypeForwardedTo` 已移除；1.x 插件若依赖旧程序集限定名，升级后会因类型全名变化而需要改造。业务逻辑代码通常只需把 `using AcadKit.Bootstrapper;` / `using AcadKit.Core;` 调整为 `using AcadKit.Primitives;`（若仍使用 `BusinessScope` / `NodCache` 等 Core 类型，则两个 `using` 都要保留）。
 
 ## 扩展数据键前缀隔离
 

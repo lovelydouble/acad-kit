@@ -1,11 +1,11 @@
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using AcadKit.Bootstrapper;
+using AcadKit.Primitives;
 
 namespace AcadKit.Core
 {

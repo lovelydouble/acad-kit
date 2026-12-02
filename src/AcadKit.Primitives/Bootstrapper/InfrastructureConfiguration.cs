@@ -1,4 +1,4 @@
-namespace AcadKit.Bootstrapper
+﻿namespace AcadKit.Primitives
 {
     /// <summary>
     /// 基础设施全局静态配置类。

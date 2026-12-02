@@ -1,4 +1,4 @@
-# 分支说明：master
+﻿# 分支说明：master
 
 > 本文件说明当前分支的定位与用途。仓库整体分支策略见文末。
 
@@ -10,6 +10,7 @@
 
 ## 当前状态
 
+- 2026-12-02：发布 2.0.0 破坏性主版本：Primitives 类型命名空间统一为 `AcadKit.Primitives`，移除类型转发
 - 2026-11-30：fast-forward 合并 `feature/primitives-split`（`82318d3`），完成 Primitives 拆分及配套缺陷修复
 - 拆分前的代码基线保存在 `backup/pre-primitives-split`（`e21f8f3`），只读存档
 - 4 个项目：`AcadKit`（元包）+ `AcadKit.Primitives` + `AcadKit.Core` + `AcadKit.CadTools`
@@ -17,7 +18,7 @@
 
 ## 合并内容摘要
 
-- `AcadKit.Primitives` 拆分、类型转发保持二进制兼容
+- `AcadKit.Primitives` 拆分；2.0 起移除类型转发，Primitives 类型改用 `AcadKit.Primitives` 命名空间
 - 修复 `EntityCache` 反序列化恒 null、多插件缓存键冲突、命令嵌套深度无条件清零
 - 多插件键自动隔离（程序集身份识别，无需手动 scope）
 - NuGet 元包依赖修正；4 个 nupkg 已产出但未 push

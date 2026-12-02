@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using AcadKit.Core;
+using AcadKit.Primitives;
 
 namespace XX.CADPlugs.Service.Cache
 {

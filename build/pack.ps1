@@ -1,5 +1,5 @@
-# 一键打包：产出 Primitives / Core / CadTools / AcadKit 四个 nupkg 到 artifacts\
-# 用法：powershell -File build\pack.ps1 [-Version 1.0.0]
+﻿# 一键打包：产出 Primitives / Core / CadTools / AcadKit 四个 nupkg 到 artifacts\
+# 用法：powershell -File build\pack.ps1 [-Version 2.0.0]
 param(
     [string]$Version = "",
     [string]$Configuration = "Release"

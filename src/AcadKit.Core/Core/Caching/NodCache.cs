@@ -1,5 +1,6 @@
 ﻿using Autodesk.AutoCAD.DatabaseServices;
 using System;
+using AcadKit.Primitives;
 
 namespace AcadKit.Core
 {

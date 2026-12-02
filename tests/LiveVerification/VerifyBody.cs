@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using AcadKit.Bootstrapper;
 using AcadKit.CadTools;
 using AcadKit.Core;
+using AcadKit.Primitives;
 using Autodesk.AutoCAD.ApplicationServices.Core;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;

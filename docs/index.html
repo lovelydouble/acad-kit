@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -217,7 +217,7 @@ hr{border:none; border-top:1px solid var(--border); margin:56px 0}
 <tbody>
 <tr><td>目标框架</td><td><code>net48</code>（.NET Framework 4.8，SDK 风格 csproj）</td></tr>
 <tr><td>输出类型</td><td><code>Library</code>（DLL，供 AutoCAD NETLOAD / 插件工程引用）</td></tr>
-<tr><td>程序集 / 根命名空间</td><td>四个程序集：<code>AcadKit.Primitives.dll</code>（共享原语）、<code>AcadKit.Core.dll</code>、<code>AcadKit.CadTools.dll</code>、<code>AcadKit.dll</code>（无源码的全量元包）；各 csproj 的 <code>RootNamespace</code> 均为 <code>AcadKit</code>，源码实际命名空间为 <code>AcadKit.Core</code> / <code>AcadKit.Events</code> / <code>AcadKit.CadTools</code> 等</td></tr>
+<tr><td>程序集 / 根命名空间</td><td>四个程序集：<code>AcadKit.Primitives.dll</code>（共享原语）、<code>AcadKit.Core.dll</code>、<code>AcadKit.CadTools.dll</code>、<code>AcadKit.dll</code>（无源码的全量元包）；各 csproj 的 <code>RootNamespace</code> 均为 <code>AcadKit</code>，源码实际命名空间为 <code>AcadKit.Primitives</code> / <code>AcadKit.Core</code> / <code>AcadKit.Events</code> / <code>AcadKit.CadTools</code> 等</td></tr>
 <tr><td>CAD 引用</td><td>Core：<code>accoremgd</code> / <code>acdbmgd</code> / <code>acmgd</code>（元素名 <code>Acmgd</code>）；CadTools 另加 <code>acdbmgdbrep</code>（B-Rep）。仓库中没有 <code>AcMPolygonMGD</code> 引用</td></tr>
 <tr><td>第三方依赖</td><td>仅 <code>Newtonsoft.Json 13.0.3</code>（用于 NOD / 扩展字典序列化）</td></tr>
 <tr><td>BCL 引用</td><td>System、System.Core、System.Windows.Forms（主线程 Control.Invoke）、System.Xml(.Linq)、System.Data、Microsoft.CSharp（<code>dynamic</code> COM 调用）</td></tr>
@@ -4072,8 +4072,8 @@ text{font-family:Consolas,'Courier New',monospace}
 <td>文件夹分层与命名空间分层不一致</td>
 <td><span class="tag b">可维护性</span></td>
 <td>
-<p><code>src/AcadKit.Core/Core/Caching/*</code>、<code>Context/*</code>、<code>Session/*</code>、<code>Registry/*</code> 下的类型，命名空间统一是 <code>AcadKit.Core</code>，而不是 <code>AcadKit.Core.Caching</code> 等。事件类在 <code>AcadKit.Events</code>，管道在 <code>AcadKit.Pipeline</code>，工具在 <code>AcadKit.CadTools</code>。</p>
-<p><b>正面</b>：业务侧只需一个 <code>using AcadKit.Core;</code>，降低摩擦（刻意的便利设计）。<br>
+<p><code>src/AcadKit.Core/Core/Caching/*</code>、<code>Context/*</code>、<code>Session/*</code>、<code>Registry/*</code> 下的类型，命名空间统一是 <code>AcadKit.Core</code>，而不是 <code>AcadKit.Core.Caching</code> 等。事件类在 <code>AcadKit.Events</code>，管道在 <code>AcadKit.Pipeline</code>，工具在 <code>AcadKit.CadTools</code>。共享原语自 2.0 起统一在 <code>AcadKit.Primitives</code>。</p>
+<p><b>正面</b>：业务侧按能力引入 <code>using AcadKit.Core;</code> 与 <code>using AcadKit.Primitives;</code>，依赖边界更清晰。<br>
 <b>负面</b>：命名空间失去了表达意图的能力；同名类型冲突时无法通过命名空间区分；难以用"仅可见的子命名空间"约束依赖方向。</p>
 <p><b>建议</b>：后续拆包可细分为 <code>AcadKit.Core.Caching</code> / <code>AcadKit.Core.Context</code> 等，并用类型转发维持兼容性。低优先级。</p>
 </td>

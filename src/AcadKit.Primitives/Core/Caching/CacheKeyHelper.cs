@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Reflection;
-using AcadKit.Bootstrapper;
+using AcadKit.Primitives;
 
-namespace AcadKit.Core
+namespace AcadKit.Primitives
 {
     /// <summary>
     /// 缓存 Key 生成辅助类。

@@ -9,7 +9,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 
-namespace AcadKit.Core
+namespace AcadKit.Primitives
 {
     /// <summary>
     /// 基于 Newtonsoft.Json 的序列化实现，用于将业务数据存入 AutoCAD Xrecord。

@@ -4,7 +4,7 @@ using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Newtonsoft.Json;
-using AcadKit.Core;
+using AcadKit.Primitives;
 using DataTable = Autodesk.AutoCAD.DatabaseServices.DataTable;
 
 namespace AcadKit.CadTools
@@ -20,7 +20,7 @@ namespace AcadKit.CadTools
     /// 3) 增加 ObjectId 有效性、entity 为 null、doc 为 null、dataList 为 null 等守卫；
     /// 4) 写操作统一先 Remove 再 SetAt，避免字典键覆盖产生孤儿记录；
     /// 5) 全部方法支持 addPrefix 参数（默认 true）：自动为存储键加隔离前缀
-    ///    （见 <see cref="Core.CacheKeyHelper.BuildXRecordNodKey(string)"/> / <see cref="Core.CacheKeyHelper.BuildXRecordExtensionKey(string)"/>），
+    ///    （见 <see cref="Primitives.CacheKeyHelper.BuildXRecordNodKey(string)"/> / <see cref="Primitives.CacheKeyHelper.BuildXRecordExtensionKey(string)"/>），
     ///    按存储位置二分——文档级 NOD 方法用 {前缀}_XREC_NOD_，实体级方法用 {前缀}_XREC_EXT_，
     ///    防止多插件键名冲突静默覆盖；
     ///    读取方法带裸键回退（老图纸存量数据仍可读），写入永远写带前缀键（读旧写新平滑迁移）；
@@ -104,24 +104,24 @@ namespace AcadKit.CadTools
 
         /// <summary>
         /// 解析 XRecord 存储键（文档级 NOD 存储）：addPrefix 为 true 时自动加 {前缀}_XREC_NOD_ 隔离前缀
-        /// （<see cref="Core.CacheKeyHelper.BuildXRecordNodKey(string)"/>），false 时使用原始键。
+        /// （<see cref="Primitives.CacheKeyHelper.BuildXRecordNodKey(string)"/>），false 时使用原始键。
         /// </summary>
         /// <param name="rawKey">调用方传入的原始键</param>
         /// <param name="addPrefix">是否自动添加隔离前缀</param>
         private static string ResolveXRecordNodKey(string rawKey, bool addPrefix)
         {
-            return addPrefix ? Core.CacheKeyHelper.BuildXRecordNodKey(rawKey) : rawKey;
+            return addPrefix ? Primitives.CacheKeyHelper.BuildXRecordNodKey(rawKey) : rawKey;
         }
 
         /// <summary>
         /// 解析 XRecord 存储键（实体扩展字典存储）：addPrefix 为 true 时自动加 {前缀}_XREC_EXT_ 隔离前缀
-        /// （<see cref="Core.CacheKeyHelper.BuildXRecordExtensionKey(string)"/>），false 时使用原始键。
+        /// （<see cref="Primitives.CacheKeyHelper.BuildXRecordExtensionKey(string)"/>），false 时使用原始键。
         /// </summary>
         /// <param name="rawKey">调用方传入的原始键</param>
         /// <param name="addPrefix">是否自动添加隔离前缀</param>
         private static string ResolveXRecordExtKey(string rawKey, bool addPrefix)
         {
-            return addPrefix ? Core.CacheKeyHelper.BuildXRecordExtensionKey(rawKey) : rawKey;
+            return addPrefix ? Primitives.CacheKeyHelper.BuildXRecordExtensionKey(rawKey) : rawKey;
         }
 
         /// <summary>
@@ -140,7 +140,7 @@ namespace AcadKit.CadTools
                 if (dict.Contains(rawKey)) return rawKey;
 
                 // ★ 旧前缀回退：前缀由 Old 改为 New 后，旧图纸的 Old_XREC_NOD_K 仍可读。
-                string legacyKey = Core.CacheKeyHelper.BuildLegacyXRecordNodKey(rawKey);
+                string legacyKey = Primitives.CacheKeyHelper.BuildLegacyXRecordNodKey(rawKey);
                 if (!string.IsNullOrEmpty(legacyKey) && dict.Contains(legacyKey)) return legacyKey;
             }
             return finalKey;
@@ -162,7 +162,7 @@ namespace AcadKit.CadTools
                 if (dict.Contains(rawKey)) return rawKey;
 
                 // ★ 旧前缀回退：前缀迁移后旧带前缀数据仍可读（写入仍只写新前缀）。
-                string legacyKey = Core.CacheKeyHelper.BuildLegacyXRecordExtensionKey(rawKey);
+                string legacyKey = Primitives.CacheKeyHelper.BuildLegacyXRecordExtensionKey(rawKey);
                 if (!string.IsNullOrEmpty(legacyKey) && dict.Contains(legacyKey)) return legacyKey;
             }
             return finalKey;

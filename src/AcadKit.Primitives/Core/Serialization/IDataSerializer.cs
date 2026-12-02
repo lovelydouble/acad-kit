@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AcadKit.Core
+namespace AcadKit.Primitives
 {
     /// <summary>
     /// 数据序列化契约接口。

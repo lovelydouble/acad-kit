@@ -1,10 +1,11 @@
-using Autodesk.AutoCAD.ApplicationServices;
+﻿using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using AcadKit.Bootstrapper;
+using AcadKit.Primitives;
 using AcadKit.Core;
 using AcadKit.Pipeline;
 

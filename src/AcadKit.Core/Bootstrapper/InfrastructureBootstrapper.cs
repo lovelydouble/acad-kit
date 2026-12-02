@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using AcadKit.Attributes;
 using AcadKit.Core;
+using AcadKit.Primitives;
 using AcadKit.Events;
 using AcadKit.Middlewares;
 using AcadKit.Pipeline;

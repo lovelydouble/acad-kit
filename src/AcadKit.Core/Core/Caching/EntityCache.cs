@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using AcadKit.Core;
+using AcadKit.Primitives;
 
 namespace AcadKit.Core
 {

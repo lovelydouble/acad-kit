@@ -43,7 +43,7 @@ namespace AcadKit.Pipeline
         /// <summary>
         /// 该中间件是否启用；未启用则完全跳过（不参与管道执行与快速路径判定）。
         /// <para>观测型中间件（性能监控、审计日志）默认关闭，由
-        /// <see cref="Bootstrapper.InfrastructureConfiguration"/> 配置开启。</para>
+        /// <see cref="Primitives.InfrastructureConfiguration"/> 配置开启。</para>
         /// </summary>
         bool Enabled { get; }
 
