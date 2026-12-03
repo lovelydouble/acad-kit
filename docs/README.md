@@ -1,4 +1,4 @@
-# AcadKit 架构分析
+﻿# AcadKit 架构分析
 
 > 面向 AutoCAD .NET 插件的**基础设施运行时框架**——事件总线 + 中间件管道 + 多文档隔离缓存 + 撤销一致性原语。
 >
@@ -25,11 +25,11 @@
 ## 2. 技术形态与部署
 
 - **目标框架**：.NET Framework 4.8（SDK 风格 csproj），面向 AutoCAD 2021–2024（本机实机验证版本为 2022）
-- **类型**：class library（DLL，由 AutoCAD 的 NETLOAD 由插件工程引用）
+- **类型**：class library（DLL，由插件工程 NETLOAD 引用）
 - **CAD 专用引用**：Core 引用 `accoremgd` / `acdbmgd` / `acmgd`（csproj 中元素名为 `Acmgd`）；CadTools 再追加 `acdbmgdbrep`（B-Rep）。全部 `Private=false`，不随包分发；仓库中不存在 `AcMPolygonMGD` 引用
 - **第三方依赖**：`Newtonsoft.Json 13.0.3`（由 AcadKit.Primitives 统一引用，Core / CadTools 经 Primitives 带入；示例另用 AutoMapper 10.1.1，不进包）
 - **BCL 使用**：`System`、`System.Collections.Concurrent`、`System.Linq`、`System.Runtime.Serialization`、`System.Windows.Forms`（主线程调度）、`Microsoft.CSharp`（COM `dynamic`）
-- **锁 行 为**：**单例 + 读写锁 + 文档隔离 + 世代号**，所有装配在启动时一次性完成，运行时只有查表与直投
+- **锁行为**：**单例 + 读写锁 + 文档隔离 + 世代号**，所有装配在启动时一次性完成，运行时只有查表与直投
 - **宿主形态**：单进程单 AppDomain，框架以"寄生"方式与宿主及其他插件共存
 
 ## 3. 代码规模与目录结构
@@ -38,13 +38,13 @@
 E:\Code\AcadKit\
 ├── src\
 │   ├── AcadKit.Primitives\ 5 个 .cs（共享原语：缓存键 / 序列化 / 配置）
-│   ├── AcadKit.Core\       42 个 .cs（框架运行时）
+│   ├── AcadKit.Core\       41 个 .cs（框架运行时）
 │   │   ├── Attributes\     2 个    模块 / 数据模型注册特性
 │   │   ├── Bootstrapper\   1 个    InfrastructureBootstrapper
 │   │   ├── Core\          19 个    Caching 8 / Context 6 / Registry 2 / Session 2 / Diagnostics 1
 │   │   ├── Events\         4 个    事件总线 + 类型 / 参数 / 订阅描述
 │   │   ├── Middlewares\    4 个    操作域 / 性能 / 缓存失效 / 审计（后两者默认关）
-│   │   └── Pipeline\      10 个    管道核心 7 + Matchers 3（另有根级 ModuleMatcherBuilder.cs / TypeForwarding.cs）
+│   │   └── Pipeline\      10 个    管道核心 7 + Matchers 3（另有根级 ModuleMatcherBuilder.cs）
 │   ├── AcadKit.CadTools\   10 个 .cs（8 个领域分部 + CadTools.cs + CadTransaction.cs）
 │   └── AcadKit\            无源码，仅作全量元包（Primitives + Core + CadTools 依赖）
 └── samples\                12 个 .cs（Model / Service / Modules，IsPackable=false）
@@ -52,12 +52,12 @@ E:\Code\AcadKit\
 
 | 指标 | 数值（2026-12-01 实测，不含 bin/obj） |
 | --- | --- |
-| 框架源文件 | **57** 个（`src/`，不含 samples；其中 Primitives 5 + Core 42 + CadTools 10） |
-| 框架代码行 | **18,584** 行 |
-| 示例源文件 | **12** 个 / **2,343** 行 |
+| 框架源文件 | **56** 个（`src/`，不含 samples；其中 Primitives 5 + Core 41 + CadTools 10） |
+| 框架代码行 | **18,566** 行 |
+| 示例源文件 | **12** 个 / **2,340** 行 |
 | CAD 工具箱 | **9,529** 行（占框架 51%） |
 | 工具层公开静态声明 | **约 340** 处 / **247** 个方法名（含重载） |
-| 单测工程 | **0** 个（全库无测试项目与 CI 配置） |
+| 单测工程 | **0** 个（无 xUnit/NUnit 工程；有 console 断言测试 KeyIsolationTests 与发布 workflow publish-nuget.yml） |
 
 **体量分层 TOP 10**
 
@@ -207,7 +207,7 @@ E:\Code\AcadKit\
 | 2 | 强依赖单例 + 静态服务定位，单元测试需宿主环境 | 抽取 `ICadEnvironment` 抽象，测试注入假实现 |
 | 3 | 写操作默认不进撤销/抑制体系，易漏调 Scope API | 在 `CadTools` 写路径内强制要求 Scope 上下文，否则抛异常 |
 | 4 | `EventHub` 862 行职责偏重（接入+合并+分发） | 拆出 `ObjectModifiedCoalescer` 与事件分发器 |
-| 5 | 无 CI / 无单测工程 | 为 Pipeline 匹配与 Cache 世代逻辑补齐单测与 CI |
+| 5 | 无测试 CI（发布 workflow 已先行） | 为 Pipeline 匹配与 Cache 世代逻辑补齐单测并接入 CI |
 
 ## 11. 图表清单（diagrams/）
 
@@ -265,7 +265,7 @@ E:\Code\AcadKit\
 
 | 项目 | 修正 |
 | --- | --- |
-| 体量数据 | 按当前 `src/` 重算：57 文件 / 18,584 行；工具箱 9,529 行；示例 12 文件 / 2,343 行 |
+| 体量数据 | 按当前 `src/` 重算：56 文件 / 18,566 行；工具箱 9,529 行；示例 12 文件 / 2,340 行 |
 | API 名称 | `CadTransaction` 读方法为 `Read<T>`（非 `RunReadOnly`）；`SubscriptionConfig.Priority` 与双参 `Subscribe` 已废弃且不参与调度 |
 | 行为描述 | 澄清 `EntityCache` 不走 `CacheManager`、`NonCommandScope` 不依赖 `Application.Idle`、`MultipleStepsScope` 用命令队列而非嵌套 UndoMark；撤销三步的精确语义 |
 | 目录结构 | 结构树改为实际 `src/`（Core / CadTools / 元包）+ `samples/` 布局，文件数按目录实测 |

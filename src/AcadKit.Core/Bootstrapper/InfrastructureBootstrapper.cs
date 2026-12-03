@@ -293,6 +293,7 @@ namespace AcadKit.Bootstrapper
         ///   <item>清除 EventPipeline</item>
         ///   <item>清理 RuntimeCache</item>
         ///   <item>清理操作会话（OperationSessionManager.ClearAll）</item>
+        ///   <item>清空缓存键前缀注册表（CacheKeyContext.Clear）</item>
         /// </list>
         /// </summary>
         public static void Terminate()
@@ -311,7 +312,7 @@ namespace AcadKit.Bootstrapper
                     return;
                 }
 
-                // ★ 9 步各自独立容错：原实现包在一个 try 中，任一步抛错将跳过后续
+                // ★ 10 步各自独立容错：原实现包在一个 try 中，任一步抛错将跳过后续
                 // 全部清理，但 finally 仍复位状态位 → 下次 Init 重复挂载。
                 // 现改为每步单独 try/catch，保证清理动作全部得到执行。
 

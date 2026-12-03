@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
-using AcadKit.Primitives;
 
 namespace AcadKit.Primitives
 {
@@ -164,6 +163,7 @@ namespace AcadKit.Primitives
             var stack = new StackTrace(false);
             foreach (var frame in stack.GetFrames())
             {
+                if (frame == null) continue;
                 var method = frame.GetMethod();
                 if (method == null) continue;
 

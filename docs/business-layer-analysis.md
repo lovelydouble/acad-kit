@@ -1,7 +1,7 @@
-# 业务层代码综合分析（samples / Model · Service · Modules）
+﻿# 业务层代码综合分析（samples / Model · Service · Modules）
 
-> 本文分析 `E:\Code\AcadKit\samples` 下的三个示例工程（**12 个手写 .cs / 2,343 行**，2026-12-01 实测），
-> 以及它们与框架（`src/` 下 **57 个 .cs / 18,584 行**）的整合关系。
+> 本文分析 `E:\Code\AcadKit\samples` 下的三个示例工程（**12 个手写 .cs / 2,340 行**，2026-12-01 实测），
+> 以及它们与框架（`src/` 下 **56 个 .cs / 18,566 行**）的整合关系。
 > 框架本体详见 [`index.html`](./index.html) / [`README.md`](./README.md)；架构图见 [`fig24`](./diagrams/fig24-business-layer-arch.svg) / [`fig25`](./diagrams/fig25-rtcs-dataflow.svg)。
 
 ---
@@ -108,7 +108,7 @@ L7 业务插件
 | 与框架三大能力的兑现 | 显式传 `db` + Handle 解耦 + 同步 Flush + CommandEnded 唯一写库点，范式正确 |
 | 已修复 | MapperConfiguration 静态化、重复注册移除、4229 残留删除、外部业务依赖清空、三工程纳入 sln 并可编译 |
 | 残留 | 无 db 重载的默认库来源不一致；单/列表共用 NOD key；`BlockTypeConverter` 未使用；示例模块未启用自动注册 |
-| 工程缺口 | 无单元测试工程；未做 AutoCAD 实机回归（命令/撤销/热重载需在装有 AutoCAD 的机器验证） |
+| 工程缺口 | 无单元测试工程；已完成 AutoCAD 2022 实机回归（6 条命令均 WillStart→Ended、数据写入正确），剩余交互式 U/REDO 复核列为发布后跟进 |
 
 建议顺序：① 为无 db 重载补 `[Obsolete]` 或统一显式 db；② 在 key 约定上增加注释/文档约束；
-③ 实机跑通 6 条 `AKDEMO_*` 命令后再考虑发布 NuGet 包。
+③ 完成发布后交互式 UNDO/REDO 复核。

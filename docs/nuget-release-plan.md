@@ -1,6 +1,6 @@
 ﻿# AcadKit 四包发版落地清单
 
-> 版本：v1.5 ｜ 2026-12-01
+> 版本：v2.0 ｜ 2026-12-02
 > 范围：`E:\Code\AcadKit` 全仓库
 > 目标产物：`AcadKit.Primitives`（共享原语）、`AcadKit.Core`（轻量核心）、`AcadKit.CadTools`（工具集）、`AcadKit`（全量元包）
 
@@ -30,7 +30,7 @@ E:\Code\AcadKit\
 ├── build\rename_namespaces.py        历史一次性迁移脚本（硬编码旧路径，勿再执行）
 ├── src\
 │   ├── AcadKit.Primitives\          5 个 .cs；引用 Newtonsoft.Json 13.0.3（共享原语）
-│   ├── AcadKit.Core\                 42 个 .cs；经 Primitives 引用 Newtonsoft.Json
+│   ├── AcadKit.Core\                 41 个 .cs；经 Primitives 引用 Newtonsoft.Json
 │   ├── AcadKit.CadTools\             10 个 .cs（8 领域分部 + CadTools.cs + CadTransaction.cs）
 │   └── AcadKit\                      无源码，IncludeBuildOutput=false 的全量元包（Primitives + Core + CadTools）
 ├── samples\
@@ -118,7 +118,7 @@ AcadKit（元包，无 DLL）
 | 插件未设置独立前缀导致键冲突 | README / fig23 显式标注"★ 必填"，示例设置 `XX_CADPlugs` |
 | AutoCAD DLL 路径差异 | `ACAD_INSTALL_DIR` 环境变量覆盖；`Private=false` 不随包分发 |
 | 元包 `AcadKit` 与 `AcadKit.Core` 名称混淆 | 包标题/描述区分"全量元包"/"轻量核心" |
-| 无单测、无 CI | 先补 `Geometry` / `JsonSerializer` / `Matchers` 纯逻辑测试，再逐步接入 CI（发布 workflow 已先行） |
+| 无单元测试工程 / 测试未接入 CI（发布 workflow 已先行） | 先补 `Geometry` / `JsonSerializer` / `Matchers` 纯逻辑测试，再接入 CI |
 | 源码改动后未实机验证 | 发布前按第 5 节实机回归，未通过不得 push |
 | Gitee 主仓库与 GitHub 镜像漂移 | 每次发版先 `git push github master` 对齐后再建 Release；镜像仅用于 OIDC 发布，Gitee 仍是开发主仓库 |
 | AutoCAD DLL 无法上云 | 云端不编译，只 push 本机产出的 nupkg；本机 pack 前须完成实机回归 |

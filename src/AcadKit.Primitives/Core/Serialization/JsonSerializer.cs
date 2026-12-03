@@ -26,7 +26,7 @@ namespace AcadKit.Primitives
     /// <list type="bullet">
     ///   <item><b>性能优先</b>：数据小于 10KB 时直接存文本（<see cref="DxfCode.Text"/>），避免压缩/解压开销</item>
     ///   <item><b>突破限制</b>：按 127 字节分片存储（<see cref="DxfCode.BinaryChunk"/>），彻底避开 Resbuf 单节点容量限制</item>
-    ///   <item><b>向后兼容</b>：通过自定义 <see cref="ISerializationBinder"/> 忽略程序集版本号，实现数据跨版本兼容</item>
+    ///   <item><b>向后兼容</b>：保留自定义 <see cref="ISerializationBinder"/> 以忽略程序集版本号；当前 <see cref="TypeNameHandling.None"/> 下不写入类型名，binder 仅在显式开启类型名时生效</item>
     ///   <item><b>平滑升级</b>：同时支持旧版本 Base64+GZip 格式，确保升级后数据不丢失</item>
     /// </list>
     /// 

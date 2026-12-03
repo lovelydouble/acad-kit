@@ -171,7 +171,7 @@ public void SaveWithUndo()
 | `AcadKit.Core.IDataSerializer<T>` | `AcadKit.Primitives.IDataSerializer<T>` |
 | `AcadKit.Core.JsonSerializer<T>` | `AcadKit.Primitives.JsonSerializer<T>` |
 
-`AcadKit.Core.dll` 中原有的 4 条 `TypeForwardedTo` 已移除；1.x 插件若依赖旧程序集限定名，升级后会因类型全名变化而需要改造。业务逻辑代码通常只需把 `using AcadKit.Bootstrapper;` / `using AcadKit.Core;` 调整为 `using AcadKit.Primitives;`（若仍使用 `BusinessScope` / `NodCache` 等 Core 类型，则两个 `using` 都要保留）。
+2.0 起不再提供类型转发，旧插件必须按新命名空间重编译。迁移时：原 `AcadKit.Core.CacheKeyHelper/CacheKeyContext/JsonSerializer/IDataSerializer` 与 `AcadKit.Bootstrapper.InfrastructureConfiguration` 改为 `using AcadKit.Primitives;`；`InfrastructureBootstrapper` 仍在 `AcadKit.Bootstrapper`，`BusinessScope` / `NodCache` / `EntityCache` 等仍在 `AcadKit.Core`，对应的 `using` 必须保留。
 
 ## 扩展数据键前缀隔离
 

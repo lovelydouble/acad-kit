@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Reflection;
-using AcadKit.Primitives;
 
 namespace AcadKit.Primitives
 {
