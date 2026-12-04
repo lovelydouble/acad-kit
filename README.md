@@ -168,7 +168,7 @@ public class MyModule : ModuleEventBase
 }
 ```
 
-声明式过滤（按命令名、实体类型精确订阅）可改继承 `SimpleModuleEventBase`，实现 `TargetCommands` / `OnCommandEndedEvent`。`EventHub` 把 AutoCAD 原生事件适配成 `CadEventArgs`，经 `EventPipeline` 中间件管线统一投递；高频 Object 事件可用 `InfrastructureConfiguration.EnableObjectEventOptimizations` 优化。两种范式见 [DemoEvent.cs](samples/AcadKit.Samples.Modules/Events/Demo/DemoEvent.cs) / [SimpleDemoEvent.cs](samples/AcadKit.Samples.Modules/Events/Demo/SimpleDemoEvent.cs)，6 个演示命令见 [samples/AcadKit.Samples.Modules](samples/AcadKit.Samples.Modules/)。
+声明式过滤（按命令名、实体类型精确订阅）可改继承 `SimpleModuleEventBase`，实现 `TargetCommands` / `OnCommandEndedEvent`。`EventHub` 把 AutoCAD 原生事件适配成 `CadEventArgs`，经 `EventPipeline` 中间件管线统一投递；高频 Object 事件可用 `InfrastructureConfiguration.EnableObjectEventOptimizations` 优化。两种范式见 [DemoEvent.cs](samples/AcadKit.Samples.Modules/Events/Demo/DemoEvent.cs) / [SimpleDemoEvent.cs](samples/AcadKit.Samples.Modules/Events/Demo/SimpleDemoEvent.cs)，6 个演示命令见 [Commands.cs](samples/AcadKit.Samples.Modules/Commands.cs)。
 
 ### ③ 撤销重做一致性
 
