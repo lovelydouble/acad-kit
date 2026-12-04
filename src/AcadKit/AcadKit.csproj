@@ -6,11 +6,10 @@
     <RootNamespace>AcadKit</RootNamespace>
     <AssemblyName>AcadKit</AssemblyName>
     <PackageId>AcadKit</PackageId>
-    <Title>AcadKit — 一站式 AutoCAD .NET 插件框架（全量版）</Title>
+    <Title>AcadKit - All-in-one AutoCAD .NET plugin framework (full package)</Title>
     <Description>
-      AcadKit 全量元包 = AcadKit.Primitives（共享原语：缓存键 / 序列化 / 配置） + AcadKit.Core（事件驱动框架：多文档隔离 / 事件风暴治理 / 撤销一致性）
-      + AcadKit.CadTools（CAD 辅助工具库）。一次安装即得全部能力；
-      只需核心框架可改装 AcadKit.Core（不含 CadTools 工具集）。
+      AcadKit is the full meta package: AcadKit.Primitives (shared primitives: cache keys / serialization / configuration) + AcadKit.Core (event-driven framework: multi-document isolation / event storm governance / undo-redo consistency) + AcadKit.CadTools (CAD helper library). Install once for the complete toolkit; install AcadKit.Core alone if you do not need CadTools.
+      GitHub: https://github.com/lovelydouble/acad-kit | Gitee: https://gitee.com/lovelydouble/acad-kit
     </Description>
     <PackageTags>autocad acad cad plugin framework toolkit</PackageTags>
     <!-- 本包专属 README（内嵌到 nupkg 根目录，NuGet.org 展示） -->

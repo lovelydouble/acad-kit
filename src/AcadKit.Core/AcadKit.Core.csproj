@@ -7,9 +7,8 @@
     <PackageId>AcadKit.Core</PackageId>
     <Title>AcadKit.Core — Event-driven framework for AutoCAD .NET plugins</Title>
     <Description>
-      AcadKit 轻量核心：面向 AutoCAD .NET 插件开发的事件驱动框架，解决三大核心难题——
-      多文档数据隔离、事件风暴治理、撤销重做数据一致性。
-      事件总线 + 中间件管线 + 多级缓存 + 生命周期管理，依赖 accoremgd/acdbmgd/acmgd。
+      AcadKit.Core is a lightweight event-driven framework for AutoCAD .NET plugins. It solves three core problems: multi-document data isolation, event storm governance, and undo/redo data consistency. Includes an event bus, middleware pipeline, multi-level cache, and lifecycle management. Requires accoremgd / acdbmgd / acmgd.
+      GitHub: https://github.com/lovelydouble/acad-kit | Gitee: https://gitee.com/lovelydouble/acad-kit
     </Description>
     <PackageTags>autocad acad cad plugin framework events pipeline cache undo multidocument</PackageTags>
     <!-- 本包专属 README（内嵌到 nupkg 根目录，NuGet.org 展示） -->

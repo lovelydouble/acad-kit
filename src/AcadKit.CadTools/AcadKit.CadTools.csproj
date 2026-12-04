@@ -7,8 +7,8 @@
     <PackageId>AcadKit.CadTools</PackageId>
     <Title>AcadKit.CadTools — CadTools helper library for AutoCAD .NET</Title>
     <Description>
-      AcadKit 的 CAD 辅助工具库：实体 / 块 / 图层 / 文字 / 几何 / XRecord / 交互选择等静态工具集，
-      扩展数据存取内置键前缀隔离（多插件共存不互相覆盖）。依赖 AcadKit.Primitives，不依赖整个 Core。
+      CAD helper library from AcadKit: static utilities for entities / blocks / layers / text / geometry / XRecord / interactive selection. Extended data storage uses per-plugin key prefixes so multiple plugins can coexist without overwriting each other. Depends on AcadKit.Primitives only, not the whole Core framework.
+      GitHub: https://github.com/lovelydouble/acad-kit | Gitee: https://gitee.com/lovelydouble/acad-kit
     </Description>
     <PackageTags>autocad acad cad utils xrecord entity block layer geometry</PackageTags>
     <!-- 本包专属 README（内嵌到 nupkg 根目录，NuGet.org 展示） -->
