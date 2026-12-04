@@ -1,4 +1,4 @@
-﻿# AcadKit
+# AcadKit
 
 面向 AutoCAD .NET 插件开发的事件驱动基础设施框架，解决插件开发的三大核心难题：
 

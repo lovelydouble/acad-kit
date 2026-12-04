@@ -1,4 +1,4 @@
-﻿# 业务层代码综合分析（samples / Model · Service · Modules）
+# 业务层代码综合分析（samples / Model · Service · Modules）
 
 > 本文分析 `E:\Code\AcadKit\samples` 下的三个示例工程（**12 个手写 .cs / 2,340 行**，2026-12-01 实测），
 > 以及它们与框架（`src/` 下 **56 个 .cs / 18,566 行**）的整合关系。
