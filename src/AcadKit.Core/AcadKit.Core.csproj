@@ -12,7 +12,13 @@
       事件总线 + 中间件管线 + 多级缓存 + 生命周期管理，依赖 accoremgd/acdbmgd/acmgd。
     </Description>
     <PackageTags>autocad acad cad plugin framework events pipeline cache undo multidocument</PackageTags>
+    <!-- 本包专属 README（内嵌到 nupkg 根目录，NuGet.org 展示） -->
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AcadKit.Primitives\AcadKit.Primitives.csproj" />

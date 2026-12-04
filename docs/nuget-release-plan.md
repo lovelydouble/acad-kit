@@ -125,10 +125,11 @@ AcadKit（元包，无 DLL）
 
 ## 7. 变更记录
 
+- **2026-12-04（v2.0.0 文档定稿）**：四个包改为各自专属 README（英文版打包进 nupkg、中文版仓库另存）；包元数据改为 GitHub / Gitee 双平台分工——`PackageProjectUrl` 指向 GitHub（NuGet 页面 "Project website"），`RepositoryUrl` 仍为 Gitee 主仓（"Source repository"）。
 - **2026-12-02（v2.0.0）**：破坏性主版本。Primitives 的 5 个公开类型统一迁入 `AcadKit.Primitives` 命名空间，移除 `AcadKit.Core.dll` 的 4 条 `TypeForwardedTo`；包版本升至 2.0.0，旧插件必须重编译。
 
 - **2026-12-01（v1.5）**：发布方式从长期 API Key 改为 Trusted Publishing（GitHub Actions + OIDC 临时密钥）；新增 `.github/workflows/publish-nuget.yml`（Release 资产 → 按依赖顺序 push，含 4 包数量校验）；发版清单补充 GitHub 镜像、OIDC 策略与 Secret 配置，以及"云端不编译"的约束说明。
 - **2026-12-01（v1.4）**：完成 `tests/SamplesLive` 的 6 条 `AKDEMO_*` 命令 AutoCAD 2022 实机回归（均 WillStart→Ended、数据写入正确），加入发版清单验证记录；新增探针工程与回归脚本、日志归档。
-- **2026-12-01（v1.3）**：用修复后源码重新 pack 并验包；完成本地 NuGet source 安装验证（元包 + Core 单装）与包 ID 占用检查；修正 `RepositoryUrl` / `PackageProjectUrl` 从 GitHub 到实际 Gitee 仓库、CadTools 描述中"依赖 Core"的错误；补充发布凭据前置条件。
+- **2026-12-01（v1.3）**：用修复后源码重新 pack 并验包；完成本地 NuGet source 安装验证（元包 + Core 单装）与包 ID 占用检查；将两个仓库地址统一到实际 Gitee 仓库（当时两者都指向 Gitee；2.0.0 起改为 GitHub / Gitee 分工，见上方 v2.0.0 文档定稿条目）、CadTools 描述中"依赖 Core"的错误；补充发布凭据前置条件。
 - **2026-11-26（v1.2）**：修正发版清单中的过时路径、工程名与依赖描述；补充当前编译验证结果与"实机回归未完成"的边界；与文档/图表一致性复核同步。
 - **2026-09-24（v1.1）**：仓库重组、命名空间统一、包工程化、Init 增量注册、键前缀隔离补全。

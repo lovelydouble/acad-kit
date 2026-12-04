@@ -13,6 +13,8 @@
       只需核心框架可改装 AcadKit.Core（不含 CadTools 工具集）。
     </Description>
     <PackageTags>autocad acad cad plugin framework toolkit</PackageTags>
+    <!-- 本包专属 README（内嵌到 nupkg 根目录，NuGet.org 展示） -->
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
     <!-- 纯元包无 lib/ref 程序集，NU5128（依赖组 TF 与 lib/ref 不匹配）为预期警告，显式抑制 -->
@@ -22,6 +24,10 @@
          引用写入 project.assets.json 的 projectFileDependencyGroups，pack 就读不到依赖，
          生成出「空壳」nuspec（<group ... /> 无 dependency）。 -->
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AcadKit.Primitives\AcadKit.Primitives.csproj" PrivateAssets="none" />

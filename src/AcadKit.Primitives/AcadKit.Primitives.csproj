@@ -13,7 +13,13 @@
       全局基础设施配置（InfrastructureConfiguration）。供 AcadKit.Core 与 AcadKit.CadTools 共同依赖。
     </Description>
     <PackageTags>autocad acad cad primitives</PackageTags>
+    <!-- 本包专属 README（内嵌到 nupkg 根目录，NuGet.org 展示） -->
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

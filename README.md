@@ -32,6 +32,10 @@ Install-Package AcadKit.CadTools
 
 ## 快速上手
 
+三个包的初始化方式不同，按你实际引用的包选择对应小节。
+
+### ① AcadKit（全量元包，推荐）
+
 在插件入口（`IExtensionApplication`）中完成初始化，最少两行：先设置唯一前缀，再调用 `Init`：
 
 ```csharp
@@ -67,8 +71,49 @@ InfrastructureBootstrapper.Init(new[]
 });
 ```
 
-多插件共存：每个插件各自设置唯一前缀并调用 `Init()` 即可——进程级组件只装配一次，
-各插件程序集的模块与数据模型会**增量注册**，互不影响。
+`Init()` 内部已把当前前缀快照绑定到本插件程序集并自动登记键前缀上下文，**无需**手动调用 `CacheKeyContext.Register`。
+
+### ② AcadKit.Core（只要框架核心）
+
+初始化方式与全量包**完全相同**：同样设置前缀并调用 `InfrastructureBootstrapper.Init()`，上面两段代码可直接照抄。区别只是包里不含 CadTools 工具集；三大核心能力与多插件隔离行为一致。
+
+### ③ AcadKit.CadTools（只要工具集，不依赖 Core）
+
+CadTools 只带入 `AcadKit.Primitives`，**不包含 Core，因此没有 `InfrastructureBootstrapper.Init()` 可调用**。改为在首次使用 XRecord 等带前缀的 API 之前，手动登记本插件的前缀快照：
+
+```csharp
+using AcadKit.Primitives;
+using Autodesk.AutoCAD.Runtime;
+
+public class Startup : IExtensionApplication
+{
+    public const string Prefix = "MY_PLUGIN";
+
+    public void Initialize()
+    {
+        // ① 设置本插件唯一前缀
+        InfrastructureConfiguration.CustomCacheKeyPrefix = Prefix;
+
+        // ② 手动登记前缀快照，替代 Init 内部的自动登记
+        CacheKeyContext.Register(
+            new[] { typeof(Startup).Assembly },  // 本插件程序集，可并入数据模型程序集
+            typeof(Startup).Assembly,            // owner：同组程序集共享这份前缀
+            Prefix,                              // 快照前缀
+            null);                               // 旧前缀，无迁移需求传 null
+    }
+
+    public void Terminate() { }   // 不依赖 Core，无需清理
+}
+```
+
+- **单插件**：只设 `CustomCacheKeyPrefix` 也能工作（未登记时回退到该静态值），但建议按上面登记，行为与其他插件一致。
+- **多插件共存**：必须调用 `Register`，否则后加载插件改写静态前缀，会把先加载插件的 XRecord 键算到别人的前缀下。
+- 若某个纯 CadTools 插件是最后卸载的客户端，可在 `Terminate()` 调 `CacheKeyContext.Clear()` 彻底清空注册表；通常进程退出时无需处理。
+
+### 多插件共存
+
+无论全量包还是 Core，每个插件各自设置唯一前缀并调用 `Init()` 即可——进程级组件只装配一次，
+各插件程序集的模块与数据模型会**增量注册**，互不影响；纯 CadTools 插件按上文 ③ 手动 `Register`。
 
 ## 三大核心功能
 
@@ -95,8 +140,8 @@ EntityCache.SetData(entity, new Tag { Text = "A" }, "TAG");
 var tag = EntityCache.GetData<Tag>(entity, "TAG");
 ```
 
-底层用「指针 → 世代号」映射防 ABA 复用，图纸关闭再打开、句柄被重用也不会读到脏数据。
-完整 DTO ↔ Model 映射与 `RuntimeCacheService` 编排见 [samples/AcadKit.Samples.Service](samples/AcadKit.Samples.Service/) 与 [Model](samples/AcadKit.Samples.Model/)。
+底层用「指针 → 世代号」映射防 ABA 复用，图纸关闭再打开、句柄被重用也不会读到脏数据；缓存容量由 `InfrastructureConfiguration.GlobalCacheSize` 控制（默认每个管理器 5 张图纸）。
+完整 DTO ↔ Model 映射与泛型 `RuntimeCacheService<TDto,TModel>` 编排见 [DemoDto.cs](samples/AcadKit.Samples.Model/Dtos/DemoDto.cs) / [RuntimeCacheService.cs](samples/AcadKit.Samples.Service/Cache/RuntimeCacheService.cs) / [Commands.cs](samples/AcadKit.Samples.Modules/Commands.cs) 的 `AKDEMO_SAVE` / `AKDEMO_LOAD` 命令。
 
 ### ② 事件风暴治理
 
@@ -123,7 +168,7 @@ public class MyModule : ModuleEventBase
 }
 ```
 
-想用声明式过滤（按命令名、实体类型精确订阅）可改继承 `SimpleModuleEventBase`。两种范式与 6 个演示命令见 [samples/AcadKit.Samples.Modules](samples/AcadKit.Samples.Modules/)。
+声明式过滤（按命令名、实体类型精确订阅）可改继承 `SimpleModuleEventBase`，实现 `TargetCommands` / `OnCommandEndedEvent`。`EventHub` 把 AutoCAD 原生事件适配成 `CadEventArgs`，经 `EventPipeline` 中间件管线统一投递；高频 Object 事件可用 `InfrastructureConfiguration.EnableObjectEventOptimizations` 优化。两种范式见 [DemoEvent.cs](samples/AcadKit.Samples.Modules/Events/Demo/DemoEvent.cs) / [SimpleDemoEvent.cs](samples/AcadKit.Samples.Modules/Events/Demo/SimpleDemoEvent.cs)，6 个演示命令见 [samples/AcadKit.Samples.Modules](samples/AcadKit.Samples.Modules/)。
 
 ### ③ 撤销重做一致性
 
@@ -149,8 +194,57 @@ public void SaveWithUndo()
 }
 ```
 
-多条操作需要逐条撤销/重做时用 `MultipleStepsScope.Execute(db, ...)`
-或 `MultipleStepsScope.RunCycle(db, interact, modify)`；命令外回调（非模态窗体）用 `NonCommandScope.Execute`。完整演示见 [Commands.cs](samples/AcadKit.Samples.Modules/Commands.cs) 的 `AKDEMO_UNDO_*` 命令。
+`MultipleStepsScope.Execute(db, ...)` 把多步操作排成各自独立的撤销组，`MultipleStepsScope.RunCycle(db, interact, modify)` 用于多轮交互，`NonCommandScope.Execute` 用于命令外回调（如非模态窗体）。Undo/Redo 时所有缓存无条件三步失效，不会脏读。完整演示见 [Commands.cs](samples/AcadKit.Samples.Modules/Commands.cs) 的四个 `AKDEMO_UNDO_*` 命令。
+
+## CAD 工具集（CadTools）
+
+全量包还包含 `AcadKit.CadTools`：实体/块/图层/文字/几何/XRecord/交互选择的静态辅助方法，扩展数据存取同样带插件前缀隔离，多插件共存不会互相覆盖数据。两个入口静态类：`CadTools`（`partial`，跨领域文件）与 `CadTransaction`（事务/文档锁模板）。类名与命名空间同名，示例建议用别名：
+
+```csharp
+using AkCadTools = global::AcadKit.CadTools.CadTools;
+using AkCadTransaction = global::AcadKit.CadTools.CadTransaction;
+```
+
+| 领域 | 代表方法 |
+|------|---------|
+| 实体 | `AddEntityToModelSpace`、`DeleteEntity`、`MoveEntity`、`CopyEntity`、`GetEntityByObjectId` |
+| 块 | `AddBlockTableRecord`、`InsertBlockReference`、`GetBlockIDByName`、`FindBlockAttrValue`、`UpdateBlockAttr` |
+| 图层 | `AddLayer`、`CreateLayer`、`GetEntityListFromLayer`、`ShowHideLayer`、`ChangeLayerName` |
+| 文字/标注 | `AddText`、`AddTextStyle`、`AddDimStyle`、`RotatedDimension`、`StackText` |
+| 几何 | `DegreeToRadius`、`GetDistanceBetweenTwoPoint`、`CheckPointInPolylineByRay`、`IsLinesOverlapped` |
+| 转换/编组 | `ToObjectId`、`ToHandle`、`StringToObjectId`、`SetGroup`、`RegisterAppName` |
+| 选择/缩放 | `GetSelection<T>`、`SelectSsGet`、`ZoomEntity`、`FoucsDevices` |
+| XRecord | `AddDataXRecord<T>` / `GetDataXRecord<T>`、`AddStringXRecord` / `GetStringXRecord`、`AddXRecordToEntity` / `GetXRecordFromId` |
+| 事务 | `CadTransaction.Run<T>`、`Read<T>`、`RunInteractive<T>`、`AutoLock` |
+
+在事务中写入并读回：
+
+```csharp
+ObjectId circleId = AkCadTransaction.Run(db, doc, tr =>
+    AkCadTools.AddEntityToModelSpace(db, tr,
+        new Circle(new Point3d(9000, 0, 0), Vector3d.ZAxis, 25)));
+
+double radius = AkCadTransaction.Read(db, tr =>
+{
+    var circle = tr.GetObject(circleId, OpenMode.ForRead) as Circle;
+    return circle == null ? -1 : circle.Radius;
+});
+```
+
+XRecord 往返（实体级字符串、文档级泛型 DTO）：
+
+```csharp
+AkCadTools.AddStringXRecord(db, circleId, "TAG", "hello");
+string value = AkCadTools.GetStringXRecord(db, circleId, "TAG");
+
+var sample = new XRecordSample { Name = "OK", Value = 42 };
+AkCadTools.AddDataXRecord<XRecordSample>(db, "CFG", sample);
+XRecordSample back = AkCadTools.GetDataXRecord<XRecordSample>(db, "CFG");
+```
+
+`addPrefix` 默认 `true`：写入永远写带前缀键（文档级 `{前缀}_XREC_NOD_`、实体级 `{前缀}_XREC_EXT_`）；读取时带前缀键优先，未命中回退裸键及旧前缀键（兼容存量图纸）。传 `false` 完全恢复旧裸键行为。装了全量包时 `Init()` 已为 CadTools 登记前缀，无需手动调用 `CacheKeyContext.Register`。
+
+真实调用见 [EntityTypeConverter.cs](samples/AcadKit.Samples.Model/AutoMapper/TypeConverters/EntityTypeConverter.cs) / [BlockTypeConverter.cs](samples/AcadKit.Samples.Model/AutoMapper/TypeConverters/BlockTypeConverter.cs) 的 `CadTools.ToObjectId`，以及 [Commands.cs](samples/AcadKit.Samples.Modules/Commands.cs) 中 `AppendCircle` 助手的 `CadTransaction.Run`。
 
 ## 兼容性
 
@@ -176,16 +270,19 @@ public void SaveWithUndo()
 ## 扩展数据键前缀隔离
 
 框架所有写入图纸的自定义键（NOD / 实体扩展字典 / XRecord）自动携带插件前缀，
-用于隔离多插件数据。**请务必在调用 Init 之前设置唯一前缀**（用插件名或公司缩写）：
+用于隔离多插件数据。**请务必在初始化之前设置唯一前缀**（用插件名或公司缩写）：
 
 ```csharp
-// ★ 所有配置项必须在 Init 之前设置
+// ★ 所有配置项必须在初始化之前设置
 InfrastructureConfiguration.CustomCacheKeyPrefix = "MY_PLUGIN";
+
+// 全量包 / Core：
 InfrastructureBootstrapper.Init(new[] { typeof(Startup).Assembly });
+// 纯 CadTools 插件：改为 CacheKeyContext.Register(...)，见「快速上手 ③」
 ```
 
-`Init()` 会把这一刻的前缀**快照**绑定到当前插件的程序集，因此后加载插件改写 `CustomCacheKeyPrefix`
-**不会影响**先加载插件的读写。
+`Init()`（或 CadTools 的 `CacheKeyContext.Register()`）会把这一刻的前缀**快照**绑定到当前插件的程序集，
+因此后加载插件改写 `CustomCacheKeyPrefix` **不会影响**先加载插件的读写。
 
 若两个插件共用同一数据模型程序集且未显式设置前缀，该共享程序集按第一个登记它的插件前缀归属。
 未配置前缀时使用后备值 `ACADKIT`；多插件均不配置时按各自程序集名自动隔离。

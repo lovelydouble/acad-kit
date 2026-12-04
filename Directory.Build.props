@@ -6,11 +6,15 @@
     <Product>AcadKit</Product>
     <Copyright>Copyright © 2026 luckychen</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- NuGet 包详情页有两个独立外链：Project website 来自 PackageProjectUrl（面向用户，
+         给国际读者优先展示 GitHub）；Source repository 来自 RepositoryUrl（构建来源，
+         Gitee 为主仓）。两个字段各填一个平台，页面上即可同时出现 GitHub 与 Gitee 入口。 -->
     <RepositoryUrl>https://gitee.com/lovelydouble/acad-kit</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://gitee.com/lovelydouble/acad-kit</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/lovelydouble/acad-kit</PackageProjectUrl>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- PackageReadmeFile 由各包 csproj 各自指定：每个 NuGet 包内嵌自己的专属 README，
+         而不是四个包共用仓库根目录的 README.md。 -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
     <LangVersion>latest</LangVersion>
@@ -21,7 +25,4 @@
     <AcadInstallDir Condition="'$(AcadInstallDir)' == '' AND '$(ACAD_INSTALL_DIR)' != ''">$(ACAD_INSTALL_DIR)</AcadInstallDir>
     <AcadInstallDir Condition="'$(AcadInstallDir)' == ''">$(MSBuildThisFileDirectory)thirdparty\AutoCAD</AcadInstallDir>
   </PropertyGroup>
-  <ItemGroup Condition="'$(IsPackable)' != 'false'">
-    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
-  </ItemGroup>
 </Project>
