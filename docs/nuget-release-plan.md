@@ -14,7 +14,7 @@
 | 四 | 命名空间统一为 `AcadKit.*` | ✅ 框架 `src` 使用 `AcadKit.*`；示例业务命名空间为 `XX.CADPlugs.*` |
 | 五 | 发版前必修项 | ✅ 增量 Init、引用 `Private=false`、Newtonsoft.Json 13.0.3、Debug/Release 编译 0 错误；✅ AutoCAD 2022 实机回归（多插件键隔离 + 命令深度）已通过 |
 | 六 | samples 工程化 | ✅ 三工程纳入 `AcadKit.sln`，`AutoMapper 10.1.1` 已记录，外部业务依赖已清空 |
-| 七 | `dotnet pack` / 本地安装验证 / 发布 | ✅ `dotnet pack` 已产出 4 个 nupkg、本地安装验证通过；✅ Trusted Publishing workflow 已就绪；⬜ 待建 GitHub 镜像 + 配置 OIDC 策略后发布 |
+| 七 | `dotnet pack` / 本地安装验证 / 发布 | ✅ 2026-12-04 四包 2.0.0 已通过 Trusted Publishing 正式发布到 nuget.org（线上 1.0.0 保留） |
 | 八 | docs 同步（含本次文档与图表一致性复核） | ✅ 已同步 |
 
 ## 2. 目标布局与实际目录
@@ -81,8 +81,8 @@ AcadKit（元包，无 DLL）
 2. ~~**验包**~~ ✅ 已完成（无 `ac*.dll`、依赖链正确、README 已入包）。
 3. ~~**本地安装验证**~~ ✅ 已完成（元包与 Core 单装均可编译，边界正确）。
 4. ~~**实机回归**~~ ✅ 已完成：`tests/LiveVerification` 覆盖键隔离与命令深度；`tests/SamplesLive` 覆盖 6 条 `AKDEMO_*` 命令（均 WillStart→Ended、数据写入正确）。剩余交互式 UNDO/REDO、文档关闭/重开属发布后跟进（脚本驱动下 COM 撤销标记不进撤销栈，见 `tests/SamplesLive/README.md`）。
-5. **⬜ 发布凭据（改用 Trusted Publishing，不再推荐长期 API Key）**：本机不保存任何 nuget.org API Key。改为在 nuget.org 配置 Trusted Publishing 策略 + GitHub 镜像仓库，由 GitHub Actions 用 OIDC 换 1 小时临时密钥发布。
-6. **⬜ 发布**：本机 `build\pack.ps1` 产出 4 个 nupkg → 推送到 GitHub 镜像 → 创建 `v2.0.0` Release 并把 4 个 nupkg 作为资产上传 → workflow 自动按依赖顺序 push（Primitives → Core → CadTools → 元包）→ 在 Gitee 打 `v2.0.0` tag 与 Release。
+5. ~~**发布凭据（改用 Trusted Publishing，不再推荐长期 API Key）**~~ ✅ 已完成：nuget.org Trusted Publishing 策略 + GitHub 镜像 + `NUGET_USER` secret 均已配置，OIDC 换临时密钥链路已跑通。本机不保存任何 nuget.org API Key。
+6. ~~**发布**~~ ✅ 已完成（2026-12-04）：四包 2.0.0 已上架 nuget.org。**关键顺序：先建 draft Release → 上传 4 个 nupkg 资产 → 再发布 Release**，详见 5.2。workflow 由 `release: published` 自动触发，按依赖顺序 push（Primitives → Core → CadTools → 元包）。
 
 ### 5.1 Trusted Publishing 一次性配置
 
@@ -105,10 +105,27 @@ AcadKit（元包，无 DLL）
    - Owner：与包所有者一致；Scopes 设为允许新包 + 新版本，Glob `AcadKit*`
 3. GitHub 仓库 → Settings → Secrets and variables → Actions → New repository secret：
    - `NUGET_USER` = nuget.org 账户名（profile name，**不是邮箱**）
-4. 发版时在本机执行 `powershell -File build\pack.ps1`，在 GitHub 镜像上创建 Release 并上传 `artifacts\*.nupkg`（4 个）；workflow 由 `release: published` 自动触发，也可在 Actions 页手动 `workflow_dispatch` 并填入 tag 重跑。
+4. 发版时在本机执行 `powershell -File build\pack.ps1`，按 5.2 的顺序在 GitHub 镜像上创建 **draft** Release、上传 `artifacts\*.nupkg`（4 个）后再发布；workflow 由 `release: published` 自动触发。
 5. 临时密钥 1 小时有效、单次使用，workflow 请求后立即 push，不缓存、不落盘。
 
 > 若只用命令行手动发布，API Key 仍被官方允许；但不再作为本项目自动化发版方案。详见 `.github/workflows/publish-nuget.yml` 顶部注释与 [Microsoft Learn](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)。
+
+### 5.2 发版操作顺序（关键：先 draft，再上传，最后发布）
+
+**为什么顺序重要**：`release: published` 事件在 Release 发布的瞬间就会触发 workflow，而 workflow 第一步就是 `gh release download` 下载 Release 里的 4 个 nupkg。如果先发布空 Release、再上传资产，runner 会报 `no assets to download` 直接失败。2026-12-04 首发 2.0.0 时即踩到此坑，靠 `workflow_dispatch` 重跑才完成。
+
+**推荐顺序（一次成功）**：
+
+1. 本机 `powershell -File build\pack.ps1` 产出 4 个 nupkg，并验包（README 与源码逐字一致、`projectUrl`=GitHub / `repository`=Gitee、无 `ac*.dll` 混入）。
+2. 推送 `master` 与 `v2.0.0` tag 到 GitHub 镜像与 Gitee 主仓。
+3. 创建 **draft Release**（`POST /repos/<owner>/<repo>/releases`，`"draft": true`），此时**不会**触发 workflow。
+4. 上传 4 个 nupkg 到该 Release（`POST .../releases/<id>/assets?name=<文件名>`，共 4 次）。
+5. 确认 4 个资产齐全后，把 Release 改为正式发布（`PATCH .../releases/<id>`，`"draft": false`）。此刻才触发 workflow，下载资产 → OIDC 换临时密钥 → 按 Primitives → Core → CadTools → 元包顺序 push。
+6. 等待约 5–10 分钟（NuGet 验证队列有延迟），用 `https://api.nuget.org/v3-flatcontainer/<包名>/index.json` 确认 2.0.0 出现，并在 `nuget.org/packages/<包名>/2.0.0` 页面核对 README 与双平台链接。
+
+**兜底（已发布但资产当时为空）**：无需删除重建 Release，也无需改 workflow。直接在 Actions 页 `workflow_dispatch` 并填入 tag（如 `v2.0.0`）重跑；资产此时已齐全，重跑会成功。这是 2026-12-04 首发实际采用的方式。
+
+**网络备注**：本机代理可能对 `github.com` 网页域名返回 502，但 `api.github.com` 与 `uploads.github.com` 通常仍可用。此时可用 Git 凭据管理器中的 token 通过 REST API 完成建 tag / 建 Release / 传资产，Gitee 侧 `git push` 不受影响。
 
 ## 6. 风险与缓解
 
@@ -125,6 +142,7 @@ AcadKit（元包，无 DLL）
 
 ## 7. 变更记录
 
+- **2026-12-04（2.0.0 正式发布）**：四包 2.0.0 通过 Trusted Publishing 上架 nuget.org；新增 5.2 节明确"先 draft Release → 上传资产 → 再发布"的操作顺序（首发因先发布空 Release 导致 `no assets to download`，用 `workflow_dispatch` 重跑补齐）；补记代理对 `github.com` 502 时走 API 的兜底方式。
 - **2026-12-04（v2.0.0 文档定稿）**：四个包改为各自专属 README（英文版打包进 nupkg、中文版仓库另存）；包元数据改为 GitHub / Gitee 双平台分工——`PackageProjectUrl` 指向 GitHub（NuGet 页面 "Project website"），`RepositoryUrl` 仍为 Gitee 主仓（"Source repository"）。
 - **2026-12-02（v2.0.0）**：破坏性主版本。Primitives 的 5 个公开类型统一迁入 `AcadKit.Primitives` 命名空间，移除 `AcadKit.Core.dll` 的 4 条 `TypeForwardedTo`；包版本升至 2.0.0，旧插件必须重编译。
 
