@@ -841,13 +841,14 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="834" y="498">CacheManager&lt;T&gt; 内存缓存 + LRU</text>
   <text class="d-s" x="834" y="516">仅缓存，真值永远是 NOD</text>
 
-  <text class="d-note" x="732" y="150">关键约束：</text>
+  <rect x="720" y="136" width="382" height="222" rx="8" fill="#2a2210" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text class="d-note" x="732" y="150" style="fill:#fcd34d">关键约束：</text>
   <text class="d-note" x="732" y="170">CAD API 无跨线程安全保证，</text>
   <text class="d-note" x="732" y="190">框架用 MainThreadContext 双方案</text>
   <text class="d-note" x="732" y="210">（Control.Invoke 优先，</text>
   <text class="d-note" x="732" y="230">SynchronizationContext.Send 兜底）</text>
   <text class="d-note" x="732" y="250">把所有缓存刷写强行拉回主线程。</text>
-  <text class="d-note" x="732" y="286">卸载 / 热重载：</text>
+  <text class="d-note" x="732" y="286" style="fill:#fcd34d">卸载 / 热重载：</text>
   <text class="d-note" x="732" y="306">Terminate() 逆序释放 9 类资源，</text>
   <text class="d-note" x="732" y="326">但 .NET Framework 无法真正卸载</text>
   <text class="d-note" x="732" y="346">AppDomain 内程序集，故仅重置状态。</text>
@@ -968,8 +969,8 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="30" y="648" style="font-size:9px">RefreshAll() + FlushAll()</text>
 
   <!-- 右侧说明列 -->
-  <rect class="d-box-n" x="470" y="178" width="634" height="228" rx="10"/>
-  <text class="d-l" x="486" y="202">装配的"顺序契约"（顺序错了就会出问题）</text>
+  <rect x="470" y="178" width="634" height="228" rx="10" fill="#2a2210" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text class="d-l" x="486" y="202" style="fill:#fcd34d">装配的"顺序契约"（顺序错了就会出问题）</text>
   <text class="d-s" x="486" y="228">① 先于缓存 —— 否则 CacheEntry 拿不到世代号，ABA 防护失效</text>
   <text class="d-s" x="486" y="250">② 先于事件 —— 否则后台线程触发的刷写无法编组回主线程</text>
   <text class="d-s" x="486" y="272">③ 先于管道 —— 订阅只是声明；真正处理在 Publish 时查表</text>

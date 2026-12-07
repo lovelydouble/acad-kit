@@ -83,8 +83,8 @@ text{font-family:Consolas,'Courier New',monospace}
   <text class="d-s" x="30" y="648" style="font-size:9px">RefreshAll() + FlushAll()</text>
 
   <!-- 右侧说明列 -->
-  <rect class="d-box-n" x="470" y="178" width="634" height="228" rx="10"/>
-  <text class="d-l" x="486" y="202">装配的"顺序契约"（顺序错了就会出问题）</text>
+  <rect x="470" y="178" width="634" height="228" rx="10" fill="#2a2210" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text class="d-l" x="486" y="202" style="fill:#fcd34d">装配的"顺序契约"（顺序错了就会出问题）</text>
   <text class="d-s" x="486" y="228">① 先于缓存 —— 否则 CacheEntry 拿不到世代号，ABA 防护失效</text>
   <text class="d-s" x="486" y="250">② 先于事件 —— 否则后台线程触发的刷写无法编组回主线程</text>
   <text class="d-s" x="486" y="272">③ 先于管道 —— 订阅只是声明；真正处理在 Publish 时查表</text>
