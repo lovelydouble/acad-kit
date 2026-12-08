@@ -1060,7 +1060,7 @@ text{font-family:Consolas,'Courier New',monospace}
 </defs>
 
 <text class="d-lane" x="30" y="34" fill="#8b98a8">图 6 · 事件分发体系 UML 类图</text>
-<text class="d-note" x="30" y="58">按「接入 → 管道 → 处理」三列展开；关系线只走框外通道，框内只放字段/方法；①~⑦ 对应底部解读。</text>
+<text class="d-note" x="30" y="58">按「接入 → 管道 → 处理」三列展开；①~⑦ 对应底部解读。</text>
 
 <!-- ===== 第一行：事件源与配置 ===== -->
 <rect class="d-box-y" x="30" y="90" width="300" height="270" rx="7"/>
@@ -1252,7 +1252,6 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1324" x2="430" y2="1324" stroke="#6b7d90" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/><text class="d-s" x="440" y="1328" style="font-size:11px">灰虚线 = «use» / Args 引用</text>
 <line x1="770" y1="1324" x2="800" y2="1324" stroke="#6b7d90" stroke-width="2.2" fill="none"/><text class="d-s" x="810" y="1328" style="font-size:11px">灰实线 + 实心菱形 = 聚合（持有集合）</text>
 <line x1="1170" y1="1324" x2="1200" y2="1324" stroke="#a78bfa" stroke-width="2.2" fill="none"/><text class="d-s" x="1210" y="1328" style="font-size:11px">紫空心三角 = 实现（接口→类）</text>
-<text class="d-s" x="46" y="1356" style="font-size:11px">所有关系线均走框外通道；框内只放字段与方法，避免线压文字。</text>
 </svg>
 <figcaption><span class="fig-num">图 6</span><b>事件与管道 UML 类图</b> —— EventHub 把宿主事件"翻译"成框架事件，EventPipeline 把框架事件"派发"给业务模块，二者之间的唯一定语是 <code>CadEventType</code> 与 <code>CadEventArgs</code>。</figcaption>
 </figure>
@@ -1416,7 +1415,6 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1074" x2="430" y2="1074" stroke="#6ee7b7" stroke-width="2.2" fill="none"/><text class="d-s" x="440" y="1078" style="font-size:11px">绿 = 安全侧：框架接管会话与 Flush</text>
 <line x1="800" y1="1074" x2="830" y2="1074" stroke="#f87171" stroke-width="2.2" fill="none"/><text class="d-s" x="840" y="1078" style="font-size:11px">红 = 禁忌：事件内写库 / 忘配对会话</text>
 <line x1="1170" y1="1074" x2="1200" y2="1074" stroke="#a78bfa" stroke-width="2.2" fill="none"/><text class="d-s" x="1210" y="1078" style="font-size:11px">紫空心三角 = extends（继承）</text>
-<text class="d-s" x="46" y="1106" style="font-size:11px">关系线只走框外间隙；框内只放契约与说明，避免线压文字。</text>
 </svg>
 <figcaption><span class="fig-num">图 7</span><b>模块继承体系 UML 类图</b> —— 从"约定"到"强制"的两级抽象，以及业务派生的三种典型形态（业务模块、公共前置模块、权限短路模块）。</figcaption>
 </figure>
@@ -1452,7 +1450,7 @@ text{font-family:Consolas,'Courier New',monospace}
 </defs>
 
 <text class="d-lane" x="30" y="34" fill="#8b98a8">图 8 · 缓存体系 UML 类图（按数据域分为三列）</text>
-<text class="d-note" x="30" y="58">三列互不交叉：绿=图纸级 NOD，粉=实体级扩展字典，蓝=运行时内存；关系线只走列内短间隙。</text>
+<text class="d-note" x="30" y="58">三列互不交叉：绿=图纸级 NOD，粉=实体级扩展字典，蓝=运行时内存。</text>
 
 <rect x="30" y="90" width="460" height="44" rx="8" fill="#0f2a22" stroke="#217a5a"/>
 <text class="d-l" x="44" y="118" fill="#6ee7b7">① 图纸级缓存域（NOD · 随 DWG 落盘）</text>
@@ -1654,7 +1652,6 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1544" x2="430" y2="1544" stroke="#f9a8d4" stroke-width="2.2" fill="none"/><text class="d-s" x="440" y="1548" style="font-size:11px">粉 = 实体级（扩展字典，随实体）</text>
 <line x1="760" y1="1544" x2="790" y2="1544" stroke="#4c9aff" stroke-width="2.2" fill="none"/><text class="d-s" x="800" y="1548" style="font-size:11px">蓝 = 运行时（内存，关文档即清）</text>
 <line x1="1120" y1="1544" x2="1150" y2="1544" stroke="#6b7d90" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/><text class="d-s" x="1160" y="1548" style="font-size:11px">灰虚线 = 依赖；实心菱形 = 聚合</text>
-<text class="d-s" x="46" y="1576" style="font-size:11px">关系线只走列内短间隙；框内只放字段与方法，避免线压文字。</text>
 </svg>
 <figcaption><span class="fig-num">图 8</span><b>缓存体系 UML 类图</b> —— 三个数据域共用同一套"世代号 + IsDirty/IsStale"基础设施，通过 CacheInvalidatorFacade 向上暴露非泛型统一入口。</figcaption>
 </figure>
@@ -1911,7 +1908,6 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1544" x2="430" y2="1544" stroke="#6ee7b7" stroke-width="2.2" fill="none"/><text class="d-s" x="440" y="1548" style="font-size:11px">绿 = 安全原语 / 会话与身份</text>
 <line x1="770" y1="1544" x2="800" y2="1544" stroke="#6b7d90" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/><text class="d-s" x="810" y="1548" style="font-size:11px">灰虚线 = 依赖 / 存放</text>
 <line x1="1120" y1="1544" x2="1150" y2="1544" stroke="#6b7d90" stroke-width="2.2" fill="none"/><text class="d-s" x="1160" y="1548" style="font-size:11px">实心菱形 = 聚合（持有集合）</text>
-<text class="d-s" x="46" y="1576" style="font-size:11px">关系线只走框外短间隙；框内只放字段与方法，避免线压文字。</text>
 </svg>
 <figcaption><span class="fig-num">图 9</span><b>上下文与作用域 UML 类图</b> —— 左侧是四个"作用域原语"（能力递增、约束递增），中间是命令周期内的数据仓库，右侧是它们各自对应的 AutoCAD 原生机制。整张图就是本框架"撤销一致性"的完整实现路径。</figcaption>
 </figure>

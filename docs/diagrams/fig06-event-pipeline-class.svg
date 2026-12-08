@@ -29,7 +29,7 @@ text{font-family:Consolas,'Courier New',monospace}
 </defs>
 
 <text class="d-lane" x="30" y="34" fill="#8b98a8">图 6 · 事件分发体系 UML 类图</text>
-<text class="d-note" x="30" y="58">按「接入 → 管道 → 处理」三列展开；关系线只走框外通道，框内只放字段/方法；①~⑦ 对应底部解读。</text>
+<text class="d-note" x="30" y="58">按「接入 → 管道 → 处理」三列展开；①~⑦ 对应底部解读。</text>
 
 <!-- ===== 第一行：事件源与配置 ===== -->
 <rect class="d-box-y" x="30" y="90" width="300" height="270" rx="7"/>
@@ -221,5 +221,4 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1324" x2="430" y2="1324" stroke="#6b7d90" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/><text class="d-s" x="440" y="1328" style="font-size:11px">灰虚线 = «use» / Args 引用</text>
 <line x1="770" y1="1324" x2="800" y2="1324" stroke="#6b7d90" stroke-width="2.2" fill="none"/><text class="d-s" x="810" y="1328" style="font-size:11px">灰实线 + 实心菱形 = 聚合（持有集合）</text>
 <line x1="1170" y1="1324" x2="1200" y2="1324" stroke="#a78bfa" stroke-width="2.2" fill="none"/><text class="d-s" x="1210" y="1328" style="font-size:11px">紫空心三角 = 实现（接口→类）</text>
-<text class="d-s" x="46" y="1356" style="font-size:11px">所有关系线均走框外通道；框内只放字段与方法，避免线压文字。</text>
 </svg>

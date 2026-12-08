@@ -25,7 +25,7 @@ text{font-family:Consolas,'Courier New',monospace}
 </defs>
 
 <text class="d-lane" x="30" y="34" fill="#8b98a8">图 8 · 缓存体系 UML 类图（按数据域分为三列）</text>
-<text class="d-note" x="30" y="58">三列互不交叉：绿=图纸级 NOD，粉=实体级扩展字典，蓝=运行时内存；关系线只走列内短间隙。</text>
+<text class="d-note" x="30" y="58">三列互不交叉：绿=图纸级 NOD，粉=实体级扩展字典，蓝=运行时内存。</text>
 
 <rect x="30" y="90" width="460" height="44" rx="8" fill="#0f2a22" stroke="#217a5a"/>
 <text class="d-l" x="44" y="118" fill="#6ee7b7">① 图纸级缓存域（NOD · 随 DWG 落盘）</text>
@@ -227,5 +227,4 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1544" x2="430" y2="1544" stroke="#f9a8d4" stroke-width="2.2" fill="none"/><text class="d-s" x="440" y="1548" style="font-size:11px">粉 = 实体级（扩展字典，随实体）</text>
 <line x1="760" y1="1544" x2="790" y2="1544" stroke="#4c9aff" stroke-width="2.2" fill="none"/><text class="d-s" x="800" y="1548" style="font-size:11px">蓝 = 运行时（内存，关文档即清）</text>
 <line x1="1120" y1="1544" x2="1150" y2="1544" stroke="#6b7d90" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/><text class="d-s" x="1160" y="1548" style="font-size:11px">灰虚线 = 依赖；实心菱形 = 聚合</text>
-<text class="d-s" x="46" y="1576" style="font-size:11px">关系线只走列内短间隙；框内只放字段与方法，避免线压文字。</text>
 </svg>

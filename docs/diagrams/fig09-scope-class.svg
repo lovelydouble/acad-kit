@@ -244,5 +244,4 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1544" x2="430" y2="1544" stroke="#6ee7b7" stroke-width="2.2" fill="none"/><text class="d-s" x="440" y="1548" style="font-size:11px">绿 = 安全原语 / 会话与身份</text>
 <line x1="770" y1="1544" x2="800" y2="1544" stroke="#6b7d90" stroke-width="2.2" stroke-dasharray="5 4" fill="none"/><text class="d-s" x="810" y="1548" style="font-size:11px">灰虚线 = 依赖 / 存放</text>
 <line x1="1120" y1="1544" x2="1150" y2="1544" stroke="#6b7d90" stroke-width="2.2" fill="none"/><text class="d-s" x="1160" y="1548" style="font-size:11px">实心菱形 = 聚合（持有集合）</text>
-<text class="d-s" x="46" y="1576" style="font-size:11px">关系线只走框外短间隙；框内只放字段与方法，避免线压文字。</text>
 </svg>

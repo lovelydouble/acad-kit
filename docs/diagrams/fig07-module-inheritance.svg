@@ -153,5 +153,4 @@ text{font-family:Consolas,'Courier New',monospace}
 <line x1="400" y1="1074" x2="430" y2="1074" stroke="#6ee7b7" stroke-width="2.2" fill="none"/><text class="d-s" x="440" y="1078" style="font-size:11px">绿 = 安全侧：框架接管会话与 Flush</text>
 <line x1="800" y1="1074" x2="830" y2="1074" stroke="#f87171" stroke-width="2.2" fill="none"/><text class="d-s" x="840" y="1078" style="font-size:11px">红 = 禁忌：事件内写库 / 忘配对会话</text>
 <line x1="1170" y1="1074" x2="1200" y2="1074" stroke="#a78bfa" stroke-width="2.2" fill="none"/><text class="d-s" x="1210" y="1078" style="font-size:11px">紫空心三角 = extends（继承）</text>
-<text class="d-s" x="46" y="1106" style="font-size:11px">关系线只走框外间隙；框内只放契约与说明，避免线压文字。</text>
 </svg>
